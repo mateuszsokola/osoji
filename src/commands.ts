@@ -1,0 +1,210 @@
+// What an agent can do, shared by the CLI and the MCP server. Nothing here deletes from X.
+import { execFileSync, spawn } from "node:child_process";
+import { mkdirSync, openSync } from "node:fs";
+import path from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
+import { archive } from "./archive.ts";
+import { removed } from "./removed.ts";
+import { addSearch, hello, logStep, otherAgent, pageAway, receive, setSuggestions, stopListening, takeClosed } from "./chat.ts";
+import { APP_URL, BUILD, HOME, PORT, buildNow } from "./config.ts";
+import { ensureIndex } from "./index.ts";
+import { MAX, changeMarks, marks } from "./marks.ts";
+import { SECTIONS, type Item, type Section } from "./types.ts";
+
+export { findArchives, loadArchive } from "./load.ts";
+
+export const key = (i: { section: string; id: string }) => `${i.section}:${i.id}`;
+
+/** Checks a `section:id` key, e.g. `tweets:123`. */
+export function parseKey(text: string) {
+  const [section, id] = text.split(":");
+  if (!SECTIONS.includes(section as Section) || !/^\d+$/.test(id ?? "")) throw new Error(`Bad item "${text}": use section:id, e.g. tweets:123`);
+  return key({ section, id });
+}
+
+function live() {
+  const gone = new Set(removed());
+  return archive().items.filter((i) => !gone.has(key(i)));
+}
+
+const BUSY = (who: string) => `osoji is already open in another ${who} session, which is still using it. Tell the user to continue there, or to quit that session first. Do not open or poll osoji from here.`;
+const NO_DATA = "No archive loaded. Open the page (open_app; CLI: osoji open) and call wait_for_feedback (CLI: poll): its setup steps ask the user for the archive and send you [osoji] Setup asks to find and load it. Ask nothing in the terminal.";
+
+function needData() {
+  if (!archive().items.length) throw new Error(NO_DATA);
+}
+
+const row = (i: Item, marked: Record<string, string>) => ({ key: key(i), date: i.date.slice(0, 10), likes: i.likes, media: i.media.length || undefined, marked: marked[key(i)], url: i.url, text: i.text });
+
+export function summary() {
+  if (!archive().items.length) return { empty: true, hint: NO_DATA, counts: {}, ticked: 0 };
+  const counts: Record<string, Record<string, number>> = {};
+  for (const i of live()) {
+    const year = i.date.slice(0, 4);
+    (counts[i.section] ??= {})[year] = (counts[i.section][year] ?? 0) + 1;
+  }
+  return { handle: archive().profile.handle, counts, ticked: Object.keys(marks()).length, batch_limit: MAX, index: ensureIndex() };
+}
+
+export const SORTS = ["newest", "oldest", "least_liked", "most_liked"] as const;
+
+export type Search = { query?: string; section?: Section; from?: string; to?: string; max_likes?: number; sort?: (typeof SORTS)[number]; limit?: number; offset?: number };
+
+export function search({ query, section, from, to, max_likes, sort = "newest", limit = 30, offset = 0 }: Search) {
+  needData();
+  const q = query?.toLowerCase() ?? "";
+  const found = live().filter(
+    (i) => (!section || i.section === section) && i.text.toLowerCase().includes(q) && (!from || i.date.slice(0, 10) >= from) && (!to || i.date.slice(0, 10) <= to) && (max_likes === undefined || (i.likes !== undefined && i.likes <= max_likes)),
+  );
+  found.sort((a, b) =>
+    sort === "oldest" ? a.date.localeCompare(b.date) : sort === "least_liked" ? (a.likes ?? 0) - (b.likes ?? 0) : sort === "most_liked" ? (b.likes ?? 0) - (a.likes ?? 0) : b.date.localeCompare(a.date),
+  );
+  // The page shows each search while the agent works. Paging through the same search is not a new one.
+  if (offset === 0) logStep({ query: stepName({ query, section, from, to, max_likes }), found: found.length });
+  const marked = marks();
+  return { total: found.length, items: found.slice(offset, offset + limit).map((i) => row(i, marked)) };
+}
+
+const UI_SECTION: Record<string, string> = { tweets: "posts", retweets: "reposts" };
+/** A short name for a search, in the page's words: the text, or the filters when there is none. */
+export function stepName({ query, section, from, to, max_likes }: Search) {
+  const parts = [query?.trim(), section && (UI_SECTION[section] ?? section), from || to ? `${from ?? "start"} to ${to ?? "now"}` : "", max_likes !== undefined ? `${max_likes} likes or fewer` : ""];
+  return parts.filter(Boolean).join(", ").slice(0, 120) || "all posts";
+}
+
+const known = () => new Set(live().map(key));
+
+export function mark(keys: string[]) {
+  needData();
+  const have = known();
+  const { marks: next, skipped } = changeMarks(keys.filter((k) => have.has(k)), [], "ai");
+  return { ticked: Object.keys(next).length, limit: MAX, ...(skipped.length && { skipped_over_limit: skipped.length }), unknown: keys.filter((k) => !have.has(k)), review: `${APP_URL} > Selected` };
+}
+
+export const unmark = (keys: string[]) => ({ ticked: Object.keys(changeMarks([], keys, "ai").marks).length });
+
+export function listMarked(limit = 30, offset = 0) {
+  const marked = marks();
+  const found = live().filter((i) => marked[key(i)]);
+  return { total: found.length, items: found.slice(offset, offset + limit).map((i) => row(i, marked)) };
+}
+
+/** Shows search results in the page as a saved search. `ask` is the id from poll, when answering the ask box. */
+export function showResults(query: string, keys: string[], ask?: number) {
+  needData();
+  const have = known();
+  const good = [...new Set(keys)].filter((k) => have.has(k));
+  addSearch({ ask, query: query.trim().slice(0, 120) || "Search", keys: good, at: new Date().toISOString() });
+  return { shown: good.length, unknown: keys.filter((k) => !have.has(k)), where: `${APP_URL} (saved searches)` };
+}
+
+/** Replaces the page's "Suggested" list. Each reason is a short label, e.g. "Near-duplicate". */
+export function suggest(items: Record<string, string>, ask?: number) {
+  needData();
+  const have = known();
+  const good = Object.fromEntries(Object.entries(items).filter(([k, why]) => have.has(k) && why.trim()).map(([k, why]) => [k, why.trim().slice(0, 40)]));
+  setSuggestions({ ask, items: good, at: new Date().toISOString() });
+  return { suggested: Object.keys(good).length, unknown: Object.keys(items).filter((k) => !have.has(k)), where: `${APP_URL} > Suggested` };
+}
+
+export async function appUp() {
+  const res = await fetch(`${APP_URL}/api/live`, { signal: AbortSignal.timeout(5_000) }).catch(() => null);
+  return res?.ok === true && ((await res.json()) as { app?: string }).app === "osoji";
+}
+
+/** An osoji server still running code from before an update: stopped, so a fresh one starts. */
+/** A running osoji server whose code is older than the files on disk now is stopped, so a new one starts.
+ *  Its queue is saved on disk and goes on in the new server. Compared with the files now, not this process's own start:
+ *  an agent session older than an update must not replace a newer server with old code. */
+async function replaceOld() {
+  const res = await fetch(`${APP_URL}/api/live`, { signal: AbortSignal.timeout(5_000) }).catch(() => null);
+  const live = res?.ok ? ((await res.json()) as { app?: string; build?: string; pid?: number }) : null;
+  if (live?.app !== "osoji" || live.build === buildNow()) return;
+  const pid = live.pid ?? listener(); // servers from before osoji reported their pid
+  if (!pid) return;
+  try {
+    process.kill(pid);
+  } catch {
+    return; // not ours to stop: keep using it
+  }
+  for (let i = 0; i < 20 && (await appUp()); i++) await sleep(250);
+}
+
+/** The process listening on osoji's port (macOS and Linux), or undefined. */
+function listener(): number | undefined {
+  if (process.platform === "win32") return undefined;
+  try {
+    const out = execFileSync("lsof", ["-t", `-iTCP:${PORT}`, "-sTCP:LISTEN"], { encoding: "utf8", timeout: 3_000 });
+    return Number(out.trim().split("\n")[0]) || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Starts the web app in the background if needed, and opens it in the browser. */
+export async function openApp(browser = !process.env.NO_OPEN, client?: { name?: string; pid?: number }) {
+  // One agent at a time: two would both answer the page's asks.
+  const other = otherAgent(client?.pid);
+  if (other) throw new Error(BUSY(other));
+  // With no archive yet, the page's setup steps ask for it.
+  const index = archive().items.length ? ensureIndex() : undefined;
+  let started = false;
+  await replaceOld();
+  if (!(await appUp())) {
+    // Detached, so the app keeps running after this command exits.
+    mkdirSync(HOME, { recursive: true });
+    const log = openSync(path.join(HOME, "server.log"), "a");
+    spawn(process.execPath, [process.argv[1], "server"], { detached: true, stdio: ["ignore", log, log] }).unref();
+    started = true;
+    for (let i = 0; i < 20 && !(await appUp()); i++) await sleep(500);
+    if (!(await appUp())) throw new Error(`osoji can’t start. Another app may be using port ${PORT}, and X sign-in needs this exact port. Close that app, then run /osoji again. Log: ${path.join(HOME, "server.log")}`);
+  }
+  hello({ pid: client?.pid, name: agentName(client?.name) });
+  if (browser) {
+    const opener = process.platform === "darwin" ? "open" : process.platform === "win32" ? "explorer" : "xdg-open";
+    spawn(opener, [APP_URL], { detached: true, stdio: "ignore" }).on("error", () => {}).unref();
+  }
+  return {
+    url: APP_URL,
+    started,
+    index,
+    say: `osoji is open in your browser: ${APP_URL}. Continue there. Keep this terminal open.`,
+    // This agent's own osoji tools started before an update: the page is new, the tools are not.
+    ...(BUILD !== buildNow() && { updated: "osoji was updated since this session started. The page runs the new version; to load the new agent tools too, restart this session when convenient. Tell the user in one line." }),
+    next: "Say only the 'say' line, then call wait_for_feedback (CLI: poll) now and again after every answer. The page runs setup and the ask box; the page says 'not listening' when you stop.",
+  };
+}
+
+/** Waits for a message from the page's ask box. Each message is delivered once. */
+// Who is polling: the MCP client's name, or for the CLI a guess from the environment.
+const agentName = (client?: string) => {
+  const n = (client ?? "").toLowerCase();
+  if (n.includes("claude")) return "Claude Code";
+  if (n.includes("codex")) return "Codex";
+  if (client) return undefined;
+  if (process.env.CLAUDECODE) return "Claude Code";
+  if (Object.keys(process.env).some((k) => k.startsWith("CODEX_"))) return "Codex";
+  return undefined;
+};
+
+export async function poll(seconds = 50, client?: { name?: string; pid?: number }) {
+  const end = Date.now() + seconds * 1000;
+  const who = { pid: client?.pid, name: agentName(client?.name) };
+  const closed = () => takeClosed() && { status: "closed" as const, next: "The user logged out of osoji and the app stopped. Say goodbye in one line, mention their selection is saved for next time, and stop polling." };
+  const other = otherAgent(who.pid);
+  if (other) return { status: "busy" as const, next: BUSY(other) };
+  let asks = receive(who);
+  while (!asks.length && Date.now() < end) {
+    const c = closed();
+    if (c) return c;
+    await sleep(1000);
+    asks = receive(who);
+  }
+  if (!asks.length && pageAway()) {
+    stopListening();
+    return { status: "stopped" as const, next: "The osoji page has been closed for 15 minutes. Stop polling and tell the user in one line: run /osoji, or say 'keep listening', to use the page again." };
+  }
+  if (!asks.length) return { status: "waiting" as const };
+  const fromPage = asks.some((a) => a.text.startsWith("[osoji]"));
+  return { status: "ask" as const, asks: asks.map((a) => ({ id: a.id, text: a.text })), next: fromPage ? "[osoji] asks come from the page itself: do exactly what they say, ask nothing in the terminal, then poll again" : "search, then show_results and/or suggest with this ask id; the page shows them" };
+}

@@ -1,0 +1,22 @@
+# osoji
+
+> Bulk-remove your old posts, replies, reposts and likes from X. Your AI agent (Claude Code or Codex) finds them in your X archive, you pick what goes away, osoji removes them through the X API. Runs on your computer. MIT license.
+
+## Install
+
+- `npx -y osoji install` adds osoji to Claude Code and Codex, whichever is installed. Restart the agent, then say "open osoji" or type `/osoji`.
+- Claude Code plugin: `/plugin marketplace add https://osoji.sh/marketplace.json`, then `/plugin install osoji@osoji`.
+- Needs Node 22.12 or newer.
+
+## How it works
+
+- Data comes from the user's X archive (X needs about 24 hours to prepare it). The agent finds the zip, loads it, searches and ticks posts.
+- Only the user deletes, on the osoji page, after confirming (typing DELETE for more than 5). The CLI and MCP server never delete from X.
+- Removal uses the X API: about $0.01 per post paid to X, up to 50 per batch.
+- Direct messages, email addresses and phone numbers are not used.
+
+## Links
+
+- [Home](https://osoji.sh/): what osoji is and how to install it
+- [npm package](https://www.npmjs.com/package/osoji): `osoji`, includes the agent playbook (`osoji guide`)
+- [Claude Code marketplace](https://osoji.sh/marketplace.json): plugin listing

@@ -1,0 +1,16 @@
+{
+  "name": "osoji",
+  "owner": {
+    "name": "Mateusz Sokola"
+  },
+  "plugins": [
+    {
+      "name": "osoji",
+      "source": "./plugins/osoji",
+      "description": "Bulk-remove your old posts, replies, reposts and likes from X. Your AI finds them, you pick what goes away."
+    }
+  ],
+  "metadata": {
+    "description": "Bulk-remove your old posts, replies, reposts and likes from X. Your AI finds them, you pick what goes away."
+  }
+}

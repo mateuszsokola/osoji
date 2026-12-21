@@ -1,0 +1,31 @@
+/* Shared look for the README GIF scenes: a browser or terminal window, captions, a cursor. */
+html,body{margin:0;width:1440px;height:900px;overflow:hidden;background:#05070a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,sans-serif;color:#e7e9ea}
+*{box-sizing:border-box}
+.win{position:absolute;left:60px;top:28px;width:1320px;height:760px;border:1px solid #2f3336;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+.bar{height:52px;display:flex;align-items:center;gap:10px;padding:0 18px;background:#1b1e23;border-bottom:1px solid #2f3336}
+.dot{width:13px;height:13px;border-radius:7px;background:#3a4045}
+.url{margin-left:22px;flex:1;height:32px;border-radius:16px;background:#0f1114;color:#c9cfd4;font-size:16px;display:flex;align-items:center;padding:0 16px}
+.url b{color:#e7e9ea;font-weight:500}
+.view{position:absolute;top:52px;left:0;right:0;bottom:0;overflow:hidden}
+.page{position:absolute;inset:0}
+.cap{position:absolute;left:60px;right:60px;top:806px;height:70px;display:flex;align-items:center;gap:18px;font-size:27px;font-weight:600}
+.capn{width:46px;height:46px;border-radius:23px;background:#1d9bf0;color:#fff;display:flex;align-items:center;justify-content:center;font-size:23px;flex:none}
+.cursor{position:absolute;left:0;top:0;width:30px;height:30px;z-index:60;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.ring{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border:3px solid #1d9bf0;border-radius:23px;z-index:59;opacity:0}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 20px;border-radius:20px;font-weight:700;font-size:16px;border:1px solid #536471;color:#e7e9ea;background:transparent}
+.btn.white{background:#eff3f4;color:#0f1419;border-color:#eff3f4}
+.btn.blue{background:#1d9bf0;color:#fff;border-color:#1d9bf0}
+.btn.off{opacity:.5}
+.field{height:54px;border:1px solid #333639;border-radius:6px;padding:8px 12px;font-size:17px;display:flex;flex-direction:column;justify-content:center}
+.field small{color:#71767b;font-size:13px}
+.field.focus{border-color:#1d9bf0;box-shadow:0 0 0 1px #1d9bf0}
+.caret{display:inline-block;width:2px;height:20px;background:#1d9bf0;vertical-align:-4px;margin-left:1px}
+.dim{color:#71767b}
+.modalbg{position:absolute;inset:0;background:rgba(91,112,131,.4);display:flex;align-items:center;justify-content:center;z-index:20}
+.modal{background:#000;border-radius:16px;padding:30px 36px;width:600px}
+.term{position:absolute;inset:0;padding:30px 36px;font:21px/33px ui-monospace,SFMono-Regular,Menlo,monospace;background:#0b0d11}
+.term p{margin:0 0 12px;white-space:pre-wrap}
+.you{color:#6bc1f8}.ok{color:#7fe3b0}.tdim{color:#8f9ba5}
+.tcaret{display:inline-block;width:11px;height:23px;background:#6bc1f8;vertical-align:-4px}
+.toast{position:absolute;right:24px;top:24px;width:380px;background:#1b1e23;border:1px solid #2f3336;border-radius:14px;padding:16px 18px;z-index:30;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.toast b{display:block;margin-bottom:4px}

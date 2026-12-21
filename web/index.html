@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="osoji" content="%TOKEN%">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>osoji</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>try{document.documentElement.dataset.look=localStorage.getItem('tc-look')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<link rel="stylesheet" href="/app.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<div class="page">
+<p class="dry" role="note" id="dry" hidden><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8v.01"></path></svg><span>Dry run: nothing is deleted</span></p>
+<div class="closed" id="closed" hidden><div class="closein">
+  <svg class="icon" width="64" height="64" viewBox="0 0 320 320" aria-hidden="true"><g fill="currentColor"> <path fill="none" stroke="currentColor" stroke-width="10" stroke-linejoin="round" d="M25 218 58 139 46 121 60 51 132 98 208 118 245 168 284 164 277 180 214 240 82 276Z"/> <path fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round" d="M58 139 132 98 25 218M82 276 192 193"/> <path fill-rule="evenodd" d="M25 218 203 136 245 168 192 196ZM209 171a16 16 0 1 0-32 0 16 16 0 1 0 32 0"/> <path d="M258 165 291 159 278 183ZM282 100Q285 118 301 121Q285 124 282 142Q279 124 263 121Q279 118 282 100"/> </g></svg>
+  <h1 class="bigh" id="hClosed" tabindex="-1">Session closed</h1>
+  <p class="lead" id="clS"></p>
+  <p class="strong" id="clK"></p>
+  <button class="btn solid wide" type="button" data-act="closetab" id="closeB">Close tab</button>
+  <p class="muted" role="status" id="closeH" hidden></p>
+  <p class="muted">To start again, run</p>
+  <div class="cmd"><code class="code">/osoji</code><button class="btn outline" type="button" data-act="copy" id="copyC">Copy</button></div>
+  <p class="muted">You’re still signed in on x.com.</p>
+</div></div>
+<div id="ob" hidden></div>
+<div class="shell">
+
+<nav class="nav" aria-label="Main">
+  <div class="logo"><svg class="icon" width="36" height="36" viewBox="0 0 320 320" aria-hidden="true"><g fill="currentColor"> <path fill="none" stroke="currentColor" stroke-width="10" stroke-linejoin="round" d="M25 218 58 139 46 121 60 51 132 98 208 118 245 168 284 164 277 180 214 240 82 276Z"/> <path fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round" d="M58 139 132 98 25 218M82 276 192 193"/> <path fill-rule="evenodd" d="M25 218 203 136 245 168 192 196ZM209 171a16 16 0 1 0-32 0 16 16 0 1 0 32 0"/> <path d="M258 165 291 159 278 183ZM282 100Q285 118 301 121Q285 124 282 142Q279 124 263 121Q279 118 282 100"/> </g></svg><span>osoji</span></div>
+  <div class="links" id="links"></div>
+  <button class="look" type="button" id="look"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"></path></svg><span id="lookT">Dark mode</span></button>
+  <button class="look" type="button" data-act="tour" id="tourBtn"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M10 8.500l6 3.500-6 3.500z"></path></svg><span>How it works</span></button>
+  <div id="xslot"></div>
+  <div class="snooze" id="snooze" hidden><span class="small" id="snoozeT"></span><button class="link" type="button" data-act="askagain">Ask me again</button></div>
+  <div class="acct" id="acct" hidden><div class="acmenu" id="acmenu" hidden><div class="acbal" id="acBal" hidden></div><button class="acitem" type="button" data-act="setup" id="setupB">Setup steps</button><button class="acitem" type="button" data-act="logout" id="logoutB">Log out</button></div><button class="account" type="button" data-act="acct" id="acctB" aria-expanded="false" aria-controls="acmenu"></button></div>
+</nav>
+
+<main class="main">
+  <div class="view" data-view="people" hidden>
+    <div class="phead"><button class="backb" type="button" data-act="home" id="pback" aria-label="Back to posts"><svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5l-7 7 7 7M4 12h16"></path></svg></button><h1 class="ptitle" id="hPeople" tabindex="-1">People</h1></div>
+    <div class="tabs ptabs" role="group" aria-label="Kind of interaction"><button class="seg" type="button" data-ptab="all">All</button><button class="seg" type="button" data-ptab="replies">Replies</button><button class="seg" type="button" data-ptab="retweets">Reposts</button><button class="seg" type="button" data-ptab="likes">Likes</button></div>
+    <h2 class="psub" id="psub"></h2>
+    <ul class="plist" id="plist"></ul>
+    <div class="center" id="pnone" hidden><p class="muted">No one yet. People show up here when your posts, replies, reposts or likes mention them.</p></div>
+  </div>
+  <div class="view" data-view="list" hidden>
+    <h1 class="sr" tabindex="-1" id="hList">Posts</h1>
+    <div class="tabs" id="tabs" role="group" aria-label="View"><button class="seg" type="button" data-mode="all"><span id="mAll"></span><span class="num" id="nAll"></span></button><button class="seg" type="button" data-mode="sugg"><span>Suggested</span><span class="num" id="nSugg"></span></button><button class="seg" type="button" data-mode="sel"><span>Selected</span><span class="num" id="nSel"></span></button></div>
+    <form class="ask" id="form">
+      <button class="backb" type="button" data-act="closefind" id="backB" aria-label="Close search" hidden><svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5l-7 7 7 7M4 12h16"></path></svg></button>
+      <span class="askicon" id="askIcon"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round" aria-hidden="true"><path d="M11 4l1.800 5.200L18 11l-5.200 1.800L11 18l-1.800-5.200L4 11l5.200-1.800zM19 15.500l.8 2.200 2.200.8-2.200.8-.8 2.200-.8-2.200-2.200-.8 2.200-.8z"></path></svg></span>
+      <div class="askmain">
+        <textarea class="askin" id="q" rows="1" maxlength="500" aria-label="Ask your AI agent to find posts" placeholder="What posts should I find?" autocomplete="off" aria-controls="recent"></textarea>
+        <div class="aw" id="aw" hidden></div>
+        <p class="warn small" data-ai="offline"><span class="strong">Your agent isn’t listening.</span><span>Ask it to open osoji, then try again.</span></p>
+        <p class="warn small" data-ai="failed"><span class="strong" id="askErr"></span></p>
+        <div class="askrow" id="askRow"><div class="asktips grow"><button class="tip" type="button" data-ask="What should I remove?">What should I remove?</button><button class="tip" type="button" data-ask="Near-duplicate posts">Near-duplicates</button></div><button class="btn outline" type="button" data-act="stopfind" id="stopfind">Cancel</button><button class="btn primary" type="submit" id="findB">Ask</button></div>
+      </div>
+      <div class="recent" id="recent" role="group" aria-labelledby="rcT" hidden><div class="rchead"><strong class="muted" id="rcT">Recent</strong><button class="plain" type="button" data-act="forgetall" id="rcClear">Clear all</button></div><div id="rcList"></div></div>
+    </form>
+    <div class="info"><span class="infot"><p class="muted" id="sub"></p><button class="qshow" type="button" data-act="showq" id="qShow" hidden></button></span><span class="infob"><button class="btn outline" type="button" data-act="all" id="pickAll"></button><button class="iconb" type="button" data-act="filters" id="filtB" aria-label="Search filters" aria-haspopup="dialog" hidden><svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M16 4.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5zM8 14.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z"></path></svg></button></span></div>
+    <ul class="list" id="rows" aria-label="Posts to pick from"></ul>
+    <button class="btn outline more" type="button" data-act="more" id="more"></button>
+    <div class="center fillup" id="none"><div class="stack gap"><p class="title" id="noneT"></p><p class="muted" id="noneS"></p></div><button class="btn outline" type="button" data-act="clearf" id="noneB">Clear filters</button><div class="btns" id="noneQ" hidden><button class="btn outline" type="button" data-act="showq">Show them</button><button class="btn outline" type="button" data-act="queue">See queue</button></div><div class="btns" id="noneP" hidden><button class="btn primary" type="button" data-act="home">Pick more posts</button><button class="btn outline" type="button" data-act="queue">See queue</button></div></div>
+    <div class="bar" id="bar" role="region" aria-label="Selection">
+      <div class="time" id="time" role="group" aria-label="History">
+        <div class="timehead"><span class="strong" id="range"></span><button class="link" type="button" data-act="alldates" id="alldates">All dates</button></div>
+        <div class="plot" id="plot"><svg class="curve" id="bars" viewBox="0 0 592 56" preserveAspectRatio="none" aria-hidden="true"></svg><div class="win" id="win"></div>
+          <button class="grip" type="button" id="gA" role="slider" aria-label="Show posts from"><span class="knob"><svg class="icon" width="6" height="12" viewBox="0 0 6 12" stroke="currentColor" stroke-width="1.500" aria-hidden="true"><path d="M1 0v12M5 0v12"></path></svg></span></button>
+          <button class="grip" type="button" id="gB" role="slider" aria-label="Show posts up to"><span class="knob"><svg class="icon" width="6" height="12" viewBox="0 0 6 12" stroke="currentColor" stroke-width="1.500" aria-hidden="true"><path d="M1 0v12M5 0v12"></path></svg></span></button>
+        </div>
+        <div class="years" id="years" aria-hidden="true"></div>
+      </div>
+      <div class="msgbar okstrip" id="toast" role="group" aria-label="Message" hidden></div>
+      <button class="qstrip" type="button" data-act="queue" id="qStrip" hidden></button>
+      <div id="crStrip" hidden></div>
+      <p class="limit" id="xnote" hidden></p>
+      <p class="limit" id="limit">50 per batch. Remove these, then pick the next</p>
+      <div class="barrow" id="barrow"><span class="count" id="nsel"></span><span class="muted" id="nof"></span><span class="grow" id="cost"></span><button class="link" type="button" data-act="clear" id="clear">Clear</button><button class="btn primary" type="button" data-act="connect" id="connectB" hidden>Connect X to remove</button><button class="btn remove" type="button" data-act="confirm" id="toRemove"></button></div>
+    </div>
+  </div>
+
+  <div class="view" data-view="queue" hidden>
+    <div class="phead"><button class="backb" type="button" data-act="home" id="qback" aria-label="Back to posts"><svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5l-7 7 7 7M4 12h16"></path></svg></button><h1 class="ptitle" id="hQueue" tabindex="-1">Queue</h1></div>
+    <div id="qV"></div>
+  </div>
+  <div class="view" data-view="removed" hidden>
+    <div class="phead"><button class="backb" type="button" data-act="home" id="rback" aria-label="Back to posts"><svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5l-7 7 7 7M4 12h16"></path></svg></button><h1 class="ptitle" id="hRemoved" tabindex="-1">Removed</h1></div>
+    <div class="tabs ptabs" id="rmTabs" role="group" aria-label="Kind of removed item"></div>
+    <div class="rmtop" id="rmTop"><div><p class="rmcount" id="rmN"></p><p class="muted" id="rmSub"></p></div><div id="rmNote"></div></div>
+    <div class="rmlist" id="rmList"></div>
+    <div class="center" id="rmNone"><div class="stack gap"><p class="title" id="rmNoneT"></p><p class="muted" id="rmNoneS"></p></div></div>
+  </div>
+  <div class="view" data-view="empty"><h1 class="msg" tabindex="-1" id="hEmpty">Ask your AI agent to open osoji and load your data.</h1><p class="muted msgsub" id="emptyS">Loading…</p></div>
+</main>
+
+<aside class="side" aria-label="Tools" id="side">
+  <div class="sidein" id="sidein" hidden>
+  <section class="panel" id="panel" aria-labelledby="ft">
+    <h2 id="ft">Search filters</h2>
+    <div role="radiogroup" aria-labelledby="ml"><strong class="gl" id="ml">Media</strong><label class="radio"><span>All posts</span><input class="rnat" type="radio" name="media" value="all"><span class="rad"><span class="rdot"></span></span></label><label class="radio"><span>Images</span><input class="rnat" type="radio" name="media" value="image"><span class="rad"><span class="rdot"></span></span></label><label class="radio"><span>Videos</span><input class="rnat" type="radio" name="media" value="video"><span class="rad"><span class="rdot"></span></span></label></div>
+    <div role="radiogroup" aria-labelledby="sl"><strong class="gl" id="sl">Sort by</strong><label class="radio"><span>Newest first</span><input class="rnat" type="radio" name="sort" value="new"><span class="rad"><span class="rdot"></span></span></label><label class="radio"><span>Oldest first</span><input class="rnat" type="radio" name="sort" value="old"><span class="rad"><span class="rdot"></span></span></label><label class="radio"><span>Most likes</span><input class="rnat" type="radio" name="sort" value="most"><span class="rad"><span class="rdot"></span></span></label><label class="radio"><span>Fewest likes</span><input class="rnat" type="radio" name="sort" value="few"><span class="rad"><span class="rdot"></span></span></label></div>
+    <button class="plain blue" type="button" data-act="clearf" id="clearf">Clear filters</button>
+    <button class="btn solid filtdone" type="button" data-act="filtdone" id="filtD" hidden>Show posts</button>
+  </section>
+  <section class="panel" id="ppl" aria-labelledby="pplT">
+    <h2 id="pplT">Most interactions</h2>
+    <div id="pplL"></div>
+    <button class="plain blue" type="button" data-act="people">Show more</button>
+  </section>
+  </div>
+</aside>
+</div>
+<div class="veil" id="lost" hidden><div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="loT" aria-describedby="loS" id="lostM">
+  <span class="badge warnb"><svg class="icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-6 6 6 6 0 0 1-6-6zM12 17v4M3 3l18 18"></path></svg></span>
+  <h2 id="loT" tabindex="-1"></h2>
+  <p id="loS"></p>
+  <p class="strong" id="loH"></p>
+  <div class="cmd"><code class="code">/osoji</code><button class="btn outline" type="button" data-act="copy" id="copyL">Copy</button></div>
+  <button class="btn primary wide" type="button" data-act="reconnect" id="reB">Try again</button>
+</div></div>
+<div class="veil" id="bye" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="byT" aria-describedby="byS" id="byeM">
+  <h2 id="byT">Log out of osoji?</h2>
+  <p id="byS"></p>
+  <p class="muted">You stay signed in on x.com.</p>
+  <label class="snoozer" id="byKL"><input class="box" type="checkbox" id="byK"><span class="stack"><span>Also disconnect X</span><span class="muted small">Next time you connect X again.</span></span></label>
+  <label class="snoozer" id="byOL"><input class="box" type="checkbox" id="byO" aria-describedby="byF"><span class="stack"><span>Also start over</span><span class="muted small">Forget everything osoji saved on this computer.</span></span></label>
+  <div class="forget" id="byF" role="status" hidden></div>
+  <button class="btn solid wide" type="button" data-act="endsession" id="byeB">Log out</button>
+  <button class="btn outline wide" type="button" data-act="stay" id="stayB">Cancel</button>
+</div></div>
+<div class="veil" id="xl" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="xlT" aria-describedby="xlS xlN" id="xlM">
+  <span class="badge warnb"><svg class="icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4M12 17v.01"></path></svg></span>
+  <h2 id="xlT" tabindex="-1">X login ended</h2>
+  <p id="xlS"></p>
+  <p class="muted" id="xlN"></p>
+  <button class="btn primary wide" type="button" data-act="xlgo" id="xlB"></button>
+  <button class="btn outline wide" type="button" data-act="xlno">Not now</button>
+</div></div>
+<div class="veil" id="cr" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="crT" aria-describedby="crA crS crN" id="crM">
+  <span class="badge warnb" id="crI"></span>
+  <h2 id="crT" tabindex="-1">Your X account is out of credits</h2>
+  <p class="muted" id="crA" hidden></p>
+  <p id="crS"></p>
+  <p class="strong" id="crN"></p>
+  <div id="crB"></div>
+  <p class="muted small">osoji can’t add credits for you.</p>
+  <button class="btn outline wide" type="button" data-act="crno">Not now</button>
+</div></div>
+<div class="veil" id="qs" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="qsT" aria-describedby="qsS qsN">
+  <h2 id="qsT" tabindex="-1">Stop removing?</h2>
+  <p id="qsS"></p>
+  <p class="muted" id="qsN">What is already removed stays removed.</p>
+  <button class="btn solid wide" type="button" data-act="qstopped">Stop</button>
+  <button class="btn outline wide" type="button" data-act="qkeep" id="qsC">Keep going</button>
+</div></div>
+<div class="veil" id="veil" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="ct" aria-describedby="cost2 note join bal2" id="modal">
+  <h2 id="ct"></h2>
+  <p class="quote" id="quote"></p>
+  <p class="strong" id="cost2"></p>
+  <p class="muted" id="note"></p>
+  <div id="bal2"></div>
+  <p class="muted" id="join" hidden></p>
+  <label class="field" id="wordBox"><span>Type DELETE to confirm</span><input class="input" id="word" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+  <label class="snoozer" id="snoozeBox"><input class="box" type="checkbox" id="mute"><span class="stack"><span>Don’t ask again for 60 minutes</span><span class="muted small">More than 5 posts will always ask.</span></span></label>
+  <div class="mbtns"><button class="btn outline" type="button" data-act="cancel" id="cancelB">Cancel</button><button class="btn danger" type="button" data-act="remove" id="remove"></button></div>
+</div></div>
+</div>
+<div class="ring" id="ring" hidden></div><div class="ripple" id="ripple" hidden></div>
+<span class="cursor" id="cursor" hidden><svg class="icon" width="30" height="30" viewBox="0 0 24 24" fill="currentColor" stroke="#8b98a5" stroke-width="1.500" stroke-linejoin="round" aria-hidden="true"><path d="M4 2l15 11-6.500 1L9 21z"></path></svg></span>
+<div class="coach" id="coach" role="dialog" aria-labelledby="coT" hidden>
+  <div class="dots" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+  <div role="status" class="stack"><strong id="coT"></strong><span class="muted" id="coS"></span></div>
+  <div class="headrow"><button class="btn outline" type="button" data-act="tourpause" id="tourP">Pause</button><button class="btn outline" type="button" data-act="tourdone" id="tourX">Skip</button></div>
+</div>
+<div class="vh" role="status" id="live"></div>
+</body>
+</html>

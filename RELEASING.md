@@ -1,0 +1,84 @@
+# Releasing osoji
+
+Pushing a version tag publishes to npm. Pushing to `main` never does.
+
+## Release a version
+
+Start on `main`, with everything committed. Deploy the website first (see below) when the README or `docs/*.gif` changed: the README images load from https://osoji.sh, so npm shows them broken until the site is live.
+
+1. Raise the version. This changes `package.json`, `package-lock.json` and the plugin manifests:
+
+       npm version 0.2.1 --no-git-tag-version
+
+2. Check, commit and push:
+
+       npm test && npm run typecheck && npm run build
+       git commit -am "chore: release 0.2.1"
+       git push origin main
+
+3. Tag that commit and push the tag:
+
+       git tag --no-sign v0.2.1
+       git push origin v0.2.1
+
+4. Watch the `publish` run under **Actions** on GitHub, then check npm:
+
+       npm view osoji version
+
+## What the workflow does
+
+`.github/workflows/publish.yml` runs on tags that start with `v`:
+
+1. Stops if the tag is not `v` plus the version in `package.json`.
+2. Runs the type check, the tests and the build.
+3. Runs `npm publish`, only if all of that passed.
+
+## Release the website (GitHub Pages)
+
+The site in `site/` (plus `web/logo.svg` and `docs/*.gif`, which the README images use) is served at https://osoji.sh. It is separate from the npm release.
+
+Pushing to `main` deploys it when `site/**`, `web/logo.svg`, `docs/*.gif` or `.github/workflows/pages.yml` changed. To deploy by hand:
+
+    npx -y gh-axi workflow run pages.yml --ref main
+    npx -y gh-axi run list --workflow pages.yml
+
+Watch the `pages` run under **Actions**, then open the site. If the run fails, fix it on `main` and push again. A failed run leaves the old site up.
+
+## If it fails
+
+- **The tag does not match:** nothing was published. Delete the tag, fix the version or the tag, then tag again:
+
+      git push origin :refs/tags/v0.2.1
+      git tag -d v0.2.1
+
+- **A test fails:** nothing was published. Delete the tag the same way, fix it on `main`, then tag again.
+- **npm says the version exists:** npm never lets a version be reused. Raise the version and release again.
+- **npm refuses the login:** check the setup below. The names must match exactly.
+
+## One-time setup on npm
+
+There is no npm token. npm trusts this one workflow ([trusted publishing](https://docs.npmjs.com/trusted-publishers)).
+
+On npmjs.com, open the `osoji` package > **Settings** > **Trusted Publisher** > **GitHub Actions**:
+
+| Field | Value |
+|---|---|
+| Organization or user | `mateuszsokola` |
+| Repository | `osoji` |
+| Workflow filename | `publish.yml` |
+| Environment name | leave empty |
+| Allowed actions | allow `npm publish` |
+
+Renaming the repository or `publish.yml` breaks this until the settings are changed too.
+
+## One-time setup on GitHub Pages
+
+On GitHub, open the repository > **Settings** > **Pages**:
+
+| Field | Value |
+|---|---|
+| Source | **GitHub Actions** |
+| Custom domain | `osoji.sh` |
+| Enforce HTTPS | on |
+
+The domain's DNS must point at GitHub Pages. The workflow builds `_site` from `site/`, `web/logo.svg` and `docs/*.gif`, so there is no `CNAME` file in the repo.

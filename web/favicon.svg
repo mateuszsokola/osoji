@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-label="osoji">
+<style>g{color:#0f1419}@media (prefers-color-scheme:dark){g{color:#e7e9ea}}</style>
+<g fill="currentColor">
+<path fill="none" stroke="currentColor" stroke-width="17" stroke-linejoin="round" d="M25 218 58 139 46 121 60 51 132 98 208 118 245 168 284 164 277 180 214 240 82 276Z"/>
+<path fill="none" stroke="currentColor" stroke-width="13" stroke-linejoin="round" d="M58 139 132 98"/>
+<path fill-rule="evenodd" d="M25 218 202 124 250 168 187 210ZM208 169a22 22 0 1 0-44 0 22 22 0 1 0 44 0"/>
+<path d="M247 159 302 151 278 190ZM279 62Q284 93 313 98Q284 103 279 134Q274 103 245 98Q274 93 279 62"/>
+</g>
+</svg>

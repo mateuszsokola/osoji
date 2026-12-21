@@ -1,0 +1,80 @@
+<!doctype html>
+<!-- The README demo: the real page (app.js runs web/ with a made-up server), driven by real clicks. Sample data only.
+     Render: marketing/render.sh. Frames must be asked for in order, because clicks change the page. -->
+<html lang="en" data-look="dark">
+<head>
+<meta charset="utf-8">
+<title>osoji demo</title>
+<link rel="stylesheet" href="scene.css">
+<style>
+.stage{position:absolute;inset:0;background:#000}
+#term{display:flex;align-items:center;justify-content:center;background:#05070a}
+.tbox{width:1040px;border:1px solid #2f3336;border-radius:18px;background:#0b0d11;box-shadow:0 30px 90px rgba(0,0,0,.5);overflow:hidden;font:24px/38px ui-monospace,SFMono-Regular,Menlo,monospace}
+.tbody{padding:26px 32px;min-height:220px}
+.tbody p{white-space:pre-wrap;margin:0 0 14px}
+#outro{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
+#outro h1{font:400 84px/88px "Instrument Serif",serif;margin:0;display:flex;align-items:center;gap:20px}
+#outro p{font-size:28px;color:#8f9ba5;margin:0}
+#outro code{font:26px ui-monospace,Menlo,monospace;padding:16px 28px;border:1px solid #3a4045;border-radius:14px;color:#6bc1f8}
+@font-face{font-family:"Instrument Serif";src:url(../web/fonts/instrument-serif.woff2) format("woff2")}
+</style>
+</head>
+<body>
+<div class="stage" id="app"></div>
+<div class="stage" id="term"><div class="tbox"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="tdim" style="margin-left:12px;font-size:17px">claude</span></div><div class="tbody" id="tlines"></div></div></div>
+<div class="stage" id="outro">
+  <h1><img src="../web/logo.svg" width="96" height="96" alt="">osoji</h1>
+  <p>Your X archive in. The X API out. You confirm what goes.</p>
+  <code>npx osoji install</code>
+</div>
+<div class="cap" id="cap"><span class="capn" id="capn"></span><span id="capt"></span></div>
+<div class="ring" id="ring"></div>
+<svg class="cursor" id="cursor" viewBox="0 0 24 24"><path d="M4 2l15 11-6.5 1 4 7.5-3 1.5-4-7.5L4 20z" fill="#fff" stroke="#000" stroke-width="1.3" stroke-linejoin="round"/></svg>
+<script src="scene.js"></script>
+<script src="app.js"></script>
+<script>
+const TERM = [[0.3, "you", "> /osoji", true], [1.3, "ok", "9,374 items loaded. Opened http://127.0.0.1:5317"]];
+const QUERY = "old crypto takes";
+const found = CRYPTO.map((_, i) => `tweets:${90000 + i}`);
+let app;
+const queue = (left, done) => ({ keys: found.slice(done), now: left ? found[done] : null, left, done, gone: 0, failed: [], unexplained: 0, credits: null, kinds: left ? [{ kind: "posts", left, until: null, cap: false }] : [], paused: false, at: BASE + 14000, end: left ? null : app.win.Date.now() });
+const search = (query, n) => app.state.steps.steps.push({ query, found: n });
+
+// What happens when: each runs once, in order.
+const DO = [
+  [3.6, () => app.$("#q").focus()],
+  [5.3, () => app.$("#findB").click()],
+  [6.1, () => search("bitcoin", 5)],
+  [6.8, () => search("to the moon, hodl", 2)],
+  [7.5, () => search("NFT, JPEG, DeFi", 4)],
+  [8.4, () => app.state.searches.unshift({ ask: 1, query: QUERY, keys: found, at: new Date(BASE).toISOString() })],
+  [10.0, () => app.$("#pickAll").click()],
+  [11.6, () => app.$("#toRemove").click()],
+  [13.9, () => app.$("#remove").click()],
+  [15.6, () => app.$(".qnav").click()],
+  ...found.map((k, i) => [16.4 + i * 0.45, () => { app.state.queue = queue(found.length - i - 1, i + 1); app.state.removed = found.slice(0, i + 1); app.state.balance = { ...app.state.balance, total: +(9.42 - (i + 1) * 0.01).toFixed(2) }; }]),
+];
+const typing = [[3.7, 5.3, "#q", QUERY, 13], [12.5, 13.8, "#word", "DELETE", 8]];
+
+async function render(t) {
+  $("term").style.opacity = 1 - clamp((t - 2.4) / 0.4);
+  $("outro").style.opacity = clamp((t - 21.4) / 0.4);
+  show($("term"), t < 2.8);
+  show($("outro"), t >= 21.4);
+  $("tlines").innerHTML = TERM.filter(([at]) => t >= at).map(([at, cls, text, slow]) => `<p class="${cls}">${slow ? typed(text, t, at, 12) : text}</p>`).join("");
+  await play(app, t, DO, typing);
+}
+const PATH = [[2.8, [1000, 640]], [3.5, "app #q"], [4.6, "app #q"], [5.2, "app #findB"], [6.0, [1010, 560]], [8.8, [1010, 560]], [9.8, "app #pickAll"], [10.4, "app #pickAll"], [11.4, "app #toRemove"], [11.7, "app #toRemove"], [12.3, "app #word"], [13.2, "app #word"], [13.8, "app #remove"], [14.2, "app #remove"], [15.4, "app .qnav"], [16.0, "app .qnav"], [17.0, [1010, 700]]];
+const CLICKS = [3.6, 5.3, 10.0, 11.6, 12.4, 13.9, 15.6];
+const HIDE_CURSOR = (t) => t > 21.4;
+const CAPTIONS = [];
+(async () => {
+  app = await App.mount($("app"), { items: sampleItems(), profile: SAMPLE, balance: { at: BASE, total: 9.42, prepaid: 9.42, free: 0, expires: null } });
+  App.size(app, 1310, 819, 1440 / 1310);
+  app.on["/api/ask"] = () => ((app.state.steps = { ask: 1, steps: [] }), { id: 1 });
+  app.on["/api/queue/add"] = () => ((app.state.queue = queue(found.length, 0)), (app.state.marks = {}), { added: found.length, queue: app.state.queue, marks: {} });
+  Scene.start(24);
+})();
+</script>
+</body>
+</html>

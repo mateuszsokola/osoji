@@ -1,0 +1,20 @@
+{
+  "name": "osoji",
+  "interface": {
+    "displayName": "osoji"
+  },
+  "plugins": [
+    {
+      "name": "osoji",
+      "source": {
+        "source": "local",
+        "path": "./plugins/osoji"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

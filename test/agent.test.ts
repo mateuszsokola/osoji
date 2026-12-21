@@ -1,0 +1,42 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+// The agent keeps listening while the page is open. Once the page has been closed for 15 minutes,
+// poll tells it to stop, and a page opened later says it stopped listening.
+test("agent: listens while the page is open, stops once it has been closed for 15 minutes", async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "tc-"));
+  process.env.DATA_DIR = path.join(dir, "out");
+  mkdirSync(process.env.DATA_DIR);
+  const chat = await import("../src/chat.ts");
+  const { poll } = await import("../src/commands.ts");
+  chat.hello({ pid: process.pid, name: "Claude Code" });
+  assert.equal((await poll(0, { pid: process.pid })).status, "waiting", "the page just opened");
+  assert.equal(chat.agentState().idle, false);
+  // A hidden tab still polls about once a minute: 14 minutes ago is still open.
+  writeFileSync(path.join(process.env.DATA_DIR, "page.json"), JSON.stringify({ at: Date.now() - 14 * 60_000 }));
+  assert.equal((await poll(0, { pid: process.pid })).status, "waiting");
+  writeFileSync(path.join(process.env.DATA_DIR, "page.json"), JSON.stringify({ at: Date.now() - 16 * 60_000 }));
+  assert.equal((await poll(0, { pid: process.pid })).status, "stopped", "closed for 16 minutes");
+  assert.deepEqual([chat.agentState().idle, chat.agentState().gone], [true, false], "stopped listening, but not gone");
+  chat.hello({ pid: process.pid }); // /osoji or "keep listening" opens the page again
+  assert.equal((await poll(0, { pid: process.pid })).status, "waiting");
+  assert.equal(chat.agentState().idle, false);
+});
+
+// A tick on a post that was removed meanwhile must not use up one of the 50.
+test("marks: removed or queued ticks do not count toward the 50", async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "tc-"));
+  process.env.DATA_DIR = path.join(dir, "out");
+  mkdirSync(process.env.DATA_DIR);
+  const keys = Array.from({ length: 50 }, (_, i) => `tweets:${i}`);
+  writeFileSync(path.join(process.env.DATA_DIR, "marked.json"), JSON.stringify(Object.fromEntries(keys.map((k) => [k, "you"]))));
+  writeFileSync(path.join(process.env.DATA_DIR, "removed.json"), JSON.stringify([{ key: "tweets:0", how: "removed", at: new Date().toISOString() }]));
+  const { changeMarks } = await import("../src/marks.ts");
+  const r = changeMarks(["tweets:99"], [], "you");
+  assert.deepEqual(r.skipped, [], "the 50th tick fits");
+  assert.equal(Object.keys(r.marks).length, 50);
+  assert.equal(r.marks["tweets:0"], undefined, "the removed one is dropped");
+});

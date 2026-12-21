@@ -1,0 +1,10 @@
+{
+  "name": "osoji",
+  "version": "0.2.0",
+  "description": "Bulk-remove your old posts, replies, reposts and likes from X. Your AI finds them, you pick what goes away.",
+  "author": { "name": "Mateusz Sokola", "url": "https://github.com/mateuszsokola" },
+  "homepage": "https://github.com/mateuszsokola/osoji",
+  "repository": "https://github.com/mateuszsokola/osoji",
+  "license": "MIT",
+  "keywords": ["x", "twitter", "archive", "cleanup"]
+}

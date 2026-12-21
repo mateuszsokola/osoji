@@ -1,0 +1,3 @@
+[mcp_servers.osoji]
+command = "node"
+args = ["src/cli.ts", "mcp"]

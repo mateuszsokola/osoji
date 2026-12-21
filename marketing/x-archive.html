@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How to download your X archive</title>
+<link rel="stylesheet" href="scene.css">
+<style>
+.side{position:absolute;left:150px;top:0;bottom:0;width:250px;padding-top:10px}
+.logo{font:800 32px/1 Helvetica,Arial,sans-serif;padding:12px 14px 18px}
+.nav{display:flex;align-items:center;gap:18px;height:52px;padding:0 14px;border-radius:26px;font-size:20px;width:max-content}
+.nav svg{width:26px;height:26px}
+.nav.on{font-weight:700}
+.post{margin-top:14px;width:220px}
+.feed{position:absolute;left:420px;top:0;bottom:0;width:600px;border-left:1px solid #2f3336;border-right:1px solid #2f3336}
+.ftab{height:54px;display:flex;border-bottom:1px solid #2f3336;font-weight:700}
+.ftab span{flex:1;display:flex;align-items:center;justify-content:center}
+.tw{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid #2f3336;font-size:16px;line-height:22px}
+.av{width:40px;height:40px;border-radius:20px;background:#333639;flex:none}
+.menu{position:absolute;left:150px;top:112px;width:270px;background:#000;border-radius:14px;box-shadow:0 0 18px rgba(255,255,255,.18);padding:8px 0;z-index:15}
+.menu div{height:52px;display:flex;align-items:center;gap:14px;padding:0 18px;font-size:18px;font-weight:700}
+.menu div.hl{background:#16181c}
+.set{position:absolute;left:150px;top:0;bottom:0;width:1020px;display:flex;border-left:1px solid #2f3336;border-right:1px solid #2f3336}
+.slist{width:380px;border-right:1px solid #2f3336}
+.slist h2,.spane h2{font-size:21px;margin:0;padding:16px 18px}
+.si{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:17px}
+.si.on{background:#16181c;border-right:2px solid #1d9bf0}
+.spane{flex:1}
+.so{display:flex;gap:16px;padding:14px 18px;align-items:center}
+.so.hl{background:#16181c}
+.so b{display:block;font-size:17px}
+.so small{color:#71767b;font-size:14px}
+.chev{margin-left:auto;color:#71767b;font-size:22px}
+.box{padding:0 18px;font-size:16px;color:#c9cfd4;line-height:23px}
+.dl{position:absolute;left:0;right:0;bottom:0;height:64px;background:#1b1e23;border-top:1px solid #2f3336;display:flex;align-items:center;gap:16px;padding:0 24px;z-index:25;font-size:16px}
+.dlbar{width:240px;height:6px;border-radius:3px;background:#333639;overflow:hidden}
+.dlbar i{display:block;height:100%;background:#1d9bf0}
+.skip{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#05070a;z-index:28}
+.skip h1{font-size:54px;margin:0}
+.clock{width:150px;height:150px;border-radius:75px;border:5px solid #2f3336;position:relative}
+.hand{position:absolute;left:72px;top:18px;width:6px;height:57px;border-radius:3px;background:#1d9bf0;transform-origin:3px 57px}
+</style>
+</head>
+<body>
+<div class="win"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="url" id="url"></div></div><div class="view" id="app"></div><div class="view" id="view"></div></div>
+<div class="cap" id="cap"><span class="capn" id="capn"></span><span id="capt"></span></div>
+<div class="ring" id="ring"></div>
+<svg class="cursor" id="cursor" viewBox="0 0 24 24"><path d="M4 2l15 11-6.5 1 4 7.5-3 1.5-4-7.5L4 20z" fill="#fff" stroke="#000" stroke-width="1.3" stroke-linejoin="round"/></svg>
+<script src="scene.js"></script>
+<script src="app.js"></script>
+<script>
+// Sample data only: no real account.
+const ICON = {
+  Home: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", Explore: "M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM15.5 15.5L20 20",
+  Notifications: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20h4", Messages: "M4 6h16v12H4zM4 6l8 7 8-7",
+  Profile: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6", More: "M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM8 12h.01M12 12h.01M16 12h.01",
+};
+const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const nav = (n, id) => `<div class="nav${n === "Home" ? " on" : ""}"${id ? ` id="${id}"` : ""}>${svg(ICON[n])}<span>${n}</span></div>`;
+const POSTS = ["Shipping a small side project this weekend.", "Coffee first, code later.", "Hot take: most meetings could be a short doc.", "Finally fixed the bug. It was a typo.", "New laptop, who dis.", "Reading more books this year. Week one: done."];
+const side = () => `<div class="side"><div class="logo">X</div>${["Home", "Explore", "Notifications", "Messages", "Profile"].map((n) => nav(n)).join("")}${nav("More", "more")}<div class="btn white post">Post</div></div>`;
+
+const home = (menu, hl) => `<div class="page">${side()}<div class="feed"><div class="ftab"><span>For you</span><span class="dim">Following</span></div>${POSTS.map((p) => `<div class="tw"><span class="av"></span><div><b>Sample User</b> <span class="dim">@sampleuser · 2h</span><div>${p}</div></div></div>`).join("")}</div>${menu ? `<div class="menu"><div>Lists</div><div>Communities</div><div>Bookmarks</div><div id="mSettings" class="${hl ? "hl" : ""}">⚙&nbsp; Settings and privacy</div></div>` : ""}</div>`;
+
+const settings = (right, hl) => `<div class="page"><div class="set"><div class="slist"><h2>Settings</h2>${["Your account", "Security and account access", "Privacy and safety", "Notifications", "Accessibility, display, and languages"].map((s, i) => `<div class="si${i ? "" : " on"}">${s}<span class="chev">›</span></div>`).join("")}</div><div class="spane">${right(hl)}</div></div></div>`;
+const account = (hl) => `<h2>Your account</h2>${[["Account information", "See your phone number and email address."], ["Change your password", "Change your password at any time."], ["Download an archive of your data", "Get insights into the information stored for your account.", "dlRow"], ["Deactivate your account", "Find out how to deactivate your account."]].map(([b, s, id]) => `<div class="so${id && hl ? " hl" : ""}"${id ? ` id="${id}"` : ""}><div><b>${b}</b><small>${s}</small></div><span class="chev">›</span></div>`).join("")}`;
+const verify = (t) => () => {
+  const dots = "•".repeat(Math.min(12, Math.max(0, Math.floor((t - 4.5) * 12))));
+  const focus = t >= 4.35;
+  return `<h2>Download an archive of your data</h2><div class="box"><h3 style="font-size:28px;margin:18px 0 6px;color:#e7e9ea">Verify your password</h3><p>Re-enter your X password to continue.</p><div class="field${focus ? " focus" : ""}" id="pw"><small>Password</small><span>${dots}${focus && dots.length < 12 ? '<span class="caret"></span>' : ""}</span></div><div style="margin-top:200px"><div class="btn white${dots.length === 12 ? "" : " off"}" id="next" style="width:100%">Next</div></div></div>`;
+};
+const archive = (state) => () => `<h2>Download an archive of your data</h2><div class="box"><p>You can request a ZIP file with an archive of your account information, account history and activity. You'll get a notification when it's ready to download.</p><div class="so" style="padding-left:0"><div><b>X data</b><small>${state === "ready" ? "Your archive is ready. Download it before it expires in a few days." : state === "requested" ? "Request received. It can take 24 hours or more." : "Request an archive of your X data."}</small></div><span class="btn ${state === "requested" ? "off" : "white"}" id="req" style="margin-left:auto">${state === "ready" ? "Download archive" : state === "requested" ? "Requested" : "Request archive"}</span></div></div>`;
+
+const ZIP = "twitter-2026-12-18-8f2c.zip";
+const TERM = [[14.3, "you", "> /osoji", true], [15.3, "ok", "Opened http://127.0.0.1:5317"]];
+// The end is the real page (app.js): setup step 2, with a made-up archive.
+let app;
+const DO = [
+  [17.4, () => app.$('[data-ob="look"]').click()],
+  [18.3, () => (app.state.found = { at: app.win.Date.now(), found: [{ path: `/home/sample/Downloads/${ZIP}`, kind: "zip" }] })],
+  [19.8, () => app.$('[data-ob="load"]').click()],
+  [20.8, () => { app.state.items = sampleItems(); app.state.loading = { ok: true, at: app.win.Date.now(), file: ZIP }; }],
+];
+
+async function render(t) {
+  let url = "x.com/home", html;
+  if (t < 2.55) html = home(t >= 1.45, t >= 2.1);
+  else if (t < 3.75) { url = "x.com/settings/account"; html = settings(account, t >= 3.3); }
+  else if (t < 6.25) { url = "x.com/settings/download_your_data"; html = settings(verify(t)); }
+  else if (t < 11) { url = "x.com/settings/download_your_data"; html = settings(archive(t < 7.15 ? "new" : "requested")); }
+  else if (t < 13.9) {
+    url = "x.com/settings/download_your_data";
+    html = settings(archive("ready"));
+    if (t >= 12.05) {
+      const k = clamp((t - 12.1) / 1.2);
+      html += `<div class="dl">⬇&nbsp; <b>twitter-2026-12-18-8f2c.zip</b><span class="dlbar"><i style="width:${k * 100}%"></i></span><span class="dim">${k < 1 ? `${Math.round(k * 412)} of 412 MB` : "412 MB · Saved to Downloads"}</span></div>`;
+    }
+  } else if (t >= 16.2) {
+    url = "127.0.0.1:5317";
+    html = "";
+    await play(app, t, DO);
+  } else {
+    url = "Terminal: claude";
+    html = `<div class="term">${TERM.filter(([at]) => t >= at).map(([at, cls, text, type], i, all) => {
+      const s = type ? typed(text, t, at, 22) : text;
+      return `<p class="${cls}">${s}${i === all.length - 1 && type && s.length < text.length ? '<span class="tcaret"></span>' : ""}</p>`;
+    }).join("")}</div>`;
+  }
+  if (t >= 8.4 && t < 11) {
+    const k = clamp((t - 8.5) / 2.2);
+    html += `<div class="skip"><div class="clock"><span class="hand" style="transform:rotate(${k * 720}deg)"></span></div><h1>About 24 hours later</h1><p class="dim" style="font-size:22px;margin:0">X builds your archive. It can take a day or more.</p></div>`;
+    if (t >= 9.6) html += `<div class="toast" style="z-index:29"><b>X</b>Your X data archive is ready to download.</div>`;
+  }
+  $("url").innerHTML = url.startsWith("Terminal") ? url : `${url.startsWith("127") ? "http" : "https"}://<b>${url}</b>`;
+  show($("app"), t >= 16.2);
+  show($("view"), t < 16.2);
+  $("view").innerHTML = html;
+}
+
+const PATH = [[0.3, [760, 520]], [1.3, "#more"], [2.2, "#mSettings"], [3.4, "#dlRow"], [4.2, "#pw"], [5.8, "#next"], [6.9, "#req"], [8.0, [980, 560]], [11.2, [980, 560]], [11.8, "#req"], [12.8, [1000, 650]], [16.4, [1000, 650]], [17.2, "app [data-ob=look]"], [17.5, "app [data-ob=look]"], [18.2, [1000, 650]], [18.8, [1000, 650]], [19.6, "app [data-ob=load]"], [20.0, "app [data-ob=load]"], [20.8, [1000, 650]]];
+const CLICKS = [1.4, 2.5, 3.7, 4.3, 6.1, 7.1, 12.0, 17.4, 19.8];
+const HIDE_CURSOR = (t) => (t > 8.4 && t < 11) || (t > 13.8 && t < 16.4);
+const CAPTIONS = [[0, "1", "On x.com, click More"], [1.5, "2", "Settings and privacy"], [2.6, "3", "Your account › Download an archive of your data"], [3.8, "4", "Confirm your password, then Next"], [6.3, "5", "Request archive"], [8.4, "6", "Wait about 24 hours. X notifies you when it is ready"], [11.0, "7", "Download archive. The zip lands in Downloads"], [13.9, "8", "In Claude Code, type /osoji. The page opens"], [16.4, "9", "Let the agent look in Downloads, then load your archive"]];
+(async () => {
+  app = await App.mount($("app"), { profile: SAMPLE, x: { connected: false, handle: null, clientId: false }, setup: { at: "owhere", ticks: {}, done: false } });
+  App.size(app, 1320, 708, 1);
+  Scene.start(23);
+})();
+</script>
+</body>
+</html>

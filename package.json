@@ -1,0 +1,48 @@
+{
+  "name": "osoji",
+  "version": "0.2.0",
+  "description": "Bulk-remove your old posts, replies, reposts and likes from X. Your AI finds them, you pick what goes away.",
+  "license": "MIT",
+  "homepage": "https://osoji.sh",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mateuszsokola/osoji.git"
+  },
+  "type": "module",
+  "bin": {
+    "osoji": "dist/cli.mjs"
+  },
+  "files": [
+    "dist",
+    "web",
+    "docs/guide.md",
+    "skills",
+    "plugins",
+    ".claude-plugin",
+    ".agents/plugins"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "node src/cli.ts server",
+    "build": "esbuild src/cli.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/cli.mjs --banner:js='#!/usr/bin/env node'",
+    "start": "node dist/cli.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "prepack": "npm run build",
+    "version": "node scripts/sync-version.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@toon-format/toon": "4.4.0",
+    "yauzl": "3.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/yauzl": "3.4.0",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2"
+  }
+}

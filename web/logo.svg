@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-label="osoji raccoon">
+<style>g{color:#0f1419}@media (prefers-color-scheme:dark){g{color:#e7e9ea}}</style>
+<g fill="currentColor">
+<path fill="none" stroke="currentColor" stroke-width="10" stroke-linejoin="round" d="M25 218 58 139 46 121 60 51 132 98 208 118 245 168 284 164 277 180 214 240 82 276Z"/>
+<path fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round" d="M58 139 132 98 25 218M82 276 192 193"/>
+<path fill-rule="evenodd" d="M25 218 203 136 245 168 192 196ZM209 171a16 16 0 1 0-32 0 16 16 0 1 0 32 0"/>
+<path d="M258 165 291 159 278 183ZM282 100Q285 118 301 121Q285 124 282 142Q279 124 263 121Q279 118 282 100"/>
+</g>
+</svg>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How to get an X API Client ID for osoji</title>
+<link rel="stylesheet" href="scene.css">
+<style>
+.lnav{height:64px;display:flex;align-items:center;gap:34px;padding:0 60px;font:15px ui-monospace,Menlo,monospace;letter-spacing:1px;color:#aab}
+.lnav b{font:800 28px Helvetica,Arial,sans-serif;color:#fff;margin-right:10px}
+.hero{text-align:center;margin-top:120px}
+.hero h1{font-size:68px;margin:0 0 20px;font-weight:600}
+.hero p{font-size:22px;color:#8b98a5;margin:0 0 36px}
+.cside{position:absolute;left:0;top:0;bottom:0;width:250px;border-right:1px solid #2f3336;padding:20px 14px;background:#08090b}
+.cside .brand{font-weight:700;font-size:18px;padding:4px 10px 22px}
+.ci{height:42px;display:flex;align-items:center;padding:0 12px;border-radius:8px;font-size:16px;color:#c9cfd4}
+.ci.on{background:#16181c;color:#fff;font-weight:600}
+.cgroup{font-size:13px;color:#71767b;padding:16px 12px 6px}
+.cmain{position:absolute;left:250px;right:0;top:0;bottom:0;padding:36px 60px}
+.cmain h1{font-size:30px;margin:0 0 26px;display:flex;align-items:center;justify-content:space-between}
+.cards{display:flex;gap:18px}
+.card{flex:1;border:1px solid #2f3336;border-radius:12px;padding:18px 20px}
+.card small{color:#8b98a5;font-size:14px}.card div{font-size:34px;font-weight:700;margin-top:8px}
+.amts{display:flex;gap:12px;margin:18px 0 26px}
+.amt{flex:1;height:58px;border:1px solid #333639;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700}
+.amt.on{border-color:#1d9bf0;box-shadow:0 0 0 1px #1d9bf0}
+.row{border:1px solid #2f3336;border-radius:12px;padding:16px 20px;display:flex;align-items:center;gap:16px;font-size:17px}
+.mrow{display:flex;justify-content:flex-end;gap:12px;margin-top:24px}
+.key{border-bottom:1px solid #2f3336;padding:12px 0}.key small{color:#8b98a5;font-size:13px;display:block}.key code{font:17px ui-monospace,Menlo,monospace}
+.radio{height:44px;display:flex;align-items:center;gap:14px;font-size:16px;padding:0 12px;border-radius:8px}
+.radio i{width:20px;height:20px;border-radius:10px;border:2px solid #536471;flex:none}
+.radio.on i{border:6px solid #1d9bf0}
+.flabel{font-size:14px;color:#8b98a5;margin:16px 0 6px}
+.form{width:760px}
+.auth{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.authbox{width:560px;border:1px solid #2f3336;border-radius:18px;padding:34px 38px}
+.authbox li{margin:8px 0;color:#c9cfd4}
+</style>
+</head>
+<body>
+<div class="win"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="url" id="url"></div></div><div class="view" id="app"></div><div class="view" id="view"></div></div>
+<div class="cap" id="cap"><span class="capn" id="capn"></span><span id="capt"></span></div>
+<div class="ring" id="ring"></div>
+<svg class="cursor" id="cursor" viewBox="0 0 24 24"><path d="M4 2l15 11-6.5 1 4 7.5-3 1.5-4-7.5L4 20z" fill="#fff" stroke="#000" stroke-width="1.3" stroke-linejoin="round"/></svg>
+<script src="scene.js"></script>
+<script src="app.js"></script>
+<script>
+// Sample data only: the Client ID below is made up.
+const CALLBACK = "http://127.0.0.1:5317/api/auth/callback";
+const SITE = "https://x.com/sampleuser";
+const CID = "c2FtcGxlLWNsaWVudC1pZDpTQU1QTEU";
+
+const landing = () => `<div class="page"><div class="lnav"><b>X</b><span>DOCS</span><span>FEATURES</span><span>PRICING</span><span>STATUS</span></div><div class="hero"><h1>Build with the X API</h1><p>Developer Console with pay-per-use billing.</p><span class="btn white" id="goConsole" style="height:52px;padding:0 28px;font-size:18px">Go to Console →</span></div></div>`;
+
+const console_ = (on, main) => `<div class="page"><div class="cside"><div class="brand">X Developer Console</div>${["Dashboard", "Apps", "Usage"].map((n) => `<div class="ci${n === on ? " on" : ""}" id="nav${n}">${n}</div>`).join("")}<div class="cgroup">Billing</div><div class="ci">Credits</div><div class="ci">Payments</div></div><div class="cmain">${main}</div></div>`;
+
+const dashboard = (t) => {
+  const bal = t >= 3.6 ? "$10.00" : "$0.00";
+  let html = console_("Dashboard", `<h1>Hello, Sample User <span class="btn white" id="buy">Buy credits</span></h1><div class="cards"><div class="card"><small>Total balance</small><div>${bal}</div></div><div class="card"><small>Credits</small><div>${bal}</div></div><div class="card"><small>Free credits</small><div>$0.00</div></div></div>`);
+  if (t >= 2.25 && t < 3.6) html += `<div class="modalbg"><div class="modal"><h2 style="margin:0">Buy credits</h2><p class="dim">Pay per use. Each request uses a little credit.</p><div class="amts">${["$5", "$10", "$25"].map((a) => `<div class="amt${a === "$10" && t >= 2.95 ? " on" : ""}" id="amt${a.slice(1)}">${a}</div>`).join("")}</div><div class="mrow"><span class="btn">Cancel</span><span class="btn white${t >= 2.95 ? "" : " off"}" id="pay">Buy</span></div></div></div>`;
+  return html;
+};
+
+const apps = (t) => {
+  const made = t >= 7.05;
+  let html = console_("Apps", `<h1>Apps <span class="btn white" id="create">+ Create app</span></h1>${made ? `<div class="row" id="appRow"><b>osoji</b><span class="dim">Pay Per Use</span><span style="margin-left:auto;color:#00ba7c">● active</span></div>` : `<p class="dim">No apps yet.</p>`}`);
+  if (t >= 5.25 && t < 7.05) {
+    const name = typed("osoji", t, 5.5, 16);
+    html += `<div class="modalbg"><div class="modal"><h2 style="margin:0 0 18px">Create app</h2><div class="field focus" id="appName"><small>App name</small><span>${name}${name.length < 13 ? '<span class="caret"></span>' : ""}</span></div><div class="flabel">API access</div><div class="radio on"><i></i>Pay Per Use</div><div class="mrow"><span class="btn">Cancel</span><span class="btn white" id="createGo">Create</span></div></div></div>`;
+  }
+  if (t >= 7.05 && t < 8.35) html += `<div class="modalbg"><div class="modal" style="width:680px"><h2 style="margin:0 0 6px">App created</h2><p class="dim" style="margin:0 0 10px">These keys are shown once. osoji does not use them.</p>${["Consumer Key", "Consumer Key Secret", "Bearer Token"].map((k) => `<div class="key"><small>${k}</small><code>••••••••••••••••••••••••</code></div>`).join("")}<div class="mrow"><span class="btn white" id="keysClose">Close</span></div></div></div>`;
+  return html;
+};
+
+const appPage = () => console_("Apps", `<h1>osoji</h1><p class="dim" style="margin:-14px 0 26px">● active · Pay Per Use</p><div class="row"><div><b>User authentication settings</b><div class="dim" style="font-size:15px">Lets people log in to your app with X.</div></div><span class="btn white" id="setup" style="margin-left:auto">Set up</span></div>`);
+
+const authForm = (t) => {
+  const rw = t >= 10.05, native = t >= 10.85;
+  const cb = typed(CALLBACK, t, 11.55, 24), site = typed(SITE, t, 13.65, 24);
+  const radio = (label, on, id) => `<div class="radio${on ? " on" : ""}" id="${id}"><i></i>${label}</div>`;
+  return console_("Apps", `<div class="form"><h1 style="margin-bottom:6px">User authentication settings</h1><div class="flabel">App permissions</div>${radio("Read", !rw, "pRead")}${radio("Read and write", rw, "pRW")}${radio("Read and write and Direct message", false, "pDM")}<div class="flabel">Type of app</div>${radio("Native app (public client)", native, "tNative")}${radio("Web app, automated app or bot", false, "tWeb")}<div class="flabel">Callback URI / redirect URL</div><div class="field${t >= 11.45 && t < 13.5 ? " focus" : ""}" id="cb" style="height:44px"><span style="font-family:ui-monospace,Menlo,monospace">${cb}${t >= 11.45 && t < 13.5 && cb.length < CALLBACK.length ? '<span class="caret"></span>' : ""}</span></div><div class="flabel">Website URL</div><div class="field${t >= 13.5 && t < 15.2 ? " focus" : ""}" id="site" style="height:44px;width:420px"><span style="font-family:ui-monospace,Menlo,monospace">${site}${t >= 13.5 && site.length < SITE.length ? '<span class="caret"></span>' : ""}</span></div><div class="mrow" style="justify-content:flex-start"><span class="btn white${site.length === SITE.length ? "" : " off"}" id="save">Save changes</span></div></div>`);
+};
+
+const clientId = (t) => authForm(20) + `<div class="modalbg"><div class="modal" style="width:680px"><h2 style="margin:0 0 6px">OAuth 2.0 Client ID</h2><p class="dim" style="margin:0 0 10px">osoji needs only the Client ID. It is not a secret.</p><div class="key" style="display:flex;align-items:center"><div><small>Client ID</small><code>${CID}</code></div><span class="btn" id="copy" style="margin-left:auto">${t >= 16.45 ? "Copied ✓" : "Copy"}</span></div><div class="mrow"><span class="btn white" id="cidClose">Close</span></div></div></div>`;
+
+// The end is the real page (app.js): setup steps 3 and 4, with a made-up account.
+let app;
+const DO = [
+  [18.6, () => app.$("#obI").focus()],
+  [20.6, () => app.$('button[form="cidF"]').click()],
+  [22.2, () => app.$('[data-ob="conn"]').click()],
+  [24.4, () => (app.state.x = { connected: true, handle: "sampleuser", clientId: true, checking: false, lost: null, checked: null })],
+];
+const typing = [[19.0, 19.3, "#obI", CID, 1000]];
+const inPage = (t) => (t >= 17.75 && t < 22.5) || t >= 24.3;
+const authorize = () => `<div class="auth"><div class="authbox"><div style="font:800 30px Helvetica,Arial,sans-serif;margin-bottom:18px">X</div><h2 style="margin:0 0 8px">osoji wants to access your X account</h2><p class="dim">Signed in as @sampleuser. It will be able to:</p><ul><li>Delete your posts and replies</li><li>Undo reposts and remove likes</li></ul><div class="mrow" style="justify-content:stretch;flex-direction:column"><span class="btn white" id="authorize" style="height:48px">Authorize app</span><span class="btn" style="height:48px">Cancel</span></div></div></div>`;
+
+async function render(t) {
+  let url = "developer.x.com", html;
+  if (t < 1.25) html = landing();
+  else if (t < 4.45) { url = "console.x.com"; html = dashboard(t); }
+  else if (t < 8.35) { url = "console.x.com/apps"; html = apps(t); }
+  else if (t < 9.25) { url = "console.x.com/apps/osoji"; html = appPage(); }
+  else if (t < 15.25) { url = "console.x.com/apps/osoji/settings"; html = authForm(t); }
+  else if (t < 17.75) { url = "console.x.com/apps/osoji/settings"; html = clientId(t); }
+  else if (inPage(t)) { url = "127.0.0.1:5317"; html = ""; await play(app, t, DO, typing); }
+  else { url = "x.com/i/oauth2/authorize"; html = authorize(); }
+  show($("app"), inPage(t));
+  show($("view"), !inPage(t));
+  $("url").innerHTML = `${url.startsWith("127") ? "http" : "https"}://<b>${url}</b>`;
+  $("view").innerHTML = html;
+}
+
+const PATH = [[0.2, [900, 650]], [1.0, "#goConsole"], [2.0, "#buy"], [2.8, "#amt10"], [3.3, "#pay"], [4.2, "#navApps"], [4.9, "#create"], [5.4, "#appName"], [6.7, "#createGo"], [8.0, "#keysClose"], [9.0, "#setup"], [9.8, "#pRW"], [10.6, "#tNative"], [11.3, "#cb"], [13.4, "#site"], [15.0, "#save"], [16.2, "#copy"], [17.2, "#cidClose"], [18.5, "app #obI"], [19.4, "app #obI"], [20.3, "app button[form=cidF]"], [20.8, "app button[form=cidF]"], [21.9, "app [data-ob=conn]"], [22.3, "app [data-ob=conn]"], [22.6, [900, 650]], [23.7, "#authorize"], [24.2, "#authorize"], [25.2, [1000, 650]]];
+const CLICKS = [1.2, 2.2, 2.9, 3.55, 4.4, 5.2, 5.45, 7.0, 8.3, 9.2, 10.0, 10.8, 11.4, 13.5, 15.2, 16.4, 17.4, 18.6, 20.6, 22.2, 24.0];
+const CAPTIONS = [[0, "1", "Open developer.x.com › Go to Console"], [1.3, "2", "Buy credits (pay per use, about $0.01 per removal)"], [4.3, "3", "Apps › Create app. Any name, Pay Per Use"], [7.05, "4", "X shows keys once. osoji does not need them"], [8.4, "5", "User authentication settings › Set up"], [9.6, "6", "Read and write, Native app"], [11.3, "7", "Callback exactly as shown. Website: your X profile"], [15.3, "8", "Copy the Client ID. It is not a secret"], [17.8, "9", "Paste it on the osoji page, not in the chat"], [20.8, "10", "Connect X, then Authorize app"]];
+(async () => {
+  app = await App.mount($("app"), { items: sampleItems(), profile: SAMPLE, x: { connected: false, handle: null, clientId: false }, setup: { at: "oclient", ticks: {}, done: false } });
+  app.on["/api/x/client-id"] = () => ((app.state.x = { ...app.state.x, clientId: true }), { ok: true });
+  App.size(app, 1320, 708, 1);
+  Scene.start(27);
+})();
+</script>
+</body>
+</html>
