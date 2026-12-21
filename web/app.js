@@ -279,6 +279,7 @@ function drawBye() {
 
 function drawShell() {
   $("dry").hidden = !D.dryRun;
+  $("dry").querySelector("span").textContent = DEMO ? "Demo with sample posts: nothing is deleted" : "Dry run: nothing is deleted";
   const p = D.profile ?? {};
   $("acct").hidden = !p.handle;
   drawAccount();
@@ -758,7 +759,7 @@ async function againDo(key) {
   if (res?.ok && b.dryRun) {
     delete AG[key];
     rmRow(key);
-    return toast("Dry run: nothing changed on X.");
+    return toast(DEMO ? "Demo: nothing changed on X." : "Dry run: nothing changed on X.");
   }
   if (res?.ok) {
     AG[key] = { s: "ok", at: b.at ?? new Date().toISOString() };
@@ -1486,7 +1487,7 @@ function popup(keys, single) {
   // Each item costs the same unless reposts (a read and a delete) are mixed with the rest.
   const same = new Set(keys.map((k) => k.startsWith("retweets:"))).size === 1;
   $("cost2").textContent = n === 1 || !same ? `About ${cost(keys)}` : `About ${cost(keys)} (${cost(keys.slice(0, 1))} each)`;
-  $("note").textContent = D.dryRun ? w.dry : w.note;
+  $("note").textContent = D.dryRun ? (DEMO ? w.dry.replace("Dry run", "Demo") : w.dry) : w.note;
   if (qOn()) $("ct").textContent = `Add ${what(n, w)} to the queue?`;
   $("join").hidden = !qOn();
   if (qOn()) $("join").textContent = `${fmt(Q.left)} are already in the queue, about ${cost(Q.left + n, qReposts() + S.ask.filter((k) => k.startsWith("retweets:")).length)} together. You can take ${n === 1 ? "it" : "any of them"} out before ${n === 1 ? "it is" : "they are"} removed.`;

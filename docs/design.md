@@ -8,6 +8,7 @@ truth for looks; the CSS variables in `site/index.html` (landing) and `web/app.c
 | Surface | Canvas URL | Owning account | PDF export | Exported |
 |---|---|---|---|---|
 | www (osoji.sh) | [pending: paste after round 1] | [pending: account with Design access] | none yet | none yet |
+| app (127.0.0.1:5317) | [pending: paste after round 1] | [pending: account with Design access] | none yet | none yet |
 
 - Only the owning account opens these canvases; agents work from the PNG export and look at every board.
 - Exported HTML or code from Design: `docs/design-source/www/` (reference only, never imported by the build).
@@ -17,6 +18,7 @@ truth for looks; the CSS variables in `site/index.html` (landing) and `web/app.c
 | Flow | Surface | Boards |
 |---|---|---|
 | Visitor: understand osoji, install it, follow a guide, read posts, contact | www | Home, Docs article, Guides index, Guide detail, Posts index, Post, Contact, 404 |
+| Visitor: watch the demo tour without mistaking it for the live app | app (127.0.0.1:5317) | Tour step 1, Tour step 3, End card with starter prompts, App overview in demo mode |
 
 The prompts and their sample data are kept out of the repo.
 
