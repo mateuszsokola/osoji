@@ -5,3 +5,4 @@ dist/
 design/
 .env.local
 .data/
+docs/design-prompts/
