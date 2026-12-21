@@ -1,8 +1,27 @@
 {
   "name": "osoji",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Bulk-remove your old posts, replies, reposts and likes from X. Your AI finds them, you pick what goes away.",
   "license": "MIT",
+  "keywords": [
+    "x",
+    "twitter",
+    "x-twitter",
+    "tweets",
+    "delete-tweets",
+    "delete-likes",
+    "bulk-delete",
+    "x-cleaner",
+    "twitter-cleanup",
+    "twitter-archive",
+    "x-api",
+    "privacy",
+    "mcp-server",
+    "claude-code",
+    "claude-code-plugin",
+    "codex",
+    "codex-plugin"
+  ],
   "homepage": "https://osoji.sh",
   "repository": {
     "type": "git",

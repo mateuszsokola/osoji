@@ -33,6 +33,7 @@ jobs:
   publish:
     needs: check
     runs-on: ubuntu-latest
+    environment: npm # needs the owner's approval, see RELEASING.md
     permissions:
       contents: read
       id-token: write # proves to npm which repository and workflow this is

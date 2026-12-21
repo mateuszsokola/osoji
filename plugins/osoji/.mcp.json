@@ -1,5 +1,5 @@
 {
   "mcpServers": {
-    "osoji": { "command": "npx", "args": ["-y", "osoji", "mcp"] }
+    "osoji": { "command": "npx", "args": ["-y", "osoji@0.2.1", "mcp"] }
   }
 }

@@ -6,7 +6,7 @@ Pushing a version tag publishes to npm. Pushing to `main` never does.
 
 Start on `main`, with everything committed. Deploy the website first (see below) when the README or `docs/*.gif` changed: the README images load from https://osoji.sh, so npm shows them broken until the site is live.
 
-1. Raise the version. This changes `package.json`, `package-lock.json` and the plugin manifests:
+1. Raise the version. This changes `package.json`, `package-lock.json`, the plugin manifests, and the `osoji@<version>` pins in the plugin's `.mcp.json` and `SKILL.md` files:
 
        npm version 0.2.1 --no-git-tag-version
 
@@ -66,10 +66,12 @@ On npmjs.com, open the `osoji` package > **Settings** > **Trusted Publisher** > 
 | Organization or user | `mateuszsokola` |
 | Repository | `osoji` |
 | Workflow filename | `publish.yml` |
-| Environment name | leave empty |
+| Environment name | `npm` |
 | Allowed actions | allow `npm publish` |
 
-Renaming the repository or `publish.yml` breaks this until the settings are changed too.
+The `publish` job runs in the GitHub environment `npm`, which only accepts `v*` tags. Once the repository is public, add yourself as a required reviewer there (Settings > Environments > npm), so every release waits for your approval.
+
+Renaming the repository, `publish.yml` or the environment breaks this until the settings are changed too.
 
 ## One-time setup on GitHub Pages
 

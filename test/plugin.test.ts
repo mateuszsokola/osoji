@@ -24,7 +24,7 @@ test("plugin files are valid and point at real folders", () => {
   // Codex finds the skill and the MCP server through these paths (same layout as its bundled plugins).
   assert.ok(existsSync(path.join(dir, codexPlugin.skills, "osoji", "SKILL.md")));
   const server = json(path.join(dir, codexPlugin.mcpServers)).mcpServers["osoji"];
-  assert.deepEqual([server.command, ...server.args], ["npx", "-y", "osoji", "mcp"]);
+  assert.deepEqual([server.command, ...server.args], ["npx", "-y", `osoji@${json("package.json").version}`, "mcp"]);
 });
 
 test("the skill is a real copy inside the plugin, and the guide ships with the package", () => {

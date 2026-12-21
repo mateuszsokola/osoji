@@ -1,6 +1,6 @@
 {
   "name": "osoji",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Bulk-remove your old posts, replies, reposts and likes from X. Your AI finds them, you pick what goes away.",
   "author": { "name": "Mateusz Sokola", "url": "https://github.com/mateuszsokola" },
   "homepage": "https://github.com/mateuszsokola/osoji",
@@ -12,7 +12,7 @@
   "interface": {
     "displayName": "osoji",
     "shortDescription": "Pick old X posts and likes to remove, in a local app",
-    "longDescription": "Runs on your computer. The agent loads your X archive, searches and ticks; you review and type DELETE in the local web app. The agent never deletes.",
+    "longDescription": "Runs on your computer. The agent loads your X archive, searches and ticks; you review and type DELETE in the local web app. The agent's tools never delete; only the page does.",
     "developerName": "Mateusz Sokola",
     "category": "Productivity",
     "capabilities": ["Interactive", "Read", "Write"],

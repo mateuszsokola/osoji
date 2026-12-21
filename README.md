@@ -35,7 +35,7 @@ Or, inside Claude Code:
 
 ## Good to know
 
-- Your AI can find, suggest and tick posts, but it can't delete them. Only you can, on the page.
+- Your AI can find, suggest and tick posts. Only the page deletes, after you confirm. osoji can't stop an AI that has full control of your computer from going around it.
 - Removed posts can't be brought back.
 - osoji runs on your computer. Posts your AI reads are sent to its provider. Direct messages, email addresses and phone numbers are not used.
 
