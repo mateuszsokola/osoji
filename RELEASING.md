@@ -6,20 +6,19 @@ Pushing a version tag publishes to npm. Pushing to `main` never does.
 
 Start on `main`, with everything committed. Deploy the website first (see below) when the README or `docs/*.gif` changed: the README images load from https://osoji.sh, so npm shows them broken until the site is live.
 
-1. Raise the version. This changes `package.json`, `package-lock.json`, the plugin manifests, and the `osoji@<version>` pins in the plugin's `.mcp.json` and `SKILL.md` files:
+1. Raise the version. This changes `package.json`, `package-lock.json`, the plugin manifests, the tag in `site/marketplace.json`, and the `osoji@<version>` pins in the plugin's `.mcp.json` and `SKILL.md` files:
 
        npm version 0.2.1 --no-git-tag-version
 
-2. Check, commit and push:
+2. Check, commit and tag that commit:
 
        npm test && npm run typecheck && npm run build
        git commit -am "chore: release 0.2.1"
-       git push origin main
-
-3. Tag that commit and push the tag:
-
        git tag --no-sign v0.2.1
-       git push origin v0.2.1
+
+3. Push the branch and the tag together. The website's marketplace file installs the plugin from that tag, so the tag must exist when the site goes live:
+
+       git push origin main v0.2.1
 
 4. Watch the `publish` run under **Actions** on GitHub, then check npm:
 

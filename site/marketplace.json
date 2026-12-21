@@ -7,8 +7,9 @@
     {
       "name": "osoji",
       "source": {
-        "source": "npm",
-        "package": "osoji"
+        "source": "github",
+        "repo": "mateuszsokola/osoji",
+        "ref": "v0.2.1"
       },
       "description": "Bulk-remove your old posts, replies, reposts and likes from X. Your AI finds them, you pick what goes away."
     }

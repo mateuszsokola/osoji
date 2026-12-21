@@ -45,7 +45,7 @@ test("the npm package is a plugin itself, for the marketplace on osoji.sh", () =
   const { mcpServers, ...root } = json(".claude-plugin/plugin.json");
   assert.deepEqual(root, json("plugins/osoji/.claude-plugin/plugin.json"), "same manifest as plugins/osoji");
   assert.deepEqual(mcpServers, json("plugins/osoji/.mcp.json").mcpServers);
-  assert.deepEqual(json("site/marketplace.json").plugins[0].source, { source: "npm", package: json("package.json").name });
+  assert.deepEqual(json("site/marketplace.json").plugins[0].source, { source: "github", repo: "mateuszsokola/osoji", ref: `v${json("package.json").version}` }, "osoji.sh installs this release by its tag (the npm source fails on npm 12 with EALLOWREMOTE)");
   for (const part of ["plugins", ".claude-plugin", ".agents/plugins", "skills"]) assert.ok(json("package.json").files.includes(part), `${part} ships`);
 });
 
