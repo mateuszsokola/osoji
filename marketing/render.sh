@@ -10,7 +10,8 @@ TMP=$(mktemp -d)
 # Same layout as osoji's own server: web/ at the root. The scenes also use /web and /marketing.
 mkdir "$TMP/root"
 ln -s "$PWD"/web/* "$PWD/web" "$PWD/marketing" "$TMP/root/"
-python3 -m http.server $PORT --bind 127.0.0.1 --directory "$TMP/root" >/dev/null 2>&1 &
+# Not "python3 -m http.server": it queues only 5 connections and resets the rest, so a scene can miss its logo or a script.
+(cd "$TMP/root" && exec python3 -c "from http.server import *; ThreadingHTTPServer.request_queue_size = 128; ThreadingHTTPServer(('127.0.0.1', $PORT), SimpleHTTPRequestHandler).serve_forever()") >/dev/null 2>&1 &
 SERVER=$!
 trap 'kill $SERVER' EXIT
 sleep 1
