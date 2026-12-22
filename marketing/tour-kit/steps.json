@@ -1,0 +1,20 @@
+{
+  "_note": "One step per line, with the app's own selectors (web/). $ask is the quoted text in app-tour.json tour[0].action. The answer is in once the list has exactly 4 rows.",
+  "size": [1440, 900],
+  "steps": [
+    {"waitFor": "#rows li", "timeout": 5000}, {"wait": 900},
+    {"caption": 0},
+    {"point": "#q"}, {"click": "#q"}, {"type": "#q", "text": "$ask", "delay": 70}, {"wait": 500},
+    {"point": "#findB"}, {"click": "#findB"}, {"waitFor": "#rows li:nth-child(4):last-child", "timeout": 15000}, {"wait": 1500},
+    {"caption": 1},
+    {"point": "#rows li:nth-child(1) .circle"}, {"click": "#rows li:nth-child(1) .tick"}, {"wait": 600},
+    {"point": "#rows li:nth-child(2) .circle"}, {"click": "#rows li:nth-child(2) .tick"}, {"wait": 600},
+    {"point": "#nsel"}, {"wait": 1200},
+    {"caption": 2},
+    {"point": "#toRemove"}, {"click": "#toRemove"}, {"waitFor": "#remove", "timeout": 5000}, {"wait": 1600},
+    {"point": "#remove"}, {"click": "#remove"}, {"waitFor": "#toast .msee", "timeout": 8000}, {"wait": 300},
+    {"point": "#toast .msee"}, {"click": "#toast .msee"}, {"waitFor": ".qtop .big", "timeout": 90000}, {"wait": 600},
+    {"hide": true}, {"wait": 1200},
+    {"caption": 3}, {"wait": 2500}
+  ]
+}

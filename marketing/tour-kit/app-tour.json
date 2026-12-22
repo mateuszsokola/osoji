@@ -1,0 +1,33 @@
+{
+  "app": { "name": "osoji", "url": "http://127.0.0.1:5317", "agent": "Claude Code", "limit": 50 },
+  "nav": [ {"label":"Posts","count":8}, {"label":"Replies","count":0}, {"label":"Reposts","count":0}, {"label":"Likes","count":0}, {"label":"People"}, {"label":"Removed"}, {"label":"Light mode"}, {"label":"How it works"} ],
+  "tabs": ["Posts", "Suggested", "Selected"],
+  "askBar": { "placeholder": "Find my posts about coffee", "chips": ["What should I remove?", "Near-duplicates"], "cancel": "Cancel" },
+  "filters": { "media": ["All posts", "Images", "Videos"], "sort": ["Newest first", "Oldest first", "Most likes", "Fewest likes"] },
+  "persona": { "name": "Sample User", "handle": "@sample", "note": "The preview must use this made-up persona, never the visitor's own name or photo." },
+  "samplePosts": [
+    { "text": "Third coffee today. Send help.", "date": "2019-03-14", "reposts": 3, "likes": 12 },
+    { "text": "Shipping the new release tonight.", "date": "2024-08-14", "reposts": 10, "likes": 40 },
+    { "text": "Coffee is a personality, right?", "date": "2016-05-14", "reposts": 1, "likes": 4 },
+    { "text": "Hot take: tabs over spaces.", "date": "2015-02-14", "reposts": 2, "likes": 9 },
+    { "text": "Tried a new coffee place. 4/10, would not return.", "date": "2021-10-14", "reposts": 1, "likes": 2 },
+    { "text": "Reading list for the weekend is too long again.", "date": "2022-01-14", "reposts": 5, "likes": 18 },
+    { "text": "Morning run, then coffee, then emails. In that order.", "date": "2018-07-14", "reposts": 2, "likes": 6 },
+    { "text": "Good docs are a gift to your future self.", "date": "2023-04-14", "reposts": 8, "likes": 31 }
+  ],
+  "timeline": { "from": "Jan 2015", "to": "Dec 2026", "years": [2015, 2017, 2019, 2021, 2023, 2025] },
+  "footer": { "selected": "0 selected", "count": "0 / 50", "button": "Remove", "cost": "About $0.03" },
+  "tour": [
+    { "step": 1, "title": "1. Ask in plain words", "text": "Tell Claude Code which posts to find.", "action": "a cursor types 'Find my posts about coffee' into the ask bar and presses Find" },
+    { "step": 2, "title": "2. Tick what should go", "text": "The cost adds up at the bottom.", "action": "the cursor ticks two posts" },
+    { "step": 3, "title": "3. Remove, then confirm", "text": "Nothing goes without your yes.", "action": "a confirm dialog opens, the cursor confirms, a queue runs and finishes" },
+    { "step": "end", "title": "That's it. Your turn!", "text": "This was only a demo. Nothing was removed.", "buttons": ["Replay", "Start cleaning"] }
+  ],
+  "tourControls": ["Pause", "Play", "Skip", "Replay", "Start cleaning"],
+  "confirm": { "title": "Remove 2 posts?", "note": "Removed posts can't be brought back.", "cost": "About $0.02", "buttons": ["Cancel", "Remove"], "demoNote": "Demo: they stay on X." },
+  "starterPrompts": [
+    { "label": "Find by topic", "prompt": "find my old crypto takes" },
+    { "label": "Let the AI suggest", "prompt": "what should I remove?" },
+    { "label": "Clean up repeats", "prompt": "find near-duplicate posts" } ],
+  "banner": { "current": "Dry run: nothing is deleted", "now": "Demo with sample posts: nothing is deleted" }
+}

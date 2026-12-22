@@ -22,11 +22,16 @@ const PAGES: Record<string, [string, string]> = {
   "/app.js": ["app.js", "text/javascript; charset=utf-8"],
   "/setup.js": ["setup.js", "text/javascript; charset=utf-8"],
   "/rules.js": ["rules.js", "text/javascript; charset=utf-8"],
+  "/tour.js": ["tour.js", "text/javascript; charset=utf-8"],
+  "/demo.js": ["demo.js", "text/javascript; charset=utf-8"],
   "/app.css": ["app.css", "text/css; charset=utf-8"],
   "/logo.svg": ["logo.svg", "image/svg+xml"],
   "/favicon.svg": ["favicon.svg", "image/svg+xml"],
   "/fonts/instrument-serif.woff2": ["fonts/instrument-serif.woff2", "font/woff2"],
 };
+// The "How it works" videos, one per look, and what belongs to them. Recorded with marketing/tour-kit.
+const TOUR = { mp4: "video/mp4", webm: "video/webm", jpg: "image/jpeg", vtt: "text/vtt; charset=utf-8", "cues.json": "application/json" };
+for (const look of ["light", "dark"]) for (const [ext, type] of Object.entries(TOUR)) PAGES[`/tour/tour-${look}.${ext}`] = [`tour/tour-${look}.${ext}`, type];
 // Shown in the tab X sent back to. It closes itself when the browser allows it.
 const CONNECTED = `<!doctype html><meta charset="utf-8"><title>osoji</title><link rel="icon" href="/logo.svg"><body style="font:16px -apple-system,system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;margin:0"><div style="text-align:center"><img src="/logo.svg" width="56" height="56" alt=""><h1 style="font-size:22px">Connected to X</h1><p>Go back to the osoji tab. You can close this one.</p></div><script>setTimeout(() => window.close(), 800)</script></body>`;
 const MEDIA: Record<string, string> = { jpg: "image/jpeg", png: "image/png", gif: "image/gif", mp4: "video/mp4" };
@@ -270,9 +275,9 @@ async function route(req: IncomingMessage, url: URL): Promise<Reply> {
       return { ...page(CONNECTED), headers: { "set-cookie": clear } };
     }
     case "POST /api/setup": {
-      const { at, ticks, later, done } = await readJson(req);
+      const { at, ticks, later, done, tour } = await readJson(req);
       if (at !== undefined && !SETUP_STEPS.includes(at)) return json({ error: "Unknown step" }, 400);
-      return json({ setup: saveSetup({ at, ticks, later, done }) });
+      return json({ setup: saveSetup({ at, ticks, later, done, tour }) });
     }
     case "POST /api/setup/find": {
       // The page never looks at files. It asks the agent, which looks only in Downloads and Desktop.
@@ -310,6 +315,19 @@ async function route(req: IncomingMessage, url: URL): Promise<Reply> {
   return text("Not found", 404);
 }
 
+/** One part of a video. Safari plays nothing without this, and Chrome needs it to jump to a place. */
+function part(reply: Reply, range = ""): Reply {
+  if (reply.status !== 200 || !reply.type.startsWith("video/")) return reply;
+  const size = reply.body.length;
+  const headers = { ...reply.headers, "accept-ranges": "bytes" };
+  const [, a, b] = /^bytes=(\d*)-(\d*)$/.exec(range) ?? [];
+  if (!a && !b) return { ...reply, headers };
+  const from = a ? Number(a) : Math.max(0, size - Number(b)); // "-500" is the last 500 bytes
+  const to = a && b ? Math.min(Number(b), size - 1) : size - 1;
+  if (from > to) return { status: 416, type: "text/plain", body: "", headers: { ...headers, "content-range": `bytes */${size}` } };
+  return { ...reply, status: 206, body: reply.body.slice(from, to + 1), headers: { ...headers, "content-range": `bytes ${from}-${to}/${size}` } };
+}
+
 async function handle(req: IncomingMessage, res: ServerResponse) {
   const host = req.headers.host ?? "";
   const origin = req.headers.origin;
@@ -320,7 +338,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   if (!LOCAL.test(host) || (req.method !== "GET" && foreign) || tokenless) reply = text("Forbidden", 403);
   else {
     try {
-      reply = await route(req, new URL(req.url ?? "/", `http://${host}`));
+      reply = part(await route(req, new URL(req.url ?? "/", `http://${host}`)), req.headers.range);
     } catch (e) {
       reply = json({ error: e instanceof Error ? e.message : "Failed" }, 500);
     }

@@ -22,3 +22,20 @@ export function verb(sections, n) {
   const v = only === "likes" ? "Unlike" : "Remove";
   return `${v}${n > 1 ? ` ${n}` : ""}`;
 }
+
+/** The "How it works" video: which step plays at time t. cues: when each step starts, in seconds. */
+export const stepAt = (cues, t) => Math.max(0, cues.findLastIndex((c) => t >= c));
+
+/** The timeline under the video: how full each step's part is (0 to 1), and how wide (seconds). The first starts at 0, the last runs to the end. */
+export const timeline = (cues, steps, t, total) =>
+  Array.from({ length: steps }, (_, i) => {
+    const from = i ? cues[i] : 0;
+    const to = i < steps - 1 ? cues[i + 1] : total;
+    return { width: to - from, full: Math.min(1, Math.max(0, (t - from) / (to - from))) };
+  });
+
+/** "0:14 left". Rounded up, so it says 0:00 only at the end. */
+export const timeLeft = (t, total) => {
+  const s = Math.max(0, Math.ceil(total - t));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} left`;
+};

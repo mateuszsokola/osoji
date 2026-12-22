@@ -4,6 +4,8 @@
 - `src/server.ts`: plain `node:http` server for the page in `web/` (no framework, no build step for the page) It stops itself 30 seconds after the agent's process ends, or after 15 minutes with no agent (`OSOJI_AWAY_MS`), but not while the removal queue runs; an open page reloads when a new server starts. An agent that finds an older osoji build on the port replaces it.
 - `web/setup.js`: the page's five-step first run. The page never reads files: it sends `[osoji] Setup` asks, and the agent's `find_archives` and `load_archive` write `found.json` and `load.json`, which the page shows. `src/setup.ts` saves the current step.
 - Agent working view: every `search_tweets` call is logged to `steps.json` against the ask the agent is answering (query and match count only); `/api/live` passes it to the page, which shows the steps, a timer and the folded summary.
+- `web/tour.js`: "How it works", a popup with a recorded video (`web/tour/`, one per look), a timeline with the time left, then "Try it yourself". It opens once after setup, after any other popup; `setup.json` keeps `tour: true`.
+- `web/demo.js`: demo mode (`/?demo=1`), a made-up server inside the page: sample posts only, a simulated queue, no request to osoji or X. `marketing/tour-kit/record.sh` records the videos from it. Record again when the list, the bar, the confirm popup or the Queue page changes.
 - `web/rules.js`: the confirm rules (DELETE over 5, 60-minute snooze, button verbs), shared by the page and the tests.
 - `src/alive.ts`: checks ticked tweets and replies through X's public oEmbed link; a 404 counts as already removed; answers are cached for 1 hour.
 - `src/removed.ts`: the Removed list (`removed.json`, newest last, one entry per removal, "Like again" and "Repost again"); the newest entry per item decides. An old list of plain keys is converted once, after a copy to `removed.json.bak`. When X refuses a removal, the oEmbed link decides: 404 means already gone, no answer means it still exists.
@@ -14,7 +16,7 @@
 
 ## Commands
 
-- `npm install` first. `./marketing/render.sh` rebuilds the README GIFs (needs ffmpeg).
+- `npm install` first. `./marketing/render.sh` rebuilds the README GIFs (needs ffmpeg). `./marketing/tour-kit/record.sh` records the "How it works" videos (needs ffmpeg and Playwright).
 - `npm run dev`: serve from source (Node runs `.ts` directly).
 - `npm test`, `npm run typecheck`, `npm run build` (esbuild bundles `dist/cli.mjs` for `npx`).
 - Releases: a pushed tag `v<version>` publishes to npm. Steps and setup: `RELEASING.md`.
