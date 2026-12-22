@@ -1,5 +1,5 @@
 #!/bin/sh
-# Records the "How it works" video in both looks to web/tour/.
+# Records the "How it works" video in both looks to site/tour/.
 # Needs ffmpeg and Playwright: pip install playwright && playwright install chromium. PYTHON picks another python3.
 # The page runs in demo mode from a plain file server: osoji is not involved, so nothing real can show up.
 set -e

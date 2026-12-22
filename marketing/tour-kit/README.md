@@ -11,7 +11,9 @@ pip install playwright && playwright install chromium   # once; ffmpeg must be o
 
 It serves `web/` from a plain file server and records both looks side by side, in about 30 seconds. osoji is not running, so nothing from a real account can show up. `PYTHON=path/to/python` picks the Python that has Playwright.
 
-Each look gets, in `web/tour/`: `tour-<look>.mp4` (H.264), `.webm` (VP9, for browsers without H.264), `.jpg` (poster), `.vtt` (captions) and `.cues.json` (when each step starts, in seconds; the caption and the timeline follow it). Size: 1440 × 900, about 25 s.
+Each look gets, in `site/tour/`: `tour-<look>.mp4` (H.264), `.webm` (VP9, for browsers without H.264), `.jpg` (poster), `.vtt` (captions) and `.cues.json` (when each step starts, in seconds; the caption and the timeline follow it). Size: 1440 × 900, about 25 s.
+
+The popup loads them from https://osoji.sh/tour/, so new videos show once `main` is deployed (`.github/workflows/pages.yml`), also in versions already installed. They are not in the npm package.
 
 Record again whenever the list, the bar, the confirm popup or the Queue page changes. It is done by hand, not in CI.
 

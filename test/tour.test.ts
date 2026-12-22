@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { existsSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { SAMPLE, demoServer } from "../web/demo.js";
 import { stepAt, timeLeft, timeline } from "../web/rules.js";
 import { fixture, poster } from "./fixture.ts";
@@ -36,20 +36,28 @@ test("the timeline and the countdown follow the video", () => {
   assert.deepEqual([timeLeft(0, 24.8), timeLeft(24.7, 24.8), timeLeft(24.8, 24.8), timeLeft(0, 75)], ["0:25 left", "0:01 left", "0:00 left", "1:15 left"]);
 });
 
-test("the server sends the videos in parts and remembers that the tour was shown", async () => {
+test("the tour videos are on the website, not in the npm package", () => {
+  const { files } = JSON.parse(readFileSync("package.json", "utf8"));
+  assert.ok(!files.some((f: string) => f.startsWith("site")));
+  assert.equal(existsSync("web/tour"), false);
+  assert.match(readFileSync("web/tour.js", "utf8"), /"https:\/\/osoji\.sh\/tour"/);
+  for (const look of ["light", "dark"]) {
+    for (const ext of ["mp4", "webm", "jpg", "vtt"]) assert.ok(existsSync(`site/tour/tour-${look}.${ext}`), `${look} ${ext}`);
+    assert.equal(JSON.parse(readFileSync(`site/tour/tour-${look}.cues.json`, "utf8")).length, 4);
+  }
+});
+
+test("the server sends the archive's videos in parts and remembers that the tour was shown", async () => {
   const { dir, env } = fixture();
+  const file = readFileSync("site/tour/tour-light.mp4");
+  mkdirSync(`${dir}/data/tweets_media`);
+  writeFileSync(`${dir}/data/tweets_media/10-a.mp4`, file);
   const port = String(20000 + Math.floor(Math.random() * 20000));
   const server = spawn(process.execPath, ["src/cli.ts", "server"], { env: { ...env, PORT: port }, stdio: ["ignore", "ignore", "pipe"] });
   await new Promise((resolve) => server.stderr.once("data", resolve));
   const url = `http://127.0.0.1:${port}`;
   try {
-    for (const look of ["light", "dark"]) {
-      for (const ext of ["mp4", "webm", "jpg", "vtt"]) assert.equal((await fetch(`${url}/tour/tour-${look}.${ext}`)).status, 200, `${look} ${ext}`);
-      const cues = (await (await fetch(`${url}/tour/tour-${look}.cues.json`)).json()) as number[];
-      assert.equal(cues.length, 4);
-    }
-    const file = readFileSync("web/tour/tour-light.mp4");
-    const get = (range: string) => fetch(`${url}/tour/tour-light.mp4`, { headers: { range } });
+    const get = (range: string) => fetch(`${url}/api/media?name=10-a.mp4`, { headers: { range } });
     const some = await get("bytes=2-5");
     assert.equal(some.status, 206);
     assert.equal(some.headers.get("content-range"), `bytes 2-5/${file.length}`);

@@ -1,6 +1,8 @@
 // "How it works": a popup with a recorded video, then "Try it yourself" with prompts to copy.
-// The videos are in web/tour/ (one per look), recorded with marketing/tour-kit.
+// The videos (one per look) are on the website, not in the npm package: site/tour/, recorded with marketing/tour-kit.
 import { stepAt, timeLeft, timeline } from "/rules.js";
+
+const VIDEOS = "https://osoji.sh/tour";
 
 const STEPS = [
   ["1. Ask in plain words", (agent) => `Tell ${agent} which posts to find.`],
@@ -75,12 +77,12 @@ export function createTour(h) {
     const at = v.currentTime;
     const playing = !v.paused;
     v.dataset.look = look;
-    $("vidTrack").src = `/tour/tour-${look}.vtt`;
-    v.poster = `/tour/tour-${look}.jpg`;
-    v.src = `/tour/tour-${look}.${v.canPlayType('video/mp4; codecs="avc1.42E01E"') ? "mp4" : "webm"}`;
+    $("vidTrack").src = `${VIDEOS}/tour-${look}.vtt`;
+    v.poster = `${VIDEOS}/tour-${look}.jpg`;
+    v.src = `${VIDEOS}/tour-${look}.${v.canPlayType('video/mp4; codecs="avc1.42E01E"') ? "mp4" : "webm"}`;
     if (at) v.addEventListener("loadedmetadata", () => (v.currentTime = at), { once: true });
     if (playing) play();
-    const res = await fetch(`/tour/tour-${look}.cues.json`).catch(() => null);
+    const res = await fetch(`${VIDEOS}/tour-${look}.cues.json`).catch(() => null);
     const list = res?.ok ? await res.json().catch(() => []) : [];
     if (v.dataset.look !== look) return; // changed again meanwhile
     cues = list;
