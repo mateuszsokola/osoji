@@ -8,7 +8,8 @@ import { dataFile, readData, writeData } from "./session.ts";
 export const SETUP_STEPS = ["oask", "osteps", "owalk", "owhere", "olook", "opick", "oload", "oloaded", "onozip", "onotx", "osetup", "oconsole", "oclient", "oconn", "owait", "ook", "ofail", "owrong", "oready", "olater"];
 
 // job: what the page last asked the agent to do, so it knows which answer is new.
-export type Setup = { at?: string; ticks: Record<string, boolean>; later?: boolean; done?: boolean; job?: { kind: "find" | "load"; at: number } };
+// tour: the "How it works" video was shown once.
+export type Setup = { at?: string; ticks: Record<string, boolean>; later?: boolean; done?: boolean; tour?: boolean; job?: { kind: "find" | "load"; at: number } };
 
 export function setup(): Setup {
   const saved = readData<Setup>("setup.json");
@@ -23,6 +24,7 @@ export function saveSetup(change: Partial<Record<keyof Setup, unknown>>): Setup 
     next.ticks = Object.fromEntries(Object.entries(change.ticks as Record<string, unknown>).filter(([k, v]) => /^[a-z]\d{1,2}$/.test(k) && typeof v === "boolean")) as Record<string, boolean>;
   if (typeof change.later === "boolean") next.later = change.later;
   if (typeof change.done === "boolean") next.done = change.done;
+  if (typeof change.tour === "boolean") next.tour = change.tour;
   if (change.job) next.job = change.job as Setup["job"];
   writeData("setup.json", next);
   return next;

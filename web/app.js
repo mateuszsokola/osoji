@@ -2,6 +2,8 @@
 // Data comes from the archive the agent loaded; ticks, saved searches and suggestions live on disk,
 // so the CLI, the MCP server and this page share them. Removal goes through the X API, 50 per batch.
 import { createSetup } from "/setup.js";
+import { createTour } from "/tour.js";
+import { demoServer } from "/demo.js";
 import { BIG, MUTE, canRemove, needsConfirm, verb } from "/rules.js";
 
 const $ = (id) => document.getElementById(id);
@@ -76,11 +78,11 @@ const many = (n) => (n === 1 ? "1 post" : `${fmt(n)} posts`);
 const hhmm = (t) => new Date(t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const TOKEN = document.querySelector('meta[name="osoji"]').content;
-// During the tutorial nothing leaves the page: every request gets a made-up answer here.
-let DEMO = null;
-const fake = (url) => new Response(JSON.stringify(url === "/api/marks" ? { marks } : url === "/api/remove" ? { ok: true, dryRun: true } : { ok: true }), { status: 200, headers: { "content-type": "application/json" } });
-const post = (url, body) =>
-  DEMO ? Promise.resolve(fake(url)) : fetch(url, { method: "POST", headers: { "content-type": "application/json", "x-osoji": TOKEN }, body: JSON.stringify(body) });
+// Demo mode (/?demo=1) records the "How it works" video: a made-up server in the page answers, so nothing real is read or changed.
+const DEMO = new URLSearchParams(location.search).get("demo") === "1";
+const send = DEMO ? demoServer() : (url, options) => fetch(url, options);
+if (DEMO) document.documentElement.classList.add("demo");
+const post = (url, body) => send(url, { method: "POST", headers: { "content-type": "application/json", "x-osoji": TOKEN }, body: JSON.stringify(body) });
 const say = (t) => {
   $("live").textContent = "";
   setTimeout(() => ($("live").textContent = t), 30);
@@ -135,7 +137,7 @@ function apply(state) {
     for (const k of removed) if (!before.has(k) && qKeys.has(k) && [...$("rows").children].some((li) => li.dataset.id === k)) S.here.add(k);
   searches = state.searches;
   sugg = state.suggestions;
-  if ("queue" in state && !DEMO) {
+  if ("queue" in state) {
     qNews(Q, state.queue);
     setQueue(state.queue);
   }
@@ -222,6 +224,7 @@ function setLook(v, keep) {
     try {
       localStorage.setItem("tc-look", v);
     } catch {}
+  tour.look();
 }
 
 // ---- X login: osoji asks X when the app starts and every 15 to 60 minutes. D.x.lost: "ended" or "gone" once X refused. ----
@@ -278,8 +281,7 @@ function drawBye() {
 }
 
 function drawShell() {
-  $("dry").hidden = !D.dryRun;
-  $("dry").querySelector("span").textContent = DEMO ? "Demo with sample posts: nothing is deleted" : "Dry run: nothing is deleted";
+  $("dry").hidden = !D.dryRun || DEMO; // the popup around the video says it is a demo
   const p = D.profile ?? {};
   $("acct").hidden = !p.handle;
   drawAccount();
@@ -563,7 +565,7 @@ const me = () => {
   const initials = (p.name ?? "?").split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
   return p.avatar ? `<img class="avatar" src="${mediaUrl(p.avatar)}" alt="" width="40" height="40">` : `<span class="avatar" aria-hidden="true">${esc(initials)}</span>`;
 };
-const myName = () => `<span class="name">${esc(D.profile.name ?? "")}</span>${D.profile.verified ? BADGE : ""}<span class="hand">@${esc(D.profile.handle ?? "")}</span>`;
+const myName = () => `<span class="name">${esc(D.profile.name ?? "")}</span>${D.profile.verified ? BADGE : ""}<span class="hand">@${esc(D.profile.handle ?? "")}</span>${DEMO ? '<span class="smp">Sample</span>' : ""}`;
 // What the post says: reposts without "RT @name:".
 const said = (d) => (d.section === "retweets" ? d.text.replace(/^RT @\w+: ?/, "") : d.text);
 // Liked posts come with no link data in the archive. Like X, hide a t.co link at the very end: it usually stands for the post's photo or quote.
@@ -676,7 +678,7 @@ const rmOf = (k) => (k === "all" ? LOG : LOG.filter((e) => (e.kind === "communit
 const rmWords = (n, k) =>
   `${fmt(n)} ${k === "all" ? "removed" : k === "likes" ? (n === 1 ? "like" : "likes") + " removed" : k === "retweets" ? (n === 1 ? "repost" : "reposts") + " undone" : k === "replies" ? (n === 1 ? "reply" : "replies") + " removed" : (n === 1 ? "post" : "posts") + " removed"}`;
 async function loadRemoved() {
-  const res = await fetch("/api/removed").catch(() => null);
+  const res = await send("/api/removed").catch(() => null);
   logErr = !res?.ok;
   if (!logErr) {
     LOG = (await res.json()).items;
@@ -861,7 +863,7 @@ function qNav() {
 function qStrip() {
   const b = $("qStrip");
   const c = $("crStrip");
-  const m = DEMO ? null : qMode();
+  const m = qMode();
   c.hidden = m !== "credits";
   b.hidden = !m || !c.hidden;
   if (!c.hidden) {
@@ -921,7 +923,7 @@ function drawQueue() {
       credits: () => `<div class="qtop">${badge(CARD)}${Q.credits.cap ? t("X refuses removals", crCap("A spending cap in the X console may be stopping it, or a top-up is still on its way.")) : t("Out of X credits", `X stopped removing at ${hhmm(Q.credits.at)}. Your X developer account has no credits left.`)}${bar}<p><strong>${left}, ${dn}, about ${price} to go.</strong> ${crSafe()}</p>${bal}${crStill()}${crSteps("crRq")}${btns(btn("qstop", "Stop"), see)}<p class="muted">osoji can\u2019t add credits for you. X charges about $0.01 per removal and $0.015 per undone repost.</p></div>${rows}`,
       down: () => `<div class="qtop">${badge(PLUGX)}${t("osoji isn\u2019t running", "The computer slept or osoji was closed.")}<p><strong>${left}, about ${price} to go.</strong> The queue is saved. It goes on after you run:</p><div class="cmd"><code class="code">/osoji</code><button class="btn outline" type="button" data-act="copy">Copy</button></div></div>`,
       done: () =>
-        `<div class="qtop"><span class="big">${svg(CHK, 28)}</span>${t(`${fmt(Q.done)} removed`, `It took ${span(Q.end - Q.at)} and cost about ${cost(Q.done)}.`, Q.gone ? `<span class="muted">${Q.gone} ${Q.gone === 1 ? "was" : "were"} already gone on X.</span>` : "", D.dryRun ? '<span class="muted">This was a dry run, so nothing was deleted on X.</span>' : "")}${failed ? `<div class="failed"><span class="bad">${failed} ${failed === 1 ? "was" : "were"} not removed. ${failed === 1 ? "It is" : "They are"} still on X.</span>${Q.failed.slice(0, 3).map((k) => `<span class="text">${esc(qText(k))}</span>`).join("")}${failed > 3 ? `<span class="muted">and ${fmt(failed - 3)} more</span>` : ""}${old ? `<div class="crold">${svg(CARD, 20)}<span>Many may have failed because your X account was out of credits. Add credits in the X console first, then try them again.</span></div>` : ""}</div>` : ""}${btns(failed ? btn("qretry", `Try ${fmt(failed)} again`, "primary") : btn("qmore", "Pick more posts", "primary"), old ? crGo("outline") : "", see, failed && !old ? btn("qmore", "Pick more posts") : "")}</div>`,
+        `<div class="qtop"><span class="big">${svg(CHK, 28)}</span>${t(`${fmt(Q.done)} removed`, `It took ${span(Q.end - Q.at)} and cost about ${cost(Q.done)}.`, Q.gone ? `<span class="muted">${Q.gone} ${Q.gone === 1 ? "was" : "were"} already gone on X.</span>` : "", D.dryRun ? `<span class="muted">This was a ${DEMO ? "demo" : "dry run"}, so nothing was deleted on X.</span>` : "")}${failed ? `<div class="failed"><span class="bad">${failed} ${failed === 1 ? "was" : "were"} not removed. ${failed === 1 ? "It is" : "They are"} still on X.</span>${Q.failed.slice(0, 3).map((k) => `<span class="text">${esc(qText(k))}</span>`).join("")}${failed > 3 ? `<span class="muted">and ${fmt(failed - 3)} more</span>` : ""}${old ? `<div class="crold">${svg(CARD, 20)}<span>Many may have failed because your X account was out of credits. Add credits in the X console first, then try them again.</span></div>` : ""}</div>` : ""}${btns(failed ? btn("qretry", `Try ${fmt(failed)} again`, "primary") : btn("qmore", "Pick more posts", "primary"), old ? crGo("outline") : "", see, failed && !old ? btn("qmore", "Pick more posts") : "")}</div>`,
     }[m]();
   if (m === "done") qSeen = true;
   if (at && $(at)) $(at).focus({ preventScroll: true });
@@ -941,7 +943,7 @@ let BAL = null; // { at, total, prepaid, free, expires }; total null: X didn't s
 let balTold = false; // "not enough" is announced once
 const OKP = "M5 12.500l4.500 4.500L19 7.500";
 const usd = (n) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const balOn = () => !!BAL && !DEMO && !D.dryRun && D.x.connected;
+const balOn = () => !!BAL && !D.dryRun && D.x.connected;
 const price1 = (k) => PRICE + (k.startsWith("retweets:") ? READ : 0);
 const priceOf = (keys) => keys.reduce((a, k) => a + price1(k), 0);
 const lacks = (total) => balOn() && BAL.total != null && BAL.total + 1e-9 < total;
@@ -994,7 +996,7 @@ function balMenu() {
 }
 /** Asks X again: by hand, or when the Queue page opens and the last reading is over a minute old. */
 async function balCheck(hand) {
-  if (S.balBusy || DEMO || D.dryRun || !D.x.connected) return;
+  if (S.balBusy || D.dryRun || !D.x.connected) return;
   if (!hand && BAL && Date.now() - BAL.at < 60_000) return;
   const was = BAL?.at;
   if (hand) (S.balBusy = true), qDraw();
@@ -1043,7 +1045,7 @@ function crFill() {
   if (had) (had === "a" ? $("crB").querySelector("a") : $(had))?.focus({ preventScroll: true });
 }
 /** Another popup is open: that one first. */
-const crBlocked = () => !!DEMO || S.closed || ["lost", "veil", "bye", "xl", "qs"].some((id) => !$(id).hidden) || S.view === "empty" || setupUI.active();
+const crBlocked = () => S.closed || ["lost", "veil", "bye", "xl", "qs", "vid", "try"].some((id) => !$(id).hidden) || S.view === "empty" || setupUI.active();
 function crOpen() {
   if (qMode() !== "credits" || crBlocked() || !$("cr").hidden) return;
   crTold = Q.credits.at;
@@ -1118,7 +1120,6 @@ function qNews(was, q) {
 }
 /** Confirmed items go into the queue. The first batch opens it; later ones keep the user on the list. */
 async function enqueue(keys, single = false) {
-  if (DEMO) return demoQueue(keys);
   const was = qOn();
   const res = await post("/api/queue/add", { keys }).catch(() => null);
   const b = await res?.json().catch(() => ({}));
@@ -1147,29 +1148,6 @@ async function enqueue(keys, single = false) {
   const t = `${what(b.added, actOf(keys)).replace(/^./, (c) => c.toUpperCase())} added.`;
   notify({ t: (was ? `${t} ${fmt(Q.left)} in the queue.` : t) + (Q.credits ? " They wait for X credits." : ""), sub: first ? BGTEXT : "", see: "See queue", ok: first ? "Got it" : "" });
 }
-/** The tutorial's queue: made up, in this page only. */
-function demoQueue(keys) {
-  for (const k of keys) delete marks[k];
-  setQueue({ keys: [...keys], now: null, left: keys.length, done: 0, gone: 0, failed: [], kinds: [{ kind: "posts", left: keys.length, until: null, cap: false }], paused: false, at: Date.now(), end: null });
-  show("queue");
-  const d = DEMO;
-  const step = () => {
-    if (DEMO !== d || !Q) return;
-    const k = Q.keys.shift();
-    gone.add(k);
-    qKeys.delete(k);
-    Q.left--;
-    Q.done++;
-    Q.kinds[0].left--;
-    if (!Q.left) {
-      Q.end = Date.now();
-      Q.kinds = [];
-    }
-    qDraw();
-    if (!Q.end) setTimeout(step, 900);
-  };
-  setTimeout(step, 900);
-}
 async function qPost(url, body = {}) {
   const res = await post(url, body).catch(() => null);
   const b = await res?.json().catch(() => ({}));
@@ -1197,7 +1175,7 @@ async function takeOut(key) {
 }
 /** The result was seen and the user moved on: the server forgets it. */
 function qLeave() {
-  if (Q?.end && qSeen && !DEMO) {
+  if (Q?.end && qSeen) {
     setQueue(null);
     qSeen = false;
     post("/api/queue/close", {}).catch(() => {});
@@ -1546,6 +1524,7 @@ function toast(t, warn) {
 }
 const BGTEXT = "osoji removes them in the background. Keep picking, or close this tab.";
 const bgTold = () => {
+  if (DEMO) return true;
   try {
     return !!localStorage.getItem("osoji-bg");
   } catch {
@@ -1559,7 +1538,7 @@ const bgRead = () => {
 };
 /** A small clean job needs no lasting "Done": its nav line leaves with the message. Bigger ones, or with a failure, stay until opened. */
 function qTidy() {
-  if (Q?.end && Q.done <= BIG && !Q.failed.length && S.view !== "queue" && !DEMO) {
+  if (Q?.end && Q.done <= BIG && !Q.failed.length && S.view !== "queue") {
     qSeen = true;
     qLeave();
     qDraw();
@@ -1754,17 +1733,6 @@ const acts = {
     $("bye").hidden = false;
     shut(true);
     $("stayB").focus();
-  },
-  tour() {
-    tourOpen();
-  },
-  tourdone() {
-    tourClose();
-  },
-  tourpause() {
-    if (DEMO.over) return tourPlay();
-    DEMO.paused = !DEMO.paused;
-    $("tourP").textContent = DEMO.paused ? "Play" : "Pause";
   },
   stay() {
     $("bye").hidden = true;
@@ -2146,9 +2114,6 @@ $("panel").addEventListener("change", (e) => {
 document.addEventListener("mousedown", (e) => {
   if (!$("acmenu").hidden && !e.target.closest(".acct")) menu(false);
 });
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && DEMO) acts.tourdone();
-});
 $("bye").addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !$("byeB").disabled) acts.stay();
 });
@@ -2322,7 +2287,7 @@ function fromX() {
 // What survives log out: selected posts and recent prompts.
 const kept = (n, p) => (n || p ? `${n ? `${n} selected ${n === 1 ? "post" : "posts"}` : ""}${n && p ? " and " : ""}${p ? "recent prompts" : ""} ${n === 1 && !p ? "is" : "are"} saved for next time.` : "");
 function shut(on) {
-  document.querySelector(".shell").inert = on || !!DEMO;
+  document.querySelector(".shell").inert = on;
 }
 
 // The agent went away, or the app stopped answering. Removing pauses; picks and progress stay on the page.
@@ -2340,6 +2305,7 @@ function lose(on) {
     if (!$("veil").hidden) closePopup();
     $("bye").hidden = true;
     if (!$("cr").hidden) crShut(), (crTold = 0); // this popup comes first; the other opens again after reconnecting
+    tour.close();
     if (S.xw) S.xw = null;
     if (S.ai === "busy") S.ai = "idle";
     const n = selected().length;
@@ -2358,175 +2324,40 @@ function lose(on) {
   toast(`${Agent()} is back.`);
 }
 
-// ---- tutorial ----
-// A cursor drives the page on made-up posts. It never calls X and never touches the real selection:
-// requests are faked (see post), polling stops, and closing reloads the real state from the app.
-const DQ = "Find my posts about coffee";
-const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const SAMPLE = [
-  ["Third coffee today. Send help.", 2019, 3, 12],
-  ["Shipping the new release tonight.", 2024, 8, 40],
-  ["Coffee is a personality, right?", 2016, 5, 4],
-  ["Hot take: tabs over spaces.", 2015, 2, 9],
-  ["Tried a new coffee place. 4/10, would not return.", 2021, 10, 2],
-  ["Reading list for the weekend is too long again.", 2022, 1, 18],
-  ["Morning run, then coffee, then emails. In that order.", 2018, 7, 6],
-  ["Good docs are a gift to your future self.", 2023, 4, 31],
-].map(([text, y, m, likes], i) => ({ id: `demo${i}`, section: "tweets", text, date: `${y}-${String(m).padStart(2, "0")}-14T09:00:00.000Z`, url: "#", likes, retweets: Math.round(likes / 4), media: [] }));
-const COFFEE = SAMPLE.filter((d) => /coffee/i.test(d.text)).map((d) => `tweets:${d.id}`);
-const alive = (d) => {
-  if (DEMO !== d) throw "stopped";
-};
-async function beat(d, ms, draw) {
-  let t = 0;
-  let last = performance.now();
-  while (t < ms) {
-    await new Promise(requestAnimationFrame);
-    alive(d);
-    const n = performance.now();
-    if (!d.paused) t += Math.min(120, n - last);
-    last = n;
-    if (draw) draw(Math.min(1, t / ms));
-  }
+// ---- "How it works" ----
+const tour = createTour({
+  $,
+  svg,
+  esc,
+  say,
+  shut,
+  agent: () => AGENT,
+  home: () => $(H[S.view]),
+  shown() {
+    if (!tourDue) return;
+    tourDue = false;
+    post("/api/setup", { tour: true }).catch(() => {});
+  },
+});
+Object.assign(acts, tour.acts);
+let tourDue = false; // not shown yet: opens once, after setup
+/** Another popup is open or about to open: that one first. */
+const tourBlocked = () => crBlocked() || !$("cr").hidden || !!S.xw || !!LIVE.agent?.gone || !!LIVE.agent?.idle;
+/** The popups that open by themselves, most important first. */
+function popups() {
+  crCheck();
+  if (tourDue && !tourBlocked()) tour.open();
 }
-let cur = [0, 0];
-const put = (id, x, y, more = "") => ($(id).style.transform = `translate(${x}px,${y}px)${more}`);
-function aim(el) {
-  const b = el.getBoundingClientRect();
-  put("ring", b.left - 7, b.top - 7);
-  $("ring").style.width = b.width + 14 + "px";
-  $("ring").style.height = b.height + 14 + "px";
-  $("ring").hidden = el.id === "q";
-  return [b.left + b.width / 2, b.top + b.height / 2];
-}
-async function point(d, get, pos) {
-  const el = get();
-  const b = el.getBoundingClientRect();
-  const low = el.closest(".bar,.veil") ? innerHeight : $("bar").getBoundingClientRect().top || innerHeight;
-  const high = Math.max(innerWidth <= 1290 ? $("coach").getBoundingClientRect().bottom : 0, el.closest(".ask") ? 0 : $("tabs").getBoundingClientRect().bottom) + 8;
-  if (!el.closest(".bar,.veil") && (b.top < high || b.bottom > low)) scrollBy(0, b.top - (high + low) / 2 + b.height / 2);
-  const to = aim(el);
-  if (pos) to[0] = el.getBoundingClientRect().left + pos;
-  const a = cur;
-  await beat(d, calm ? 60 : 1300, (p) => {
-    const k = calm ? 1 : p * p * (3 - 2 * p);
-    cur = [a[0] + (to[0] - a[0]) * k, a[1] + (to[1] - a[1]) * k];
-    put("cursor", cur[0] - 5, cur[1] - 3);
-  });
-  await beat(d, 600);
-}
-async function tap(d, fn) {
-  put("ripple", cur[0], cur[1]);
-  $("ripple").hidden = false;
-  await beat(d, 260, (p) => {
-    put("ripple", cur[0], cur[1], ` scale(${0.4 + p * 0.9})`);
-    $("ripple").style.opacity = 1 - p * 0.8;
-    put("cursor", cur[0] - 5, cur[1] - 3, ` scale(${p < 0.5 ? 0.84 : 1})`);
-  });
-  $("ripple").hidden = true;
-  $("ring").hidden = true;
-  fn();
-  await beat(d, 700);
-}
-function coach(i, t, sub, end) {
-  $("coT").textContent = t;
-  $("coS").textContent = sub;
-  document.querySelectorAll(".dot").forEach((x, n) => (x.className = "dot" + (n <= i ? " on" : "")));
-  $("tourP").textContent = end ? "Replay" : "Pause";
-  $("tourX").textContent = end ? "Start cleaning" : "Skip";
-  $("tourX").className = "btn " + (end ? "primary" : "outline");
-}
-function demoState() {
-  const profile = D.profile;
-  prepare({ items: SAMPLE, profile, marks: {}, searches: [], suggestions: { items: {} }, removed: [], x: { connected: true, handle: profile?.handle ?? null, clientId: true }, dryRun: true, max: 50 });
-  drawShell();
-  gone.clear();
-  removed.clear();
-  setQueue(null);
-  muted = 0;
-  Object.assign(S, { view: "list", tab: "tweets", mode: "all", hits: null, ai: "idle", askId: null, xw: null, xerr: null, stopped: false, f: { a: 0, b: MON, media: "all", sort: "new" } });
-  closeRecent();
-  closePopup();
-  menu(false);
-  $("q").value = "";
-  $("toast").hidden = true;
-  pills();
-  drawMute();
-  show("list", false);
-  scrollTo(0, 0);
-}
-async function tourPlay() {
-  const d = (DEMO = { paused: false, over: false });
-  shut(true);
-  $("veil").inert = false;
-  document.documentElement.style.overflow = "hidden";
-  demoState();
-  cur = [innerWidth * 0.5, innerHeight * 0.62];
-  put("cursor", cur[0], cur[1]);
-  $("cursor").hidden = false;
-  $("coach").hidden = false;
+/** Whether the video still has to open once. Before 0.3 the browser kept the answer: moved to the app's settings here. */
+function tourAsk(state) {
+  let seen = state.setup?.tour;
   try {
-    coach(0, "1. Ask in plain words", `Tell ${AGENT} which posts to find.`);
-    await beat(d, 2600);
-    await point(d, () => $("q"), 120);
-    await tap(d, () => ($("q").value = "|"));
-    for (let i = 1; i <= DQ.length; i++) {
-      $("q").value = DQ.slice(0, i) + "|";
-      drawFind();
-      await beat(d, calm ? 10 : 90);
+    if (!seen && localStorage.getItem("osoji-tour")) {
+      seen = true;
+      post("/api/setup", { tour: true }).then((res) => res.ok && localStorage.removeItem("osoji-tour"), () => {});
     }
-    $("q").value = DQ;
-    await beat(d, 900);
-    await point(d, () => $("findB"));
-    await tap(d, () => {
-      S.ai = "busy";
-      drawFind();
-    });
-    await beat(d, 1800);
-    const hit = { query: "Posts about coffee", prompt: DQ, keys: COFFEE, at: "demo" };
-    searches = [hit];
-    S.ai = "idle";
-    openHits(hit);
-    await beat(d, 2200);
-    coach(1, "2. Tick what should go", "The cost adds up at the bottom.");
-    await beat(d, 2400);
-    for (const i of [0, 1]) {
-      await point(d, () => $("rows").children[i].querySelector(".circle"));
-      await tap(d, () => toggle($("rows").children[i].dataset.id));
-    }
-    await beat(d, 2400);
-    coach(2, "3. Remove, then confirm", "Nothing goes without your yes.");
-    await beat(d, 2400);
-    await point(d, () => $("toRemove"));
-    await tap(d, () => acts.confirm());
-    await beat(d, 3000);
-    await point(d, () => $("remove"));
-    await tap(d, () => acts.remove());
-    while (!Q?.end) await beat(d, 100);
-    await beat(d, 2600);
-    $("cursor").hidden = true;
-    d.over = true;
-    coach(2, "That’s it. Your turn!", "This was only a demo. Nothing was removed.", true);
-  } catch (e) {
-    if (e !== "stopped") throw e;
-  }
-}
-function tourOpen() {
-  menu(false);
-  if (!D.items.length) return;
-  if (S.xw) acts.stopx();
-  tourPlay();
-  $("tourX").focus();
-}
-// Back to the real page: the selection never changed, so reloading shows it as it was.
-function tourClose() {
-  if (!DEMO) return;
-  DEMO = null;
-  for (const i of ["cursor", "ring", "ripple", "coach"]) $(i).hidden = true;
-  try {
-    localStorage.setItem("osoji-tour", "1");
   } catch {}
-  location.reload();
+  tourDue = !seen;
 }
 
 // The last state from the app, for the setup steps.
@@ -2547,7 +2378,7 @@ const setupUI = createSetup({
   xGone: () => D.x?.lost === "gone",
   connectX,
   refresh: async () => {
-    const res = await fetch("/api/live").catch(() => null);
+    const res = await send("/api/live").catch(() => null);
     if (res?.ok) {
       LIVE = await res.json();
       apply(LIVE);
@@ -2557,7 +2388,7 @@ const setupUI = createSetup({
 });
 
 async function load() {
-  const state = await (await fetch("/api/state")).json();
+  const state = await (await send("/api/state")).json();
   LIVE = state;
   prepare(state);
   drawShell();
@@ -2574,28 +2405,25 @@ function begin(state, fresh) {
   pills();
   fromX();
   qAway = state.away ?? null;
+  tourAsk(state);
   if (Q) {
     show("queue", !!fresh); // running, waiting or finished while the page was closed
-    if (!state.agent?.gone && !state.agent?.idle) crCheck();
+    if (!state.agent?.gone && !state.agent?.idle) popups();
     return;
   }
   show("list", false);
   if (fresh) $("hList").focus();
-  let seen = false;
-  try {
-    seen = !!localStorage.getItem("osoji-tour");
-  } catch {}
-  if (!seen && !state.back && !selected().length) return tourOpen();
   if (state.back) {
     const n = selected().length;
     toast(n ? `Welcome back. Your ${n} selected ${n === 1 ? "post is" : "posts are"} still here.` : searches.length ? "Welcome back. Your recent prompts are still here." : "Welcome back.");
   }
+  popups();
 }
 
 let lastLive = "";
 async function tick() {
-  if (S.closed || DEMO) return;
-  const res = await fetch("/api/live").catch(() => null);
+  if (S.closed) return;
+  const res = await send("/api/live").catch(() => null);
   if (S.closed) return;
   if (!res?.ok) {
     // Two misses in a row: the app stopped.
@@ -2628,7 +2456,7 @@ async function tick() {
     else setupUI.authFailed(state.auth.error);
   }
   const seen = JSON.stringify([state.marks, state.searches, state.suggestions, state.removed, state.x, state.queue, state.balance]);
-  if (seen === lastLive) return crCheck(), answered();
+  if (seen === lastLive) return popups(), answered();
   lastLive = seen;
   if (S.hits) S.hits = state.searches.find((s) => s.at === S.hits.at) ?? S.hits;
   // Ticked tweets the server found already deleted on X (checked through X's public embed link).
@@ -2652,10 +2480,10 @@ async function tick() {
     if (PCACHE.sig !== sig) drawPeople();
   }
   drawTop();
-  crCheck();
+  popups();
   balNews();
   answered();
 }
 
 setLook(root.dataset.look || "light");
-load().then(() => setInterval(tick, 2000));
+load().then(() => setInterval(tick, DEMO ? 300 : 2000));

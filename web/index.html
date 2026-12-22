@@ -168,13 +168,19 @@
   <div class="mbtns"><button class="btn outline" type="button" data-act="cancel" id="cancelB">Cancel</button><button class="btn danger" type="button" data-act="remove" id="remove"></button></div>
 </div></div>
 </div>
-<div class="ring" id="ring" hidden></div><div class="ripple" id="ripple" hidden></div>
-<span class="cursor" id="cursor" hidden><svg class="icon" width="30" height="30" viewBox="0 0 24 24" fill="currentColor" stroke="#8b98a5" stroke-width="1.500" stroke-linejoin="round" aria-hidden="true"><path d="M4 2l15 11-6.500 1L9 21z"></path></svg></span>
-<div class="coach" id="coach" role="dialog" aria-labelledby="coT" hidden>
-  <div class="dots" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
-  <div role="status" class="stack"><strong id="coT"></strong><span class="muted" id="coS"></span></div>
-  <div class="headrow"><button class="btn outline" type="button" data-act="tourpause" id="tourP">Pause</button><button class="btn outline" type="button" data-act="tourdone" id="tourX">Skip</button></div>
-</div>
+<div class="veil" id="vid" hidden><div class="modal vmodal" role="dialog" aria-modal="true" aria-labelledby="vidT" id="vidM">
+  <div class="vhead"><h2 id="vidT" tabindex="-1">How osoji works</h2><button class="iconb" type="button" data-act="vidclose" aria-label="Close (Esc)"><svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+  <div class="vbox"><video id="vidV" muted playsinline preload="metadata" aria-label="Video: how osoji works, with sample posts" aria-describedby="vidCap"><track id="vidTrack" kind="captions" srclang="en" label="English"></video><div class="verr" id="vidErr" hidden><strong>The video didn’t load.</strong><span class="muted">Here are the steps in words.</span></div></div>
+  <div class="vtime off" id="vidTime"><div class="vbar" id="vidBar" aria-hidden="true"><span class="vpart"><span></span></span><span class="vpart"><span></span></span><span class="vpart"><span></span></span></div><span class="muted small vleft" id="vidLeft"></span></div>
+  <div class="vstep" id="vidCap" aria-live="polite"></div>
+  <div class="vrow"><button class="btn outline" type="button" data-act="vidplay" id="vidP">Pause</button><span class="muted small">Demo with sample posts: nothing is deleted</span><span class="grow"></span><button class="btn outline" type="button" data-act="vidgo" id="vidGo">Start cleaning</button></div>
+</div></div>
+<div class="veil" id="try" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="tryT" aria-describedby="tryS" id="tryM">
+  <h2 id="tryT" tabindex="-1">Try it yourself</h2>
+  <p id="tryS"></p>
+  <ul class="trylist" id="tryL"></ul>
+  <button class="btn primary wide" type="button" data-act="trydone">Done</button>
+</div></div>
 <div class="vh" role="status" id="live"></div>
 </body>
 </html>

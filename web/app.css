@@ -132,10 +132,6 @@ p{margin:0}
 .star.b{color:var(--redline)}
 .spark.lit .star{display:block}
 .spark.lit .btn{box-shadow:0 0 0 4px var(--halo),0 0 22px var(--glow);border-width:2px;font-size:16px}
-.ring{position:fixed;left:0;top:0;z-index:12;box-sizing:border-box;border:3px solid #1d9bf0;border-radius:28px;box-shadow:0 0 0 5px rgba(29,155,240,.25);pointer-events:none}
-.cursor{position:fixed;left:0;top:0;z-index:14;pointer-events:none;color:var(--ink);filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}
-.ripple{position:fixed;left:0;top:0;z-index:13;width:44px;height:44px;margin:-22px 0 0 -22px;box-sizing:border-box;border:3px solid #1d9bf0;border-radius:22px;background:rgba(29,155,240,.25);pointer-events:none}
-.coach{position:fixed;right:calc(50% - 636px);bottom:calc(var(--pb,0px) + 20px);z-index:15;box-sizing:border-box;width:340px;padding:20px;border:1px solid var(--box);border-radius:20px;background:var(--bg);color:var(--ink);box-shadow:0 10px 34px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:12px}
 .dots{display:flex;gap:6px}
 .dot{flex:1;height:5px;border-radius:3px;background:var(--line)}
 .dot.on{background:#1d9bf0}
@@ -191,7 +187,7 @@ p{margin:0}
 .askin::placeholder,.input::placeholder{color:var(--muted)!important;opacity:1!important}
 .btn:focus-visible,.link:focus-visible,.input:focus-visible,.navlink:focus-visible,.account:focus-visible,.acitem:focus-visible,.undo:focus-visible,.openx:focus-visible,.bin:focus-visible,.box:focus-visible,.tip:focus-visible,.look:focus-visible,.backb:focus-visible,.recgo:focus-visible,.recx:focus-visible,.plain:focus-visible,.rnat:focus-visible+.rad,.seg:focus-visible,.grip:focus-visible .knob,.native:focus-visible+.circle{outline:3px solid var(--link)!important;outline-offset:2px!important}
 .btn.primary:hover{background:#45adf3!important}.btn.danger:hover{background:#a81024!important}.btn.outline:hover,.backb:hover,.rec:hover,.recx:hover,.undo:hover,.bin:hover,.look:hover,.seg:not(.on):hover,.btn.remove:hover,.navlink:hover{background:var(--soft)!important}.bin:hover{color:var(--red)!important}
-@media (max-width:1290px){.coach{left:12px!important;right:12px!important;bottom:auto!important;top:8px!important;width:auto!important;padding:14px 16px!important;gap:8px!important}.shell{grid-template-columns:220px minmax(0,640px)!important;grid-template-rows:auto 1fr!important}.nav{grid-row:1/3!important}.side{grid-column:2!important;grid-row:1!important;padding:16px 24px!important}.main{grid-column:2!important;grid-row:2!important}.sidein{position:static!important;width:100%!important}.panel{width:100%!important}#ppl{display:none!important}}
+@media (max-width:1290px){.shell{grid-template-columns:220px minmax(0,640px)!important;grid-template-rows:auto 1fr!important}.nav{grid-row:1/3!important}.side{grid-column:2!important;grid-row:1!important;padding:16px 24px!important}.main{grid-column:2!important;grid-row:2!important}.sidein{position:static!important;width:100%!important}.panel{width:100%!important}#ppl{display:none!important}}
 @media (max-width:820px){.yr.odd{display:none!important}.shell{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important}.nav,.side,.main{grid-column:1!important;grid-row:auto!important}.nav{padding:16px!important}.side{order:1!important}.main{order:2!important;border-left:0!important;border-right:0!important}}
 @media (min-width:821px){.nav{position:sticky;top:0;align-self:start;height:calc(100vh - var(--dry, 0px));overflow-y:auto}}@media (min-width:1291px){.sidein{max-height:calc(100vh - 24px - var(--pb, 0px));overflow-y:auto}}
 /* Only in the real app */
@@ -532,3 +528,30 @@ a.inqs:focus-visible{outline:3px solid var(--link)!important;outline-offset:-3px
 .acct{position:relative}
 .acmenu{position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:5}
 .nav .acitem:focus-visible{outline-offset:-3px!important;border-radius:14px}
+/* "How it works": the video popup and "Try it yourself" */
+.vmodal{max-width:960px;gap:12px;padding:20px 24px 24px}
+.vhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.vbox{position:relative;width:100%;aspect-ratio:16/10;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--soft)}
+.vbox video{display:block;width:100%;height:100%;object-fit:cover}
+.vbox video[hidden]{display:none}
+.verr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;text-align:center}
+.verr[hidden]{display:none}
+.vtime{display:flex;align-items:center;gap:12px}
+.vtime.off{visibility:hidden}
+.vbar{flex:1;display:flex;gap:4px}
+.vpart{flex:1 1 0;height:5px;border-radius:3px;overflow:hidden;background:var(--line)}
+.vpart>span{display:block;height:100%;background:#1d9bf0;transform:scaleX(0);transform-origin:left}
+.vleft{min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
+.vstep{display:flex;flex-direction:column;gap:2px;min-height:44px}
+.vsteps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:4px}
+.vrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.trylist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.trylist li{display:flex;flex-direction:column;gap:6px}
+.trylist .cmd{min-height:52px}
+.trylist .code{flex:1;font-size:15px;overflow-wrap:anywhere}
+.trylist .btn{flex:none;min-width:104px}
+#vid,#try{overflow-y:auto}#vid .modal,#try .modal{margin:auto}#vidT:focus,#tryT:focus{outline:none}
+@media (max-width:820px){#vid{padding:0;align-items:stretch}#vid .modal{max-width:none;min-height:100%;border-radius:0;border:0;padding:12px 16px 20px}.vrow .muted{order:3;width:100%}}
+/* Demo mode, for recording that video */
+.smp{display:inline-flex;align-items:center;padding:0 7px;border:1px solid var(--box);border-radius:10px;color:var(--muted);font-size:12px;line-height:18px;font-weight:700}
+html.demo #ppl{display:none!important}
