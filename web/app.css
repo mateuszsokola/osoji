@@ -161,7 +161,6 @@ p{margin:0}
 .seg{flex:1;min-width:0;min-height:54px;padding:0 8px;border:0;background:none;color:var(--muted);font:inherit;font-size:16px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer}
 .seg.on{color:var(--ink);font-weight:700;box-shadow:inset 0 -4px 0 var(--ink)}
 .num{font-size:14px;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
-.info{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:4px 24px;border-bottom:1px solid var(--line)}
 .ask{position:relative;z-index:5}
 .askicon{flex:none;width:44px;height:44px;border-radius:22px;background:var(--soft);color:var(--link);display:flex;align-items:center;justify-content:center}
 .face{flex:none;width:40px;height:40px;border-radius:20px;background:var(--soft);color:var(--link);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
@@ -243,7 +242,6 @@ button.mtag:focus-visible span{outline:3px solid var(--link);outline-offset:2px}
 .metric.ai{color:var(--link);font-size:13px;font-weight:700;white-space:nowrap}
 .metric.idle{color:var(--muted);opacity:.45}
 .openx:hover{color:var(--link)!important;background:var(--soft)!important}
-.infob{display:flex;align-items:center;gap:8px;flex:none}
 .iconb{width:44px;height:44px;padding:0;border:0;border-radius:22px;background:none;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .iconb:hover{background:var(--soft)}
 .iconb:focus-visible{outline:3px solid var(--link);outline-offset:2px}
@@ -388,7 +386,6 @@ a.btn{text-decoration:none}
 .awmore:focus-visible,.awline:focus-visible{outline:3px solid var(--link);outline-offset:-2px;border-radius:6px}
 @media (prefers-reduced-motion:no-preference){.awspin{animation:obspin 1.6s linear infinite}}
 @media (max-width:820px){.awfold{padding:0 16px 0 60px}}
-.awtitle{color:var(--ink);font-size:20px;line-height:24px;font-weight:800}
 
 /* X login: checking, ended, app gone; start over in the Log out dialog */
 .xbad .icon{color:var(--warn)}
@@ -472,18 +469,12 @@ a.inqs:focus-visible{outline:3px solid var(--link)!important;outline-offset:-3px
 .mx{flex:none;width:44px;height:44px;margin-right:-12px;padding:0;border:0;border-radius:22px;background:none;color:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .msee:focus-visible,.mx:focus-visible{outline:3px solid currentColor!important;outline-offset:-3px!important;border-radius:8px}
 .msgbar .btn.outline{min-height:44px}
-.infot{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
-.info:has(.qshow:not([hidden])){padding-top:8px;padding-bottom:8px}
-.qshow{display:inline-flex;align-items:center;gap:6px;min-height:32px;margin:0 0 0 -4px;padding:0 4px;border:0;background:none;color:var(--muted);font:inherit;text-align:left;white-space:nowrap;cursor:pointer}
-.qshow strong{color:var(--link)}
-.qshow:hover strong{text-decoration:underline;text-underline-offset:3px}
-.qshow:focus-visible{outline:3px solid var(--link)!important;outline-offset:-2px!important;border-radius:8px}
 .tw.fin{cursor:default}
 .fin .tick,.fin .bin{display:none}
 .finm{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--ok)}
 .fin:has(.above) .finm{margin-top:16px}
 .metric.fins{flex:0 0 auto;min-width:27.5%;color:var(--ok);font-size:13px;font-weight:700;white-space:nowrap}
-@media (max-width:820px){.qshow{min-height:44px;margin-top:-6px;margin-bottom:-8px}.info:has(.qshow:not([hidden])){flex-wrap:wrap;gap:8px;padding-left:16px;padding-right:12px}.info:has(.qshow:not([hidden])) #pickAll{padding:0 14px}.metric.fins{flex:0 0 auto!important;padding-right:14px}.msgbar{padding-left:16px;padding-right:16px}.msgbar .msee{display:none}.msgbar:has(.btn){flex-wrap:wrap;padding-bottom:10px}}
+@media (max-width:820px){.metric.fins{flex:0 0 auto!important;padding-right:14px}.msgbar{padding-left:16px;padding-right:16px}.msgbar .msee{display:none}.msgbar:has(.btn){flex-wrap:wrap;padding-bottom:10px}}
 
 /* No X credits: the amber queue status in the menu, the strip in the bottom bar on phones, the popup and its two steps */
 .qcred{display:flex;flex-direction:column;gap:6px;box-sizing:border-box;padding:12px 14px 12px 12px;border-radius:24px;background:var(--warnbg);color:var(--warn)}
@@ -555,3 +546,21 @@ a.inqs:focus-visible{outline:3px solid var(--link)!important;outline-offset:-3px
 /* Demo mode, for recording that video */
 .smp{display:inline-flex;align-items:center;padding:0 7px;border:1px solid var(--box);border-radius:10px;color:var(--muted);font-size:12px;line-height:18px;font-weight:700}
 html.demo #ppl{display:none!important}
+/* The strip above the list: one row, always 44 px on desktop, so the list never jumps */
+.info{display:flex;align-items:center;gap:12px;height:44px;box-sizing:border-box;padding:0 16px 0 24px;border-bottom:1px solid var(--line);font-size:14px;line-height:20px;color:var(--muted)}
+.sctx{flex:1;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sctx strong{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.sctl{flex:none;display:flex;align-items:center;gap:8px}
+.qtog{display:inline-flex;align-items:center;gap:6px;height:32px;box-sizing:border-box;padding:0 12px 0 10px;border:1px solid var(--box);border-radius:16px;background:var(--bg);color:var(--ink);font:inherit;font-weight:700;white-space:nowrap;cursor:pointer;font-variant-numeric:tabular-nums}
+.qtog[hidden]{display:none}
+.qtog .icon{color:var(--muted)}
+.qtog[aria-pressed=true]{background:var(--soft);border-color:var(--edge)}
+.qtog[aria-pressed=true] .icon{color:var(--ink)}
+.qtog:hover{background:var(--soft)}
+.qtog[aria-pressed=true]:hover{background:var(--line)}
+.qtog:active{background:var(--line);border-color:var(--edge)}
+.qtog:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.sbtn{min-height:32px;padding:0 14px;font-size:14px}
+.kbd{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:22px;box-sizing:border-box;margin-right:2px;padding:0 6px;border:1px solid var(--edge);border-bottom-width:2px;border-radius:6px;color:var(--muted);font-size:12px;line-height:1;font-weight:700}
+@media (hover:none),(pointer:coarse){.stip{display:none}}
+@media (max-width:820px){.info{height:auto;min-height:56px;flex-wrap:wrap;gap:6px 8px;padding:6px 8px 6px 16px}.sctl{order:3;flex:1 1 100%;flex-wrap:wrap;padding-bottom:4px}.sctl:not(:has(>:not([hidden]))){display:none}#filtB{order:2}.qtog,.sbtn{height:44px;border-radius:22px}.qtog{padding:0 16px 0 12px}.info.one .sctl{order:1;flex:1 1 0;padding:0}.info.one .sctx{display:none}.stip{display:none}}

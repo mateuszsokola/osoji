@@ -52,7 +52,12 @@ export function createTour(h) {
       bar.style.flexGrow = part.width;
       bar.firstElementChild.style.transform = `scaleX(${part.full})`;
     });
-    $("vidLeft").textContent = timeLeft(v.currentTime, v.duration);
+    const left = v.ended ? "" : timeLeft(v.currentTime, v.duration);
+    if ($("vidLeft").textContent !== left || v.ended) {
+      $("vidLeft").textContent = left;
+      $("vidBar").setAttribute("aria-valuenow", Math.round((v.currentTime / v.duration) * 100));
+      $("vidBar").setAttribute("aria-valuetext", left || "Finished");
+    }
     if (v.ended || (v.paused && !v.currentTime)) return;
     const now = Math.min(STEPS.length - 1, stepAt(cues, v.currentTime));
     if (now !== step) show(now);
