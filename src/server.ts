@@ -29,9 +29,6 @@ const PAGES: Record<string, [string, string]> = {
   "/favicon.svg": ["favicon.svg", "image/svg+xml"],
   "/fonts/instrument-serif.woff2": ["fonts/instrument-serif.woff2", "font/woff2"],
 };
-// The "How it works" videos, one per look, and what belongs to them. Recorded with marketing/tour-kit.
-const TOUR = { mp4: "video/mp4", webm: "video/webm", jpg: "image/jpeg", vtt: "text/vtt; charset=utf-8", "cues.json": "application/json" };
-for (const look of ["light", "dark"]) for (const [ext, type] of Object.entries(TOUR)) PAGES[`/tour/tour-${look}.${ext}`] = [`tour/tour-${look}.${ext}`, type];
 // Shown in the tab X sent back to. It closes itself when the browser allows it.
 const CONNECTED = `<!doctype html><meta charset="utf-8"><title>osoji</title><link rel="icon" href="/logo.svg"><body style="font:16px -apple-system,system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;margin:0"><div style="text-align:center"><img src="/logo.svg" width="56" height="56" alt=""><h1 style="font-size:22px">Connected to X</h1><p>Go back to the osoji tab. You can close this one.</p></div><script>setTimeout(() => window.close(), 800)</script></body>`;
 const MEDIA: Record<string, string> = { jpg: "image/jpeg", png: "image/png", gif: "image/gif", mp4: "video/mp4" };

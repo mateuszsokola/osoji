@@ -4,7 +4,7 @@ Pushing a version tag publishes to npm. Pushing to `main` never does.
 
 ## Release a version
 
-Start on `main`, with everything committed. Deploy the website first (see below) when the README or `docs/*.gif` changed: the README images load from https://osoji.sh, so npm shows them broken until the site is live.
+Start on `main`, with everything committed. Deploy the website first (see below) when the README, `docs/*.gif` or `site/tour/` changed: the README images and the "How it works" videos load from https://osoji.sh, so they are missing until the site is live.
 
 1. Raise the version. This changes `package.json`, `package-lock.json`, the plugin manifests, the tag in `site/marketplace.json`, and the `osoji@<version>` pins in the plugin's `.mcp.json` and `SKILL.md` files:
 

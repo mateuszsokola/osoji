@@ -4,7 +4,7 @@
 Needs: Python 3.9+, `pip install playwright`, `playwright install chromium`, ffmpeg on PATH.
 Example:
   python3 record_tour.py --url "http://127.0.0.1:5317/?demo=1" --look dark
-Writes web/tour/tour-<look>.mp4 (H.264), .webm (VP9, for browsers without H.264), .jpg (poster), .vtt (captions) and .cues.json (when each step starts, in seconds).
+Writes site/tour/tour-<look>.mp4 (H.264), .webm (VP9, for browsers without H.264), .jpg (poster), .vtt (captions) and .cues.json (when each step starts, in seconds).
 """
 import argparse, json, os, re, shutil, subprocess, sys, tempfile, time
 from playwright.sync_api import sync_playwright
@@ -15,7 +15,7 @@ a.add_argument('--url', required=True, help='the app in demo mode with the sampl
 a.add_argument('--look', choices=['light', 'dark'], required=True)
 a.add_argument('--steps', default=os.path.join(here, 'steps.json'))
 a.add_argument('--tour', default=os.path.join(here, 'app-tour.json'), help='captions and the text to type')
-a.add_argument('--out', default=os.path.join(here, '..', '..', 'web', 'tour'))
+a.add_argument('--out', default=os.path.join(here, '..', '..', 'site', 'tour'))
 a.add_argument('--setup-js', default='', help='JS run after load, e.g. to switch the look')
 a.add_argument('--crf', default='26')
 o = a.parse_args()
