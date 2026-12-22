@@ -5,6 +5,7 @@
 - `web/setup.js`: the page's five-step first run. The page never reads files: it sends `[osoji] Setup` asks, and the agent's `find_archives` and `load_archive` write `found.json` and `load.json`, which the page shows. `src/setup.ts` saves the current step.
 - Agent working view: every `search_tweets` call is logged to `steps.json` against the ask the agent is answering (query and match count only); `/api/live` passes it to the page, which shows the steps, a timer and the folded summary.
 - `web/tour.js`: "How it works", a popup with a recorded video (`web/tour/`, one per look), a timeline with the time left, then "Try it yourself". It opens once after setup, after any other popup; `setup.json` keeps `tour: true`.
+- The strip above the list (`drawStrip` in `web/app.js`): 44 px on desktop in every state. Left: only what the tabs don't say. Right: the queued toggle and the list's button. Screen readers hear the full count (`told`).
 - `web/demo.js`: demo mode (`/?demo=1`), a made-up server inside the page: sample posts only, a simulated queue, no request to osoji or X. `marketing/tour-kit/record.sh` records the videos from it. Record again when the list, the bar, the confirm popup or the Queue page changes.
 - `web/rules.js`: the confirm rules (DELETE over 5, 60-minute snooze, button verbs), shared by the page and the tests.
 - `src/alive.ts`: checks ticked tweets and replies through X's public oEmbed link; a 404 counts as already removed; answers are cached for 1 hour.

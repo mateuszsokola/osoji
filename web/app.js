@@ -397,7 +397,7 @@ function setRange(a, b) {
   drawList();
   if (innerWidth > 1290) scrollTo(0, 0);
 }
-const sayRange = () => say(`${$("range").textContent}. ${$("sub").textContent}`);
+const sayRange = () => say(`${$("range").textContent}. ${told}`);
 
 // The box grows with the text, like X's composer.
 function grow() {
@@ -1213,12 +1213,53 @@ function nextPick(keys, single) {
   const n = l.slice(at + 1).find(ok) || l.slice(0, Math.max(at, 0)).reverse().find(ok);
   (n?.querySelector(single ? ".bin" : "input:not(:disabled)") || $("hList")).focus({ preventScroll: true });
 }
-/** "49 in the queue · Show": only when this list, with its filters, has queued posts. */
-function drawQline() {
-  const n = S.mode === "sel" ? 0 : visible(true).filter((d) => inQ(d.key)).length;
+// The strip above the list (HANDOFF "List strip"): on the left only what the tabs don't say, on the right the queued toggle and the list's button.
+const EYE = "M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z";
+const EYEOFF = "M3 3l18 18M10.600 6.100A10.900 10.900 0 0 1 12 6c6.400 0 10 6 10 6a17.800 17.800 0 0 1-3.200 3.900M6.600 6.600C3.900 8.400 2 12 2 12s3.600 6 10 6c1.900 0 3.500-.5 4.900-1.200M9.900 9.900a3 3 0 0 0 4.200 4.200";
+const TIPS = 10; // the Shift-click tip goes away after this many ticks, or the first range
+let ticked = 0;
+try {
+  if (!DEMO) ticked = Number(localStorage.getItem("osoji-ticks")) || 0;
+} catch {}
+function tipSeen(range) {
+  if (ticked >= TIPS) return;
+  ticked = range ? TIPS : ticked + 1;
+  try {
+    if (!DEMO) localStorage.setItem("osoji-ticks", ticked);
+  } catch {}
+}
+let told = ""; // the same line for screen readers: with the count, which the tab only shows
+function drawStrip(pick) {
+  const n = pick.length;
+  const all = S.mode === "hits" ? S.hits.keys.filter((k) => byKey[k] && canPick(k) && !isGone(k)).length : S.mode === "sugg" ? suggested().filter(canPick).length : counts()[S.tab];
+  const match = filtered() && S.mode !== "sel" ? `<strong>${fmt(n)}</strong> of ${fmt(all)} match` : "";
+  const total = cost(pick.map((d) => d.key));
+  let left = "";
+  if (S.mode === "sel") {
+    left = selected().length ? "From all tabs. Untick any you want to keep." : "From all tabs.";
+    told = `${selected().length} selected. ${left}`;
+  } else if (S.mode === "hits") {
+    left = `<strong>\u201c${esc(S.hits.query)}\u201d</strong>${match && ` \u00b7 ${match}`}`;
+    told = `${match ? `${fmt(n)} of ${fmt(all)} match` : `${fmt(n)} found`}. About ${total} to remove.`;
+  } else if (S.mode === "sugg") {
+    left = match || (n ? `Removing all costs about ${total}` : "");
+    told = `${match ? `${fmt(n)} of ${fmt(all)} match` : `${fmt(n)} your agent would remove`}. About ${total}.`;
+  } else {
+    left = match || (S.tab === "community" ? "Some may already be gone from X." : "");
+    told = match ? `${fmt(n)} of ${fmt(all)} match` : `${fmt(n)} to pick from. ${left}`.trim();
+  }
+  // Nothing to add: the tip (with a mouse, until learned), then an empty row. On a phone the toggle takes that place.
+  const weak = !left;
+  if (weak && ticked < TIPS && S.mode === "all") left = '<span class="stip">Tip: <span class="kbd">Shift</span>-click picks a range</span>';
+  if ($("sub").innerHTML !== left) $("sub").innerHTML = left;
+  // Only when this list, with its filters, has queued posts.
+  const q = S.mode === "sel" || !visible().length ? 0 : visible(true).filter((d) => inQ(d.key)).length;
+  const shown = q > 0 && !visible(true).some((d) => hiddenQ(d.key));
   const b = $("qShow");
-  b.hidden = !n || !visible().length;
-  if (n) b.innerHTML = `<span>${fmt(n)} in the queue</span><span aria-hidden="true">\u00b7</span><strong>${visible(true).some((d) => hiddenQ(d.key)) ? "Show" : "Hide"}</strong>`;
+  b.hidden = !q;
+  b.setAttribute("aria-pressed", shown);
+  if (q) b.innerHTML = `${svg(shown ? EYE : EYEOFF, 18)}<span>${shown ? "Hide" : "Show"} ${fmt(q)} queued ${q === 1 ? "post" : "posts"}</span>`;
+  $("sub").parentElement.classList.toggle("one", weak && (q > 0 || !$("pickAll").hidden));
 }
 function drawList(keep) {
   if (!keep) (S.here.clear(), S.stay.clear());
@@ -1295,23 +1336,11 @@ function sync() {
   const pick = v.filter((d) => canPick(d.key)); // queued and removed rows cannot be ticked
   const allOn = pick.length > 0 && (pick.every((d) => marks[d.key]) || (full && pick.slice(0, MAX).every((d) => marks[d.key])));
   const c = counts();
-  $("sub").textContent =
-    S.mode === "sel"
-      ? `${n} across all tabs. Untick any you want to keep.`
-      : S.mode === "sugg"
-        ? `${pick.length} your agent would remove. About ${cost(pick.map((d) => d.key))}.`
-        : S.mode === "hits"
-          ? `${pick.length} ${S.hits.at.startsWith("person:") ? `with ${S.hits.query}` : "found by your agent"}. About ${cost(pick.map((d) => d.key))} to remove.`
-          : filtered()
-            ? `${fmt(pick.length)} match. Shift-click picks a range.`
-            : `${fmt(c[S.tab])} to pick from. ${S.tab === "community" ? "Some may already be gone from X." : "Shift-click picks a range."}`;
-  // Results the agent just found: its title and the count, as a heading-sized line (the cost shows in the bar).
-  if (S.mode === "hits" && S.aw?.end === "done") $("sub").innerHTML = `<span class="awtitle">${esc(S.hits.query)} · ${fmt(pick.length)}</span>`;
   $("pickAll").hidden = !(S.mode === "sugg" || S.mode === "hits") || !pick.length;
   $("pickAll").textContent = allOn ? "Unselect all" : pick.length > MAX ? `Select first ${MAX}` : `Select all ${pick.length}`;
   $("mAll").textContent = S.mode === "hits" ? "Results" : KIND[S.tab];
   $("nAll").textContent = S.mode === "hits" ? fmt(S.hits.keys.filter((k) => byKey[k] && !isGone(k) && !inQ(k)).length) : fmt(c[S.tab]);
-  drawQline();
+  drawStrip(pick);
   $("nSugg").textContent = suggested().length;
   $("nSel").textContent = n;
   document.querySelectorAll("[data-mode]").forEach((b) => {
@@ -1385,7 +1414,7 @@ function answered() {
     awClear();
     $("q").value = "";
     setMode("sugg");
-    return say(`Suggested by AI. ${$("sub").textContent}`);
+    return say(`Suggested by AI. ${told}`);
   }
   if (Date.now() - S.askAt > 5 * 60e3) {
     S.askId = null;
@@ -1410,7 +1439,7 @@ function openHits(h) {
   anchor = null;
   show("list", false);
   scrollTo(0, 0);
-  say($("hList").textContent + ". " + $("sub").textContent);
+  say($("hList").textContent + ". " + told);
 }
 
 function setMode(m, keep) {
@@ -1586,6 +1615,7 @@ function toggle(key, shift) {
     const b = v.indexOf(key);
     keys = v.slice(Math.min(a, b), Math.max(a, b) + 1);
   }
+  if (on) tipSeen(keys.length > 1);
   anchor = key;
   on ? change(keys.filter((k) => !marks[k]), []) : change([], keys);
   const n = selected().length;
@@ -1963,7 +1993,7 @@ const acts = {
     S.showQ = was;
     keepPlace(() => drawList(true));
     ($("qShow").hidden ? $("hList") : $("qShow")).focus({ preventScroll: true });
-    say(was ? `${fmt(n)} queued ${n === 1 ? "post" : "posts"} shown` : `${fmt(n)} queued ${n === 1 ? "post" : "posts"} hidden. ${$("sub").textContent}`);
+    say(was ? `${fmt(n)} queued ${n === 1 ? "post" : "posts"} shown` : `${fmt(n)} queued ${n === 1 ? "post" : "posts"} hidden. ${told}`);
   },
   async qpause() {
     if (await qPost("/api/queue/pause", { paused: true })) qDraw(), say("Paused");
@@ -2077,7 +2107,7 @@ document.addEventListener("click", (e) => {
   const g = e.target.closest("[data-mode]");
   if (g) {
     setMode(g.dataset.mode === "all" && S.hits ? "hits" : g.dataset.mode, true);
-    return say(`${$("hList").textContent}. ${$("sub").textContent}`);
+    return say(`${$("hList").textContent}. ${told}`);
   }
 });
 $("side").addEventListener("keydown", (e) => {
@@ -2109,7 +2139,7 @@ $("panel").addEventListener("change", (e) => {
   S.rows = PAGE;
   pills();
   drawList();
-  say(r.name === "media" ? $("sub").textContent : "Sorted");
+  say(r.name === "media" ? told : "Sorted");
 });
 document.addEventListener("mousedown", (e) => {
   if (!$("acmenu").hidden && !e.target.closest(".acct")) menu(false);
