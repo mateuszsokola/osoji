@@ -25,6 +25,7 @@ export function createTour(h) {
   const { $ } = h;
   const v = $("vidV");
   let cues = []; // when each step starts, in seconds
+  let lost = false; // the cues did not load: list all steps, and try again on the next open
   let step = -1; // the caption on screen: -1 is the list of all steps
   let back = null;
   let frame = 0;
@@ -83,10 +84,12 @@ export function createTour(h) {
     v.src = `${VIDEOS}/tour-${look}.${v.canPlayType('video/mp4; codecs="avc1.42E01E"') ? "mp4" : "webm"}`;
     if (at) v.addEventListener("loadedmetadata", () => (v.currentTime = at), { once: true });
     if (playing) play();
-    const res = await fetch(`${VIDEOS}/tour-${look}.cues.json`).catch(() => null);
+    const res = await fetch(`${VIDEOS}/tour-${look}.cues.json`, { signal: AbortSignal.timeout(5000) }).catch(() => null);
     const list = res?.ok ? await res.json().catch(() => []) : [];
     if (v.dataset.look !== look) return; // changed again meanwhile
     cues = list;
+    lost = !cues.length;
+    if (lost && !v.ended) show(-1);
     draw();
   }
   // The browser may refuse to start it: then Play is the main button.
@@ -97,7 +100,8 @@ export function createTour(h) {
     back = document.activeElement === document.body ? null : document.activeElement;
     $("vidErr").hidden = true;
     v.hidden = false;
-    if (v.error) delete v.dataset.look; // it did not load last time: try again
+    if (v.error || lost) delete v.dataset.look; // it did not load last time: try again
+    lost = false;
     v.currentTime = 0;
     void source();
     show(calm() ? -1 : 0);
@@ -129,7 +133,7 @@ export function createTour(h) {
   }
 
   v.addEventListener("play", () => {
-    if (step < 0 || step >= STEPS.length) show(0);
+    if (step < 0 || step >= STEPS.length) show(lost ? -1 : 0);
     buttons();
     run();
   });

@@ -38,5 +38,6 @@ Or, inside Claude Code:
 - Your AI can find, suggest and tick posts. Only the page deletes, after you confirm. osoji can't stop an AI that has full control of your computer from going around it.
 - Removed posts can't be brought back.
 - osoji runs on your computer. Posts your AI reads are sent to its provider. Direct messages, email addresses and phone numbers are not used.
+- The "How it works" video plays from osoji.sh and opens once by itself after setup. Nothing about you or your posts is sent with it, but, as with any website, its host sees your IP address.
 
 Named after Ōsōji (大掃除), the Japanese deep cleaning before the new year. MIT license.
