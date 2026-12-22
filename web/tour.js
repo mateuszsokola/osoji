@@ -29,6 +29,7 @@ export function createTour(h) {
   let back = null;
   let frame = 0;
 
+  const askBox = () => ($("q").getClientRects().length ? $("q") : undefined); // hidden outside the list
   const isOpen = () => !$("vid").hidden || !$("try").hidden;
   const caption = ([title, text]) => ($("vidCap").innerHTML = `<strong>${h.esc(title)}</strong><span class="muted">${h.esc(text(h.agent()))}</span>`);
   function show(i) {
@@ -153,7 +154,7 @@ export function createTour(h) {
   document.addEventListener("keydown", (e) => {
     if (!isOpen()) return;
     const inTry = !$("try").hidden;
-    if (e.key === "Escape") return close(inTry ? $("q") : undefined);
+    if (e.key === "Escape") return close(inTry ? askBox() : undefined);
     if (e.key !== "Tab") return;
     const f = [...$(inTry ? "tryM" : "vidM").querySelectorAll("button")].filter((b) => b.getClientRects().length);
     const a = document.activeElement;
@@ -171,7 +172,7 @@ export function createTour(h) {
       vidclose: () => close(),
       vidplay: () => (v.paused || v.ended ? play() : v.pause()),
       vidgo: prompts,
-      trydone: () => close($("q")),
+      trydone: () => close(askBox()),
       async trycopy(b) {
         const ok = await navigator.clipboard?.writeText(b.dataset.copy).then(() => true, () => false);
         if (!ok) return h.say("Could not copy");
