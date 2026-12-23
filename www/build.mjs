@@ -518,9 +518,9 @@ const notFound = () => ({
 
 // ---- write ----
 
-/** Every link to another website gets rel="nofollow", next to what it already has. */
+/** Every link to another website gets rel="nofollow", next to what it already has. Search engines may follow mateu.sh, the author's site. */
 const nofollow = (html) =>
-  html.replace(/<a\b[^>]*\shref="https?:\/\/(?!osoji\.sh[/"])[^>]*>/g, (a) => (/\srel="/.test(a) ? a.replace(/\srel="/, ' rel="nofollow ') : a.replace(/^<a/, '<a rel="nofollow"')));
+  html.replace(/<a\b[^>]*\shref="https?:\/\/(?!(?:osoji|mateu)\.sh[/"])[^>]*>/g, (a) => (/\srel="/.test(a) ? a.replace(/\srel="/, ' rel="nofollow ') : a.replace(/^<a/, '<a rel="nofollow"')));
 
 function build() {
   rmSync(OUT, { recursive: true, force: true });
