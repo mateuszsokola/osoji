@@ -28,7 +28,7 @@
 
 Run through it on every new page, guide or post, and on a changed title.
 
-- [ ] Words in `www/content/`, or the page in `www/build.mjs`; a release also gets an entry in `CHANGES` and the `posts` lists.
+- [ ] Words in `www/content/`, or the page in `www/build.mjs`; a release also gets an entry in `CHANGES` and the `posts` lists. A post's `date` has the time and time zone (`2026-12-21T22:09:29Z`).
 - [ ] A changed guide scene in `marketing/`: `python3 marketing/step-shots.py site/media/steps`, then check the sizes and alt text in `STEP_SHOTS`.
 - [ ] A new guide video (silent, no transcript): each action in it is in the numbered steps.
 - [ ] A new guide: make its cover (`tools/covers/COVERS.md`) and name it in `cover`.
