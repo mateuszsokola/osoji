@@ -24,7 +24,7 @@
     { "step": "end", "title": "That's it. Your turn!", "text": "This was only a demo. Nothing was removed.", "buttons": ["Replay", "Start cleaning"] }
   ],
   "tourControls": ["Pause", "Play", "Skip", "Replay", "Start cleaning"],
-  "confirm": { "title": "Remove 2 posts?", "note": "Removed posts can't be brought back.", "cost": "About $0.02", "buttons": ["Cancel", "Remove"], "demoNote": "Demo: they stay on X." },
+  "confirm": { "title": "Remove 2 posts?", "note": "Removed posts can't be restored.", "cost": "About $0.02", "buttons": ["Cancel", "Remove"], "demoNote": "Demo: they stay on X." },
   "starterPrompts": [
     { "label": "Find by topic", "prompt": "find my old crypto takes" },
     { "label": "Let the AI suggest", "prompt": "what should I remove?" },
