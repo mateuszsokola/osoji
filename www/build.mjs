@@ -35,6 +35,7 @@ const GUIDES = [
     time: "2 minutes, then up to 24 hours of waiting",
     count: "4 steps",
     duration: "0:31",
+    published: "2026-12-23T17:42:00Z",
   },
   {
     slug: "x-api",
@@ -45,6 +46,7 @@ const GUIDES = [
     time: "10 minutes",
     count: "5 steps",
     duration: "1:22",
+    published: "2026-12-23T17:42:00Z",
   },
   {
     slug: "first-cleanup",
@@ -55,6 +57,7 @@ const GUIDES = [
     time: "5 minutes",
     count: "4 steps",
     duration: "0:41",
+    published: "2026-12-23T17:42:00Z",
   },
 ];
 
@@ -130,8 +133,20 @@ ${url === "/404" ? "" : `<meta property="og:url" content="${URL_}${url}">\n`}<me
 <meta property="og:image:alt" content="${esc(url === "/404" ? HOME_HEADING : alt)}">
 <meta name="twitter:card" content="summary_large_image">`;
 
-/** One whole page. `url` is its path on the site. */
-function page({ url, title, description, hoodie, active, main, og }) {
+/** JSON-LD: tells search engines what a page is. Only what the page itself shows. */
+const jsonLd = (items) =>
+  items?.length ? `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": items }).replaceAll("<", "\\u003c")}</script>\n` : "";
+/** The same @id as on mateu.sh, so both sites name one person. */
+const PERSON = { "@type": "Person", "@id": "https://mateu.sh/#person", name: "Mateusz Sokola", url: "https://mateu.sh/" };
+/** The path to a page: [[label, address]]. The last one is the page itself. A docs group like "Start" has no address, so it is left out. */
+const pathData = (...parts) => ({
+  "@type": "BreadcrumbList",
+  name: parts.at(-1)[0],
+  itemListElement: parts.map(([name, href], i) => ({ "@type": "ListItem", position: i + 1, name, item: URL_ + href })),
+});
+
+/** One whole page. `url` is its path on the site, `data` its JSON-LD. */
+function page({ url, title, description, hoodie, active, main, og, data }) {
   const full = url === "/" ? "osoji · bulk-remove your old posts from X" : `${title} · osoji`;
   return `<!DOCTYPE html>
 <html lang="en">
@@ -151,7 +166,7 @@ ${shareTags(url, og?.title ?? title)}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
-<script>document.documentElement.classList.add("js")</script>
+${jsonLd(data)}<script>document.documentElement.classList.add("js")</script>
 <script type="module" src="/site.js"></script>
 </head>
 <body class="os">
@@ -250,11 +265,30 @@ const WANTS = [
 ];
 const FACTS = [["Removes", "Posts, replies, reposts, likes"], ["Works in", "Claude Code, Codex"], ["Runs on", "Your computer"], ["Cost", "About $0.01 per removal, paid to X"]];
 
+const SUMMARY = "Bulk-remove your old posts (tweets), replies, reposts and likes from X. An open-source plugin for Claude Code and Codex: ask your AI to find them, pick what goes away.";
 const home = () => ({
   url: "/",
   title: "osoji",
   og: { title: HOME_HEADING },
-  description: "Bulk-remove your old posts (tweets), replies, reposts and likes from X. An open-source plugin for Claude Code and Codex: ask your AI to find them, pick what goes away.",
+  description: SUMMARY,
+  data: [
+    { "@type": "WebSite", "@id": `${URL_}/#website`, name: "osoji", alternateName: "osoji.sh", url: `${URL_}/`, inLanguage: "en" },
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${URL_}/#app`,
+      name: "osoji",
+      description: SUMMARY,
+      url: `${URL_}/`,
+      image: URL_ + ogPath("/"),
+      applicationCategory: "UtilitiesApplication",
+      softwareVersion: CHANGES[0].version,
+      softwareRequirements: "Node 22.12 or newer, Claude Code or Codex",
+      license: "https://opensource.org/license/mit",
+      sameAs: [REPO, "https://www.npmjs.com/package/osoji"],
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      author: PERSON,
+    },
+  ],
   hoodie: "purple",
   main: `<section class="hero"><div class="glow"></div>
 <svg class="crease" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="none" stroke="currentColor"><path d="M1230 128 0 640M1230 128 420 900M1230 128 1440 520M1230 128 760 0M1230 128 1440 60M0 640 420 900M1440 520 980 900"></path><path fill="currentColor" stroke="none" d="M1230 98Q1234 124 1260 128Q1234 132 1230 158Q1226 132 1200 128Q1226 124 1230 98"></path></svg>
@@ -282,6 +316,7 @@ function docPage(d, i) {
     title: d.title,
     og: { symbol: "book", label: `Docs / ${d.group}`, ...(d.share && { title: d.share }) },
     description: d.lede,
+    data: [pathData(["Docs", "/docs/how-it-works"], [d.title, d.url])],
     hoodie: "charcoal",
     active: "Docs",
     main: `<div class="wrap docs">
@@ -386,11 +421,24 @@ const withShots = (cover, steps) => {
 
 const guidePage = (g) => {
   const p = GUIDE_PAGES[g.slug];
+  const [minutes, seconds] = g.duration.split(":").map(Number);
   return {
     url: `/guides/${g.slug}`,
     title: g.title,
     og: { symbol: "play", color: "gold", ...g.og },
     description: p.lede,
+    data: [
+      pathData(["Guides", "/guides/"], [g.title, `/guides/${g.slug}`]),
+      {
+        "@type": "VideoObject",
+        name: g.title,
+        description: p.lede,
+        thumbnailUrl: `${URL_}/media/cover-${g.cover}.webp`,
+        contentUrl: `${URL_}/media/${g.video}.mp4`,
+        duration: `PT${minutes}M${seconds}S`,
+        uploadDate: g.published,
+      },
+    ],
     hoodie: p.hoodie,
     active: "Guides",
     main: `<div class="wrap" style="padding-top:56px;padding-bottom:104px">${crumb(["Guides", "/guides/"], [g.title])}
@@ -424,6 +472,22 @@ function postPage(p) {
     title: p.title,
     og: { symbol: "pen", color: "rose", tag: p.tag, date: p.date },
     description: p.excerpt,
+    data: [
+      pathData(["Posts", "/posts/"], [p.title, url]),
+      {
+        "@type": "BlogPosting",
+        "@id": `${URL_}${url}#article`,
+        mainEntityOfPage: URL_ + url,
+        name: p.title,
+        headline: p.title,
+        description: p.excerpt,
+        image: URL_ + ogPath(url),
+        inLanguage: "en",
+        datePublished: p.date,
+        dateModified: lastmod(url),
+        author: PERSON,
+      },
+    ],
     hoodie: "raspberry",
     main: `<div class="wrap" style="padding-top:56px;padding-bottom:104px"><article class="read prose">
 ${crumb(["Posts", "/posts/"], [p.title])}<h1 class="h1">${esc(p.title)}</h1><div class="row" style="gap:14px">${tagBadge(p.tag)}${when(p.date)}</div><p class="lede">${esc(p.excerpt)}</p>
