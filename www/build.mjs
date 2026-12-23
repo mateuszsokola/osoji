@@ -122,7 +122,7 @@ const FOOTER = `<footer class="ft"><div class="wrap ft-in">
 <div class="stack" style="gap:14px;align-items:flex-start">${LOGO(88)}<p class="h3">declutter your digital past</p></div>
 <ul><li><a href="/docs/how-it-works">Docs</a></li><li><a href="/guides/">Guides</a></li><li><a href="/posts/">Posts</a></li><li><a href="/contact">Contact</a></li></ul>
 <ul><li><a href="${REPO}">GitHub</a></li><li><a href="https://www.npmjs.com/package/osoji">npm</a></li><li><a href="/llms.txt">llms.txt</a></li><li><a href="/privacy">Privacy</a></li></ul>
-<div class="ft-end small"><p style="display:flex;align-items:center;gap:10px">Made by <a href="https://mateu.sh" style="display:inline-flex;border-radius:8px"><img src="/media/made-by.svg" alt="Mateusz Sokola" width="32" height="32" style="display:block"></a></p></div>
+<div class="ft-end small"><p>Made by Mateusz Sokola</p></div>
 </div></footer>`;
 
 const BEACON = CF_TOKEN && `<!-- Cloudflare Web Analytics: no cookies, no consent banner needed -->
