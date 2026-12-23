@@ -518,6 +518,10 @@ const notFound = () => ({
 
 // ---- write ----
 
+/** Every link to another website gets rel="nofollow", next to what it already has. */
+const nofollow = (html) =>
+  html.replace(/<a\b[^>]*\shref="https?:\/\/(?!osoji\.sh[/"])[^>]*>/g, (a) => (/\srel="/.test(a) ? a.replace(/\srel="/, ' rel="nofollow ') : a.replace(/^<a/, '<a rel="nofollow"')));
+
 function build() {
   rmSync(OUT, { recursive: true, force: true });
   cpSync(path.join(ROOT, "site"), OUT, { recursive: true, filter: (f) => !f.endsWith(".DS_Store") });
@@ -536,7 +540,7 @@ function build() {
   for (const p of pages) {
     const file = path.join(OUT, p.url.endsWith("/") ? `${p.url}index.html` : `${p.url}.html`);
     mkdirSync(path.dirname(file), { recursive: true });
-    writeFileSync(file, page(p));
+    writeFileSync(file, nofollow(page(p)));
   }
   writeFileSync(path.join(OUT, "docs/index.html"), `<!DOCTYPE html>\n<meta charset="utf-8">\n<title>osoji docs</title>\n<link rel="canonical" href="${URL_}/docs/how-it-works">\n<meta property="og:title" content="osoji docs">\n${shareTags("/docs/how-it-works", "How it works")}\n<meta http-equiv="refresh" content="0; url=/docs/how-it-works">\n<a href="/docs/how-it-works">Docs</a>\n`);
   const urls = [...pages.filter((p) => p.url !== "/404").map((p) => p.url), "/llms.txt"];

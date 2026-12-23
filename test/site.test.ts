@@ -11,6 +11,7 @@ test("osoji.sh builds with no unfilled slots, no broken links and one third part
   for (const kept of ["marketplace.json", "llms.txt", "robots.txt", "tour/tour-dark.mp4", "demo.gif", "logo.svg"]) assert.ok(existsSync(`_site/${kept}`), kept);
   for (const name of pages) {
     const html = readFileSync(path.join("_site", name), "utf8");
+    for (const [link] of html.matchAll(/<a\b[^>]*href="https?:\/\/(?!osoji\.sh[/"])[^>]*>/g)) assert.match(link, /\srel="nofollow\b/, `no nofollow on ${name}: ${link}`);
     assert.doesNotMatch(html, /<video[^>]*\sloop\b/, `a looping video on ${name}`);
     assert.doesNotMatch(html, /\[[A-Z]{3,}[^\]<]*\]/, `unfilled slot in ${name}`);
     assert.match(html, /property="og:image" content="https:\/\/osoji\.sh\/og\/[^"]+\.jpg"/, `no share image on ${name}`);
