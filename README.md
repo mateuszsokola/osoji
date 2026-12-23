@@ -35,12 +35,9 @@ Or, inside Claude Code:
 
 ## Good to know
 
-- **Your AI helps you choose.** It can find posts, suggest them and tick them. osoji gives it no tool to delete them.
-- **You decide.** Nothing is deleted until you press **Remove** and confirm. Then osoji deletes the posts in the background. Your AI does not call the X API.
-- **There are safety limits.** You can remove up to 50 posts at a time. osoji stops if your X login ends or your X credits run out.
-- **There is still a risk.** An AI with full control of your computer could still skip osoji and delete posts on its own. Only use an AI you trust.
+- **You decide.** Your AI can find, suggest and tick posts, but osoji gives it no tool to delete them. Nothing is deleted until you press **Remove** and confirm.
 - **Deleted posts can't be restored.** Check your list before you confirm.
-- **osoji runs on your computer.** The posts your AI reads go to the company that runs your AI, like Anthropic or OpenAI. osoji does not use your direct messages, email address or phone number.
-- **The "How it works" video comes from osoji.sh.** It opens once after setup. It sends nothing about you or your posts, but the website's host can see your IP address, like on any website.
+- **Only use an AI you trust.** An AI with full control of your computer could still skip osoji and delete posts on its own.
+- **osoji runs on your computer.** The posts your AI reads go to the company that runs your AI, like Anthropic or OpenAI. More on the [privacy page](https://osoji.sh/privacy).
 
 Named after Ōsōji (大掃除), the Japanese deep cleaning before the new year. MIT license.
