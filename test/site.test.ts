@@ -3,6 +3,8 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
+// @ts-expect-error: plain JavaScript, no types
+import { markdown } from "../www/markdown.mjs";
 
 test("osoji.sh builds with no unfilled slots, no broken links and one third party", () => {
   execFileSync(process.execPath, ["www/build.mjs"]);
@@ -35,4 +37,9 @@ test("osoji.sh builds with no unfilled slots, no broken links and one third part
     for (const [, url] of html.matchAll(/<(?:script|img|source|link rel="(?:stylesheet|preload|icon)")[^>]*?(?:src|href)="(https?:[^"]+)"/g))
       assert.match(url, /^https:\/\/static\.cloudflareinsights\.com\//, `${name} loads ${url}`);
   }
+});
+
+test("Markdown the site has no style for shows as plain text", () => {
+  for (const [source, html] of [["> a quote", "<p>&gt; a quote</p>"], ["#### deep", "<p>#### deep</p>"], ["##nospace", "<p>##nospace</p>"], ["one\ntwo\n> three", "<p>one two</p>\n<p>&gt; three</p>"]])
+    assert.equal(markdown(source).html, html);
 });
