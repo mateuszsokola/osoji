@@ -11,7 +11,9 @@
 - `src/alive.ts`: checks ticked tweets and replies through X's public oEmbed link; a 404 counts as already removed; answers are cached for 1 hour.
 - `src/removed.ts`: the Removed list (`removed.json`, newest last, one entry per removal, "Like again" and "Repost again"); the newest entry per item decides. An old list of plain keys is converted once, after a copy to `removed.json.bak`. When X refuses a removal, the oEmbed link decides: 404 means already gone, no answer means it still exists.
 - `src/queue.ts`: the removal queue (`queue.json`). The server removes one item at a time, also with the page closed; when X says wait, only that kind (posts, likes, reposts) waits. A lost login pauses it and Reconnect X resumes it. No X credits (402) stops the whole queue with nothing failed; only Resume asks X again, once. osoji reads the balance (`GET /2/usage/credits`) at start, every 10 minutes while the queue has work, after Resume and from the Queue page: 0 stops the queue before it tries more; a refusal there is ignored (never a lost login). The page shows the last reading with its time; X has no endpoint for the spending cap. X's error codes and titles go to `~/.osoji/server.log`, never ids or text. Stop puts the rest back as ticked; Log out keeps it running; disconnecting X or starting over stops it. After a crash, an item that was in flight is checked through oEmbed.
+- `www/`: osoji.sh. `node www/build.mjs` writes `_site/` from `site/` (files copied as they are: tour, marketplace.json, llms.txt, media), `www/content/` (docs and posts in Markdown) and `build.mjs` (the other pages, the changelog, the Cloudflare token). No dependencies; `--og` remakes the share images in `site/og/` with a local Chrome (committed), `--serve 8080` previews it. A new release needs a post in `content/posts/`, an entry in `CHANGES` and the `posts` lists. The site follows the browser's light or dark setting.
 - `marketing/`: README GIF sources. Each scene (`demo.html`, `x-archive.html`, `x-api.html`) is an HTML page drawn from time t with sample data only, on `scene.js` and `scene.css`. `app.js` runs the real page from `web/` inside a scene, with a made-up server and clock, so the GIFs show the current UI. `./marketing/render.sh [scene]` renders `docs/<scene>.gif`; rebuild after a UI change.
+- Guide videos on osoji.sh: `node marketing/site-videos.mjs [scene]` renders `site/media/<scene>.webm`, `.mp4` and `.gif` from the same scenes, with a short intro that types the address, with a close-up camera (`closeup.js`, one list of shots per scene) so the text is readable in the player. `--stills 2,5 <folder>` checks single frames. Needs a local Chrome and ffmpeg.
 - `skills/osoji/SKILL.md`: a short stub that sends the agent to `osoji guide` (`docs/guide.md`), so the instructions come from the installed version. `.agents/skills` and `.claude/skills` link to it.
 - `plugins/osoji/`: the Claude Code and Codex plugin (skill copy, `.mcp.json`, `.claude-plugin/plugin.json` for Claude Code, `.codex-plugin/plugin.json` for Codex). Keep its `SKILL.md` identical to `skills/`: a test checks it. Marketplaces: `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json`. `osoji install` (`src/install.ts`) copies both and the plugin to `~/.osoji/plugin` and adds that folder to Claude Code and Codex. `site/marketplace.json` (https://osoji.sh/marketplace.json, Claude Code only) installs the npm package itself as the plugin, through `.claude-plugin/plugin.json` at the root.
 
@@ -22,8 +24,20 @@
 - `npm test`, `npm run typecheck`, `npm run build` (esbuild bundles `dist/cli.mjs` for `npx`).
 - Releases: a pushed tag `v<version>` publishes to npm. Steps and setup: `RELEASING.md`.
 
+## Checklist: new page, guide or post on osoji.sh
+
+Run through it on every new page, guide or post, and on a changed title.
+
+- [ ] Words in `www/content/`, or the page in `www/build.mjs`; a release also gets an entry in `CHANGES` and the `posts` lists.
+- [ ] A changed guide scene in `marketing/`: `python3 marketing/step-shots.py site/media/steps`, then check the sizes and alt text in `STEP_SHOTS`.
+- [ ] A new guide video (silent, no transcript): each action in it is in the numbered steps.
+- [ ] A new guide: make its cover (`tools/covers/COVERS.md`) and name it in `cover`.
+- [ ] `node www/build.mjs --og`, then commit `site/og/` (and `site/media/cover-*`).
+- [ ] `npm test` and `npm run typecheck`.
+
 ## Rules
 
+- This repo is public. Never put a private link in it: not in files, commit messages, or PR and issue text or comments. Private means claude.ai artifacts, chats and design canvases, shared docs, and paths on someone's computer. Write "private: ask the maintainer" instead. Before each commit and PR edit, search the diff and the text for `claude.ai/`.
 - The CLI and MCP server never delete from X. Only the web app does, after the user confirms (DELETE for more than 5).
 - Removal is real once X is connected; not connected, the page offers "Connect X to remove". `DRY_RUN=1` only simulates: the test fixture sets it, and tests that turn it off use a fake X.
 - X login check (`src/x.ts`): the server renews the saved login when it starts and every 15 to 60 minutes (free, no billed call). Only a 4xx from X counts as lost (`x-lost.json`: `ended`, or `gone` when the X app no longer exists); no answer, a 429 or a 5xx keeps the login.

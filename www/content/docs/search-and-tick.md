@@ -1,0 +1,24 @@
+---
+title: Search and tick
+lede: Find the posts you regret without reading all of them.
+---
+## Ask by meaning
+
+Describe the topic or the tone, like “posts where I sound angry” or “my takes on remote work”. Your agent looks for related words and keeps only the real matches.
+
+## Ask by words, dates or likes
+
+- “Posts before 2016 with 2 likes or fewer”
+- “Everything that mentions my old employer”
+- “Replies from 2019”
+
+## No idea where to start?
+
+Ask “What should I remove?” and look at the Suggested list. Each post comes with a short reason, such as Near-duplicate or Out of date.
+
+## Tick what goes
+
+Tick posts on the page, or ask your agent to tick them for you. Either way they appear under Selected, where you can read them once more. One batch holds up to 50.
+
+> [!note] What your AI reads
+> To find matches, your AI reads some of your posts. Those posts go to the company that runs your AI, like Anthropic or OpenAI.

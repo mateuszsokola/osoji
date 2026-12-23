@@ -11,12 +11,28 @@
 ## How it works
 
 - Data comes from the user's X archive (X needs about 24 hours to prepare it). The agent finds the zip, loads it, searches and ticks posts.
-- Only the user deletes, on the osoji page, after confirming (typing DELETE for more than 5). The CLI and MCP server never delete from X. osoji can't stop an AI that has full control of the computer from going around the page.
+- The user confirms every removal on the osoji page (typing DELETE for more than 5). Then osoji removes the posts in the background, up to 50 per confirm. The CLI and MCP server never delete from X.
+- An AI with full control of the computer could still skip osoji and delete posts on its own. osoji can't stop that.
 - Removal uses the X API: about $0.01 per post paid to X, up to 50 per batch.
-- Direct messages, email addresses and phone numbers are not used.
+- The posts the AI reads go to the company that runs it. osoji does not use direct messages, email addresses or phone numbers.
+
+## About the author
+
+Mateusz Sokola made osoji. Mateusz is a developer living in Dubai.
+
+- Works at stakefish, a crypto staking company with $1.3 billion staked.
+- Got into AI in 2017, co-creating a system that protects small companies from hackers and data leaks.
+- Later the sixth person hired to start AIQ, and built its first AI products for oil and gas. Today AIQ is worth over $1.4 billion.
+- Website: [mateu.sh](https://mateu.sh)
 
 ## Links
 
 - [Home](https://osoji.sh/): what osoji is and how to install it
+- [How it works](https://osoji.sh/docs/how-it-works): ask, pick, remove, and the steps to start
+- [Installation](https://osoji.sh/docs/installation): what you need and the first commands
+- [CLI commands](https://osoji.sh/docs/cli-commands) and [MCP tools](https://osoji.sh/docs/mcp-tools)
+- [Limits and cost](https://osoji.sh/docs/limits-and-cost) and [troubleshooting](https://osoji.sh/docs/troubleshooting)
+- [Guides](https://osoji.sh/guides/): X archive, X API Client ID, first cleanup
+- [Changelog](https://osoji.sh/changelog) and [privacy](https://osoji.sh/privacy)
 - [npm package](https://www.npmjs.com/package/osoji): `osoji`, includes the agent playbook (`osoji guide`)
 - [Claude Code marketplace](https://osoji.sh/marketplace.json): plugin listing
