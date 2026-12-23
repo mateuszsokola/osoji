@@ -249,19 +249,18 @@ const inOrder = [...posts].reverse();
 
 const TERMINAL = [
   ["", "", "# bulk-remove your old posts from X", "dim"],
-  ["ok", "➜ ~ ", "npx osoji install", "", true],
+  ["ok", "➜ ~ ", INSTALL, "", true],
   ["ok", "✔ ", "added to Claude Code and Codex", "dim"],
   ["ok", "➜ ~ ", "claude", "gap", true],
   ["blue", "> ", "/osoji", "gap", true],
   ["ok", "● ", "osoji is open in your browser", "dim"],
   ["blue", "> ", "find my old crypto takes", "", true],
-  ["ok", "● ", "found 48 posts. you pick what goes away:", "dim"],
+  ["ok", "● ", "found 48 posts. you pick what goes away.", "dim"],
 ];
 
 const terminal = `<div class="win" data-terminal>
 <div class="win-b"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="win-t" aria-hidden="true">osoji — claude</span><button type="button" class="win-k js-only">Play again</button></div>
-<div class="win-s"><div class="lines">${TERMINAL.map(([color, mark, text, cls, typed]) => `<p class="${cls === "gap" ? "gap" : ""}"${typed ? " data-type" : ""}>${mark && `<span style="color:var(--${color})">${esc(mark)}</span>`}<span class="tx"${cls === "dim" ? ' style="color:var(--dim)"' : ""}>${esc(text)}</span></p>`).join("")}</div>
-<div class="win-e"><code>${INSTALL}</code><button type="button" class="win-c js-only" data-copy="${INSTALL}" data-done="Copied" aria-live="polite">Copy</button></div></div>
+<div class="win-s"><div class="lines">${TERMINAL.map(([color, mark, text, cls, typed]) => `<p class="${cls === "gap" ? "gap" : ""}"${typed ? " data-type" : ""}>${mark && `<span style="color:var(--${color})">${esc(mark)}</span>`}<span class="tx"${cls === "dim" ? ' style="color:var(--dim)"' : ""}>${esc(text)}</span></p>`).join("")}</div></div>
 </div>`;
 
 const WANTS = [
@@ -573,7 +572,7 @@ This is what leaves your computer:
 - X gets your sign-in, the posts you remove or restore, and links to ticked posts and replies, to check if they are already gone.
 - This website gets a request for the “How it works” video when osoji plays it.
 
-Want to leave no trace? Log out of osoji and choose **Also start over**. It disconnects X and forgets everything osoji saved. It never deletes a zip or folder you loaded.
+Want to start fresh? Log out of osoji and choose **Also start over**. It disconnects X and forgets your archive copy, ticked posts, searches and X login. A small log and a few status files stay in \`~/.osoji\`, with no post text. It never deletes a zip or folder you loaded.
 
 ## Questions
 

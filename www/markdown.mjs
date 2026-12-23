@@ -83,7 +83,7 @@ export function markdown(source) {
       const tag = line.startsWith("- ") ? "ul" : "ol";
       const items = take((l) => /^(- |\d+\. )/.test(l)).map((l) => `<li>${inline(l.replace(/^(- |\d+\. )/, ""))}</li>`);
       html.push(`<${tag}${tag === "ul" ? ' class="bul"' : ""}>${items.join("")}</${tag}>`);
-    } else html.push(`<p>${inline(take((l) => l.trim() && !/^(```|##|> |\||- |\d+\. )/.test(l)).join(" "))}</p>`);
+    } else html.push(`<p>${inline([lines[i++], ...take((l) => l.trim() && !/^(```|##|> |\||- |\d+\. )/.test(l))].join(" "))}</p>`); // always takes the first line, or an unknown mark would loop forever
   }
   return { html: html.join("\n"), headings };
 }
