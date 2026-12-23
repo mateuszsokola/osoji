@@ -9,6 +9,8 @@ test("osoji.sh builds with no unfilled slots, no broken links and one third part
   const pages = readdirSync("_site", { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".html"));
   assert.ok(pages.includes("index.html") && pages.includes("404.html"));
   for (const kept of ["marketplace.json", "llms.txt", "robots.txt", "tour/tour-dark.mp4", "demo.gif", "logo.svg"]) assert.ok(existsSync(`_site/${kept}`), kept);
+  const map = readFileSync("_site/sitemap.xml", "utf8");
+  assert.equal(map.match(/<loc>/g)!.length, map.match(/<\/loc>\n {4}<lastmod>20\d\d-\d\d-\d\d<\/lastmod>/g)?.length, "a page in the sitemap has no date");
   for (const name of pages) {
     const html = readFileSync(path.join("_site", name), "utf8");
     for (const [link] of html.matchAll(/<a\b[^>]*href="https?:\/\/(?!osoji\.sh[/"])[^>]*>/g))
