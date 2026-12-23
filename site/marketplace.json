@@ -10,7 +10,7 @@
         "source": "git-subdir",
         "url": "mateuszsokola/osoji",
         "path": "plugins/osoji",
-        "ref": "v0.2.1"
+        "ref": "v0.3.0"
       },
       "description": "Bulk-remove your old posts, replies, reposts and likes from X. Your AI finds them, you pick what goes away."
     }

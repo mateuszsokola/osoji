@@ -63,6 +63,12 @@ const GUIDES = [
 
 const CHANGES = [
   {
+    version: "0.3.0",
+    date: "2026-12-23",
+    post: "/posts/v0-3-0",
+    changes: ["A short video shows how osoji works, inside the app", "A simpler bar above the list of posts", "osoji no longer reads an X Client Secret", "Every agent tool says if it only reads or also changes something", "Clearer words: removed posts can’t be “restored”", "The setup page names your Downloads and Desktop folders on Windows, too"],
+  },
+  {
     version: "0.2.1",
     date: "2026-12-21",
     post: "/posts/v0-2-1",
@@ -233,7 +239,7 @@ const pager = (label, previous, next) =>
 const read = (file) => frontMatter(readFileSync(path.join(import.meta.dirname, "content", file), "utf8"));
 const docs = DOCS.flatMap(([group, titles]) => titles.map((name) => ({ group, ...read(`docs/${slug(name)}.md`), name, url: `/docs/${slug(name)}` })));
 /** Newest first, as the list shows them. Previous and next go from the oldest. */
-const posts = ["v0-2-1", "v0-2-0"].map((s) => {
+const posts = ["v0-3-0", "v0-2-1", "v0-2-0"].map((s) => {
   const p = read(`posts/${s}.md`);
   return { slug: s, ...p, date: p.date.slice(0, 10), published: p.date }; // pages show the day, search engines get the time
 });
@@ -572,7 +578,7 @@ Want to leave no trace? Log out of osoji and choose **Also start over**. It disc
 ## Questions
 
 Want to know what I hold, or have it deleted? Write to [${EMAIL}](mailto:${EMAIL}).`).html}
-<p class="small dim">Last reviewed <time datetime="2026-12-22">2026-12-22</time></p>
+<p class="small dim">Last reviewed <time datetime="2026-12-23">2026-12-23</time></p>
 </article></div>`,
 });
 
@@ -595,7 +601,7 @@ const nofollow = (html) =>
 function lastmod(url) {
   const own = url === "/llms.txt" ? "site/llms.txt" : url === "/posts/" ? "www/content/posts" : `www/content${url}.md`;
   const file = existsSync(path.join(ROOT, own)) ? own : "www/build.mjs";
-  return execFileSync("git", ["log", "-1", "--format=%cI", "--", file], { cwd: ROOT, encoding: "utf8" }).trim() || new Date().toISOString();
+  return execFileSync("git", ["log", "-1", "--format=%cI", "--", file], { cwd: ROOT, encoding: "utf8" }).trim() || new Date().toISOString().replace(/\.\d+/, "");
 }
 
 function build() {

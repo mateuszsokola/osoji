@@ -1,6 +1,6 @@
 {
   "name": "osoji",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Bulk-remove your old posts, replies, reposts and likes from X. Your AI finds them, you pick what goes away.",
   "author": {
     "name": "Mateusz Sokola",
@@ -20,7 +20,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "osoji@0.2.1",
+        "osoji@0.3.0",
         "mcp"
       ]
     }
