@@ -572,7 +572,7 @@ This is what leaves your computer:
 - X gets your sign-in, the posts you remove or restore, and links to ticked posts and replies, to check if they are already gone.
 - This website gets a request for the “How it works” video when osoji plays it.
 
-Want to start fresh? Log out of osoji and choose **Also start over**. It disconnects X and forgets your archive copy, ticked posts, searches and X login. A small log and a few status files stay in \`~/.osoji\`, with no post text. It never deletes a zip or folder you loaded.
+Want to start fresh? Log out of osoji and choose **Also start over**. It disconnects X and forgets your archive copy, ticked posts, searches, Removed list and X login. A small log and a few status files stay in \`~/.osoji\`, with no post text. It never deletes a zip or folder you loaded.
 
 ## Questions
 

@@ -274,7 +274,7 @@ function drawBye() {
   const NO = "M6 6l12 12M18 6 6 18";
   $("byF").hidden = !over;
   $("byF").innerHTML = over
-    ? `<div><strong>osoji forgets</strong><ul>${li(NO, "nope", "The loaded archive")}${n ? li(NO, "nope", `${posts(n).replace("post", "selected post")}`) : ""}${p ? li(NO, "nope", `${p} recent ${p === 1 ? "prompt" : "prompts"}`) : ""}${x ? li(NO, "nope", "X login and Client ID") : ""}</ul></div><div><strong>What stays</strong><ul>${li(CHK, "good", "Your posts on X")}${li(CHK, "good", "The archive zip on your computer")}</ul></div>`
+    ? `<div><strong>osoji forgets</strong><ul>${li(NO, "nope", "The loaded archive")}${n ? li(NO, "nope", `${posts(n).replace("post", "selected post")}`) : ""}${p ? li(NO, "nope", `${p} recent ${p === 1 ? "prompt" : "prompts"}`) : ""}${removed.size ? li(NO, "nope", "The Removed list") : ""}${x ? li(NO, "nope", "X login and Client ID") : ""}</ul></div><div><strong>What stays</strong><ul>${li(CHK, "good", "Your posts on X")}${li(CHK, "good", "The archive zip on your computer")}</ul></div>`
     : "";
   $("byeB").textContent = over ? "Log out and start over" : "Log out";
   $("byeB").className = "btn wide " + (over ? "danger" : "solid");
@@ -1783,7 +1783,7 @@ const acts = {
     shut(false);
     $("clS").textContent = `You can close this tab and return to ${AGENT}.`;
     $("clK").textContent = over
-      ? "osoji forgot everything it saved on this computer. Your posts on X and the archive zip are untouched."
+      ? "osoji forgot your archive copy, ticked posts, searches, Removed list and X login. Your posts on X and the archive zip are untouched."
       : (keeps && "Your " + keeps) + (forget ? (keeps ? " " : "") + "X is disconnected and your Client ID is forgotten." : "");
     $("clK").hidden = !$("clK").textContent;
     document.querySelector(".shell").hidden = true;
