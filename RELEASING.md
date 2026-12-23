@@ -10,6 +10,8 @@ Start on `main`, with everything committed. Deploy the website first (see below)
 
        npm version 0.2.1 --no-git-tag-version
 
+   Then add the release to the website: a post in `www/content/posts/`, and its entry in `CHANGES` and the post lists in `www/build.mjs`.
+
 2. Check, commit and tag that commit:
 
        npm test && npm run typecheck && npm run build
@@ -34,9 +36,9 @@ Start on `main`, with everything committed. Deploy the website first (see below)
 
 ## Release the website (GitHub Pages)
 
-The site in `site/` (plus `web/logo.svg` and `docs/*.gif`, which the README images use) is served at https://osoji.sh. It is separate from the npm release.
+The site is served at https://osoji.sh. `node www/build.mjs` builds it from `www/` and `site/` (plus `web/logo.svg`, the font and `docs/*.gif`, which the README images use). It is separate from the npm release.
 
-Pushing to `main` deploys it when `site/**`, `web/logo.svg`, `docs/*.gif` or `.github/workflows/pages.yml` changed. To deploy by hand:
+Pushing to `main` deploys it when `site/**`, `www/**`, `web/logo.svg`, `web/fonts/**`, `docs/*.gif` or `.github/workflows/pages.yml` changed. To deploy by hand:
 
     npx -y gh-axi workflow run pages.yml --ref main
     npx -y gh-axi run list --workflow pages.yml
@@ -82,4 +84,4 @@ On GitHub, open the repository > **Settings** > **Pages**:
 | Custom domain | `osoji.sh` |
 | Enforce HTTPS | on |
 
-The domain's DNS must point at GitHub Pages. The workflow builds `_site` from `site/`, `web/logo.svg` and `docs/*.gif`, so there is no `CNAME` file in the repo.
+The domain's DNS must point at GitHub Pages. The workflow builds `_site` with `www/build.mjs`, so there is no `CNAME` file in the repo.

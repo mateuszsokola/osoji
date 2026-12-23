@@ -3,7 +3,7 @@ name: pages
 on:
   push:
     branches: [main]
-    paths: ["site/**", "web/logo.svg", "docs/*.gif", ".github/workflows/pages.yml"]
+    paths: ["site/**", "www/**", "web/logo.svg", "web/fonts/**", "docs/*.gif", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -23,7 +23,7 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: mkdir _site && cp -R site/. _site/ && cp web/logo.svg docs/*.gif _site/
+      - run: node www/build.mjs
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: _site

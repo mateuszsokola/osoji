@@ -6,3 +6,4 @@ design/
 .env.local
 .data/
 docs/design-prompts/
+_site/

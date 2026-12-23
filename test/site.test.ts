@@ -1,0 +1,27 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
+import { test } from "node:test";
+
+test("osoji.sh builds with no unfilled slots, no broken links and one third party", () => {
+  execFileSync(process.execPath, ["www/build.mjs"]);
+  const pages = readdirSync("_site", { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".html"));
+  assert.ok(pages.includes("index.html") && pages.includes("404.html"));
+  for (const kept of ["marketplace.json", "llms.txt", "robots.txt", "tour/tour-dark.mp4", "demo.gif", "logo.svg"]) assert.ok(existsSync(`_site/${kept}`), kept);
+  for (const name of pages) {
+    const html = readFileSync(path.join("_site", name), "utf8");
+    assert.doesNotMatch(html, /<video[^>]*\sloop\b/, `a looping video on ${name}`);
+    assert.doesNotMatch(html, /\[[A-Z]{3,}[^\]<]*\]/, `unfilled slot in ${name}`);
+    assert.match(html, /property="og:image" content="https:\/\/osoji\.sh\/og\/[^"]+\.jpg"/, `no share image on ${name}`);
+    assert.match(html, /property="og:image:alt" content="[^"]+"/, `no share image text on ${name}`);
+    const image = html.match(/property="og:image" content="https:\/\/osoji\.sh([^"]+)"/)![1];
+    assert.ok(existsSync(`_site${image}`), `${name} has no ${image}: run node www/build.mjs --og`);
+    for (const [, url] of html.matchAll(/(?:href|src|poster)="(\/[^"#]*)/g)) {
+      const file = `_site${url}`;
+      assert.ok(existsSync(url.endsWith("/") ? `${file}index.html` : file) || existsSync(`${file}.html`), `${name} links to ${url}`);
+    }
+    for (const [, url] of html.matchAll(/<(?:script|img|source|link rel="(?:stylesheet|preload|icon)")[^>]*?(?:src|href)="(https?:[^"]+)"/g))
+      assert.match(url, /^https:\/\/static\.cloudflareinsights\.com\//, `${name} loads ${url}`);
+  }
+});
