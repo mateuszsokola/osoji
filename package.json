@@ -1,8 +1,9 @@
 {
   "name": "osoji",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Bulk-remove your old posts, replies, reposts and likes from X. Your AI finds them, you pick what goes away.",
   "license": "MIT",
+  "author": "Mateusz Sokola (https://mateu.sh)",
   "keywords": [
     "x",
     "twitter",

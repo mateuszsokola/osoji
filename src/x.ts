@@ -64,12 +64,12 @@ export const xState = () => {
   return { connected: Boolean(t), handle: t?.me?.username ?? null, clientId: Boolean(clientIdSetting()), checking: checking && Boolean(t), lost, checked: t ? checked : null };
 };
 
+// The user's X app is a native app, which logs in with the Client ID alone. osoji never reads a Client Secret.
+const FORM = { "content-type": "application/x-www-form-urlencoded" };
+
 /** Asks X to cancel a token (POST /2/oauth2/revoke). Best effort: a failure here must not keep the local token. */
 export async function revoke(token: string) {
-  const secret = process.env.X_CLIENT_SECRET;
-  const headers: Record<string, string> = { "content-type": "application/x-www-form-urlencoded" };
-  if (secret) headers.authorization = `Basic ${Buffer.from(`${clientId()}:${secret}`).toString("base64")}`;
-  await fetch(api("oauth2/revoke"), { method: "POST", headers, body: new URLSearchParams({ token, client_id: clientId() }), signal: AbortSignal.timeout(10_000) }).catch(() => null);
+  await fetch(api("oauth2/revoke"), { method: "POST", headers: FORM, body: new URLSearchParams({ token, client_id: clientId() }), signal: AbortSignal.timeout(10_000) }).catch(() => null);
 }
 
 /** Disconnect: cancel both tokens on X, then delete the local copy. */
@@ -95,11 +95,7 @@ function loseLogin(why: "ended" | "gone") {
 }
 
 export async function requestTokens(params: Record<string, string>): Promise<Tokens> {
-  const secret = process.env.X_CLIENT_SECRET;
-  const headers: Record<string, string> = { "content-type": "application/x-www-form-urlencoded" };
-  // Web apps (confidential clients) authenticate with the secret; native apps send only the id.
-  if (secret) headers.authorization = `Basic ${Buffer.from(`${clientId()}:${secret}`).toString("base64")}`;
-  const res = await fetch(api("oauth2/token"), { method: "POST", headers, body: new URLSearchParams({ client_id: clientId(), ...params }), signal: AbortSignal.timeout(20_000) });
+  const res = await fetch(api("oauth2/token"), { method: "POST", headers: FORM, body: new URLSearchParams({ client_id: clientId(), ...params }), signal: AbortSignal.timeout(20_000) });
   const body: any = await res.json().catch(() => ({}));
   const why = `X login failed (${res.status}): ${body.error_description ?? body.error ?? "no token"}`;
   // A 4xx is X saying no. A 429, a 5xx or no answer at all is not: the login may still be fine.

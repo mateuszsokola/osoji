@@ -5,8 +5,8 @@ description: Help the user find and tick old tweets, replies, retweets and likes
 
 # osoji
 
-Run `npx -y osoji@0.2.1 guide` and follow it. It is the current playbook, so this file stays short.
-Run `npx -y osoji@0.2.1` for the state and the next step, and `npx -y osoji@0.2.1 --help` for the commands.
+Run `npx -y osoji@0.3.0 guide` and follow it. It is the current playbook, so this file stays short.
+Run `npx -y osoji@0.3.0` for the state and the next step, and `npx -y osoji@0.3.0 --help` for the commands.
 If the osoji MCP tools are available, use them instead of the CLI: they do the same things. In Codex prefer them: the CLI needs network for `npx` and writes `~/.osoji`, which the sandbox may block.
 
 ## Always

@@ -12,8 +12,12 @@ test("MCP server searches, ticks, and answers the page's ask box", async () => {
   await client.connect(new StdioClientTransport({ command: process.execPath, args: ["src/cli.ts", "mcp"], env: vars }));
   const run = async (name: string, args: Record<string, unknown> = {}) => JSON.parse(((await client.callTool({ name, arguments: args })).content as { text: string }[])[0].text);
   try {
-    const names = (await client.listTools()).tools.map((t) => t.name).sort();
+    const { tools } = await client.listTools();
+    const names = tools.map((t) => t.name).sort();
     assert.deepEqual(names, ["archive_summary", "find_archives", "list_marked", "load_archive", "mark_for_removal", "open_app", "search_tweets", "show_results", "suggest", "unmark", "wait_for_feedback"]);
+    for (const t of tools) for (const hint of ["readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"] as const) assert.equal(typeof t.annotations?.[hint], "boolean", `${t.name} has no ${hint}`);
+    assert.equal(client.getServerVersion()?.version, JSON.parse(readFileSync("package.json", "utf8")).version);
+    assert.equal((await run("archive_summary")).handle, "u");
     assert.equal((await run("search_tweets", { query: "HELLO" })).total, 1);
     const result = await run("mark_for_removal", { items: ["tweets:10", "tweets:99"] });
     assert.equal(result.ticked, 1);

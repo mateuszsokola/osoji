@@ -42,7 +42,7 @@ if (!process.env.OSOJI_HOME && !existsSync(HOME) && existsSync(OLD_HOME)) {
   if (existsSync(file)) writeFileSync(file, readFileSync(file, "utf8").split(OLD_HOME).join(HOME), { mode: 0o600 });
 }
 export const CONFIG = path.join(HOME, "config.env");
-export const KEYS = ["ARCHIVE_DIR", "X_CLIENT_ID", "X_CLIENT_SECRET", "DRY_RUN"] as const;
+export const KEYS = ["ARCHIVE_DIR", "X_CLIENT_ID", "DRY_RUN"] as const;
 
 const fromFile = new Set<string>();
 const read = (): Record<string, string | undefined> => (existsSync(CONFIG) ? parseEnv(readFileSync(CONFIG, "utf8")) : {});
