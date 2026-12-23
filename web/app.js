@@ -1464,7 +1464,7 @@ const asks = (n) => needsConfirm(n, muted);
 const ACT = {
   likes: { verb: "Unlike", ing: "Unliking", ed: "Unliked", note: "The post itself stays on X.", dry: "Dry run: your likes stay on X." },
   retweets: { verb: "Undo", ing: "Undoing", ed: "Undid", note: "The original post stays on X.", dry: "Dry run: your reposts stay on X." },
-  other: { verb: "Remove", ing: "Removing", ed: "Removed", note: "Removed posts can’t be brought back.", dry: "Dry run: they stay on X." },
+  other: { verb: "Remove", ing: "Removing", ed: "Removed", note: "Removed posts can’t be restored.", dry: "Dry run: they stay on X." },
 };
 const actOf = (keys) => {
   const k = new Set(keys.map((x) => byKey[x]?.section));
