@@ -23,6 +23,7 @@ test("osoji.sh builds with no unfilled slots, no broken links and one third part
     const types = name === "index.html" ? ["WebSite", "SoftwareApplication"] : /^docs\/(?!index)/.test(name) ? ["BreadcrumbList"] : /^guides\/(?!index)/.test(name) ? ["BreadcrumbList", "VideoObject"] : /^posts\/(?!index)/.test(name) ? ["BreadcrumbList", "BlogPosting"] : [];
     assert.deepEqual(data.map((d) => d["@type"]), types, `JSON-LD on ${name}`);
     for (const d of data) for (const item of [d, ...(d.itemListElement ?? [])]) assert.ok(item.name, `JSON-LD without a name on ${name}: ${item["@type"]}`);
+    for (const [, date] of JSON.stringify(data).matchAll(/"(?:date\w+|uploadDate)":"([^"]*)"/g)) assert.match(date, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(Z|[+-]\d\d:\d\d)$/, `a date with no time or time zone on ${name}`);
     for (const [, url] of JSON.stringify(data).matchAll(/"https:\/\/osoji\.sh(\/[^"#]*)/g))
       assert.ok(existsSync(`_site${url.endsWith("/") ? `${url}index.html` : url}`) || existsSync(`_site${url}.html`), `JSON-LD on ${name} names ${url}`);
     const image = html.match(/property="og:image" content="https:\/\/osoji\.sh([^"]+)"/)![1];

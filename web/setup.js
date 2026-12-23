@@ -71,7 +71,7 @@ export function createSetup(h) {
   // Long file names lose their middle, like Finder: twitter-2026-12-13…de20b5fd8969.zip. The full name is on hover and for screen readers.
   const fname = (n) =>
     n.length <= 36 ? esc(n) : `<span title="${esc(n)}"><span aria-hidden="true">${esc(n.slice(0, 18))}…${esc(n.slice(-16))}</span><span class="sr">${esc(n)}</span></span>`;
-  const place = (p) => (/\/Desktop\//.test(p) ? "On Desktop" : /\/Downloads\//.test(p) ? "In Downloads" : "");
+  const place = (p) => (/[\\/]Desktop[\\/]/.test(p) ? "On Desktop" : /[\\/]Downloads[\\/]/.test(p) ? "In Downloads" : "");
 
   // step, where things happen, title, lead, content, buttons (the first one is the main action)
   const OBS = {

@@ -54,7 +54,7 @@ async function app(extra: Record<string, string>, saved?: unknown, prep?: (vars:
     mkdirSync(env.DATA_DIR, { recursive: true });
     writeFileSync(path.join(env.DATA_DIR, "token.json"), JSON.stringify(saved));
   }
-  const port = String(4100 + Math.floor(Math.random() * 800));
+  const port = String(20000 + Math.floor(Math.random() * 20000));
   const server = spawn(process.execPath, ["src/cli.ts", "server"], { env: { ...env, PORT: port, ...extra }, stdio: ["ignore", "ignore", "pipe"] });
   await new Promise((resolve) => server.stderr.once("data", resolve));
   const url = `http://127.0.0.1:${port}`;
@@ -137,7 +137,7 @@ test("disconnect during removing: the next removal stops, the selection is kept"
 test("log out: the app stops, the agent is told once, the selection comes back", async () => {
   const { env } = fixture();
   const start = async () => {
-    const port = String(4100 + Math.floor(Math.random() * 800));
+    const port = String(20000 + Math.floor(Math.random() * 20000));
     const server = spawn(process.execPath, ["src/cli.ts", "server"], { env: { ...env, PORT: port }, stdio: ["ignore", "ignore", "pipe"] });
     await new Promise((resolve) => server.stderr.once("data", resolve));
     return { url: `http://127.0.0.1:${port}`, server };
@@ -184,7 +184,7 @@ test("setup: the page asks the agent to find and load the archive, and saves its
 
 test("the server stops by itself when no agent is there", async () => {
   const { env } = fixture();
-  const port = String(4100 + Math.floor(Math.random() * 800));
+  const port = String(20000 + Math.floor(Math.random() * 20000));
   const server = spawn(process.execPath, ["src/cli.ts", "server"], { env: { ...env, PORT: port, OSOJI_AWAY_MS: "400" }, stdio: ["ignore", "ignore", "pipe"] });
   const code = await new Promise((resolve) => {
     const t = setTimeout(() => (server.kill(), resolve("still running")), 8000);
