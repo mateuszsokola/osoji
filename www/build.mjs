@@ -1,6 +1,7 @@
 // Builds osoji.sh into _site/: node www/build.mjs [--og] [--serve [port]]. No dependencies.
 // --og also remakes the share images in site/og/ with a local Chrome (tools/covers/). They are committed.
 // Words live in www/content/ (docs, posts) and below (the other pages). site/ is copied as it is.
+import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import path from "node:path";
@@ -522,6 +523,13 @@ const notFound = () => ({
 const nofollow = (html) =>
   html.replace(/<a\b[^>]*\shref="https?:\/\/(?!(?:osoji|mateu)\.sh[/"])[^>]*>/g, (a) => (/\srel="/.test(a) ? a.replace(/\srel="/, ' rel="nofollow ') : a.replace(/^<a/, '<a rel="nofollow"')));
 
+/** The day the page's words last changed, from git. Docs and posts have their own file; the other pages live in this one. A file not in git yet: today. */
+function lastmod(url) {
+  const own = url === "/llms.txt" ? "site/llms.txt" : url === "/posts/" ? "www/content/posts" : `www/content${url}.md`;
+  const file = existsSync(path.join(ROOT, own)) ? own : "www/build.mjs";
+  return execFileSync("git", ["log", "-1", "--format=%cs", "--", file], { cwd: ROOT, encoding: "utf8" }).trim() || new Date().toISOString().slice(0, 10);
+}
+
 function build() {
   rmSync(OUT, { recursive: true, force: true });
   cpSync(path.join(ROOT, "site"), OUT, { recursive: true, filter: (f) => !f.endsWith(".DS_Store") });
@@ -544,7 +552,7 @@ function build() {
   }
   writeFileSync(path.join(OUT, "docs/index.html"), `<!DOCTYPE html>\n<meta charset="utf-8">\n<title>osoji docs</title>\n<link rel="canonical" href="${URL_}/docs/how-it-works">\n<meta property="og:title" content="osoji docs">\n${shareTags("/docs/how-it-works", "How it works")}\n<meta http-equiv="refresh" content="0; url=/docs/how-it-works">\n<a href="/docs/how-it-works">Docs</a>\n`);
   const urls = [...pages.filter((p) => p.url !== "/404").map((p) => p.url), "/llms.txt"];
-  writeFileSync(path.join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url>\n    <loc>${URL_}${u}</loc>\n  </url>`).join("\n")}\n</urlset>\n`);
+  writeFileSync(path.join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url>\n    <loc>${URL_}${u}</loc>\n    <lastmod>${lastmod(u)}</lastmod>\n  </url>`).join("\n")}\n</urlset>\n`);
   const images = pages
     .filter((p) => p.url !== "/404")
     .map((p) => ({ file: path.join(ROOT, "site", ogPath(p.url)), title: p.title, symbol: "raccoon", color: "blue", ...p.og }));
