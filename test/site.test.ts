@@ -19,6 +19,12 @@ test("osoji.sh builds with no unfilled slots, no broken links and one third part
     assert.doesNotMatch(html, /\[[A-Z]{3,}[^\]<]*\]/, `unfilled slot in ${name}`);
     assert.match(html, /property="og:image" content="https:\/\/osoji\.sh\/og\/[^"]+\.jpg"/, `no share image on ${name}`);
     assert.match(html, /property="og:image:alt" content="[^"]+"/, `no share image text on ${name}`);
+    const data = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].flatMap(([, json]) => JSON.parse(json)["@graph"]);
+    const types = name === "index.html" ? ["WebSite", "SoftwareApplication"] : /^docs\/(?!index)/.test(name) ? ["BreadcrumbList"] : /^guides\/(?!index)/.test(name) ? ["BreadcrumbList", "VideoObject"] : /^posts\/(?!index)/.test(name) ? ["BreadcrumbList", "BlogPosting"] : [];
+    assert.deepEqual(data.map((d) => d["@type"]), types, `JSON-LD on ${name}`);
+    for (const d of data) for (const item of [d, ...(d.itemListElement ?? [])]) assert.ok(item.name, `JSON-LD without a name on ${name}: ${item["@type"]}`);
+    for (const [, url] of JSON.stringify(data).matchAll(/"https:\/\/osoji\.sh(\/[^"#]*)/g))
+      assert.ok(existsSync(`_site${url.endsWith("/") ? `${url}index.html` : url}`) || existsSync(`_site${url}.html`), `JSON-LD on ${name} names ${url}`);
     const image = html.match(/property="og:image" content="https:\/\/osoji\.sh([^"]+)"/)![1];
     assert.ok(existsSync(`_site${image}`), `${name} has no ${image}: run node www/build.mjs --og`);
     for (const [, url] of html.matchAll(/(?:href|src|poster)="(\/[^"#]*)/g)) {
