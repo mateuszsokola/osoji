@@ -1,5 +1,5 @@
 // The Markdown the site's pages use, and nothing more: headings, paragraphs, lists, tables, code blocks,
-// callouts ("> [!safe] Title"), inline code, bold and links.
+// callouts ("> [!safe] Title"), pictures ("![what it shows](/media/x.webp 1280x800)"), inline code, bold and links.
 
 export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -33,6 +33,8 @@ export const slug = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").rep
 
 // "1. [Title](href) | note" makes a list of whole-row links
 const START = /^(\d+)\. \[([^\]]+)\]\(([^)\s]+)\) \| (.+)$/;
+
+const PICTURE = /^!\[([^\]]+)\]\((\S+) (\d+)x(\d+)\)$/;
 
 // A pipe inside a cell is written \|
 const cells = (line) => line.replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, "|"));
@@ -72,6 +74,9 @@ export function markdown(source) {
           .map((r) => `<tr>${cells(r).map((c, n) => (n ? `<td>${inline(c)}</td>` : c.startsWith("`") ? `<th scope="row">${inline(c.slice(1, -1))}</th>` : `<th scope="row" class="txt">${inline(c)}</th>`)).join("")}</tr>`)
           .join("")}</tbody></table></div>`,
       );
+    } else if (PICTURE.test(line)) {
+      const [, alt, src, width, height] = PICTURE.exec(lines[i++]);
+      html.push(`<figure><img src="${esc(src)}" alt="${esc(alt)}" width="${width}" height="${height}" loading="lazy" decoding="async"></figure>`);
     } else if (START.test(line)) {
       const rows = take((l) => START.test(l)).map((l) => START.exec(l).slice(1));
       html.push(

@@ -20,6 +20,7 @@ Run each one as `npx -y osoji …`. None of them deletes anything from X.
 | `osoji setup --dry-run` | practise: removal is only simulated |
 | `osoji setup --live` | go back to real removal |
 | `osoji guide` | read the instructions your agent follows |
+| `osoji --version` | see which version you have |
 | `osoji --help` | list every command and option |
 
 ## Narrow a search

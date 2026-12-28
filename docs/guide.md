@@ -55,6 +55,12 @@ At https://console.x.com the user creates an app, buys credits, then in User aut
 ## Resuming
 Removed items are recorded in `~/.osoji/data/removed.json` and stay hidden; the page lists them under Removed, where a like or repost can be restored. Items the user deleted some other way still show until they are ticked. While the app runs, each ticked tweet or reply is checked through X's public embed link (no key, no cost, one a second); if X says it is gone, it is recorded as removed, unticked, and the page says so. The answer is kept for an hour, then checked again. Likes and retweets cannot be checked this way. A newer archive also drops them.
 
+## Updates
+- `open` and plain `osoji` ask npm for a newer version, at most once a day (`OSOJI_NO_UPDATE_CHECK=1` turns it off). When there is one, the answer has `update`, and the `say` line names it. Say it once and carry on; do not wait for an answer.
+- Install it only when the user says yes: run the command in `update.next`, then ask them to restart the agent and run `/osoji`.
+- osoji upgrades its own files in `~/.osoji` when the new version starts. Never edit, move or delete them yourself. If it says "Could not upgrade the files", tell the user the message; the next start tries again.
+- Coming from 0.2.x: osoji no longer uses an X Client Secret and removes a saved one. If X login then fails, the user changes the app type to **Native app** in the X console and connects again.
+
 ## Limits
 X allows about 50 removals per 15 minutes and 1,000 unlikes a day. Each costs credits: about $0.01, and $0.015 to undo a repost (X first reads the post to find the original); check the console. When the credits run out, the queue stops and nothing is lost: the user adds credits in the X console, then presses Resume in the page. When X says to slow down, the queue waits by itself for that kind only (posts, likes or reposts) and goes on later. The tab can be closed; the computer must stay awake and osoji running. If osoji stopped, `/osoji` starts it again and the queue goes on.
 

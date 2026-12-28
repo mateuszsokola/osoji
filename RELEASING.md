@@ -10,6 +10,8 @@ Start on `main`, with everything committed. Deploy the website first (see below)
 
        npm version 0.2.1 --no-git-tag-version
 
+   Changed the shape of a file in `~/.osoji`? Add a migration to `src/version.ts`, with a test.
+
    Then add the release to the website: a post in `www/content/posts/`, and its entry in `CHANGES` and the post lists in `www/build.mjs`.
 
 2. Check, commit and tag that commit:
