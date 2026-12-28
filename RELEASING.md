@@ -28,6 +28,10 @@ Start on `main`, with everything committed. Deploy the website first (see below)
 
        npm view osoji version
 
+5. Once npm shows the new version, make the GitHub release from the tag, with the list of merged PRs:
+
+       npx -y gh-axi release create v0.2.1 --verify-tag --title v0.2.1 --generate-notes
+
 ## What the workflow does
 
 `.github/workflows/publish.yml` runs on tags that start with `v`:
