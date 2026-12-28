@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
-import { rmSync } from "node:fs";
+import { readFileSync, rmSync } from "node:fs";
 import { decode } from "@toon-format/toon";
 import { fixture, poster } from "./fixture.ts";
 
@@ -22,6 +22,11 @@ test("CLI searches and ticks, with TOON output", () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("--version and -v print the package version", () => {
+  const { version } = JSON.parse(readFileSync("package.json", "utf8"));
+  for (const flag of ["--version", "-v"]) assert.equal(execFileSync(process.execPath, ["src/cli.ts", flag]).toString().trim(), version);
 });
 
 test("server serves the page and blocks other sites", async () => {

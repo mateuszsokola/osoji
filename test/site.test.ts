@@ -11,6 +11,7 @@ test("osoji.sh builds with no unfilled slots, no broken links and one third part
   const pages = readdirSync("_site", { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".html"));
   assert.ok(pages.includes("index.html") && pages.includes("404.html"));
   for (const kept of ["marketplace.json", "llms.txt", "robots.txt", "tour/tour-dark.mp4", "demo.gif", "logo.svg"]) assert.ok(existsSync(`_site/${kept}`), kept);
+  for (const [from, to] of [["remove", "bulk-remove-old-x-posts"], ["search-and-tick", "ask-ai-and-select"]]) assert.match(readFileSync(`_site/docs/${from}.html`, "utf8"), new RegExp(`url=/docs/${to}"`), `/docs/${from} still works`);
   const map = readFileSync("_site/sitemap.xml", "utf8");
   assert.equal(map.match(/<loc>/g)!.length, map.match(/<\/loc>\n {4}<lastmod>20\d\d-\d\d-\d\d<\/lastmod>/g)?.length, "a page in the sitemap has no date");
   for (const name of pages) {
@@ -22,7 +23,8 @@ test("osoji.sh builds with no unfilled slots, no broken links and one third part
     assert.match(html, /property="og:image" content="https:\/\/osoji\.sh\/og\/[^"]+\.jpg"/, `no share image on ${name}`);
     assert.match(html, /property="og:image:alt" content="[^"]+"/, `no share image text on ${name}`);
     const data = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].flatMap(([, json]) => JSON.parse(json)["@graph"]);
-    const types = name === "index.html" ? ["WebSite", "SoftwareApplication"] : /^docs\/(?!index)/.test(name) ? ["BreadcrumbList"] : /^guides\/(?!index)/.test(name) ? ["BreadcrumbList", "VideoObject"] : /^posts\/(?!index)/.test(name) ? ["BreadcrumbList", "BlogPosting"] : [];
+    const moved = html.includes('http-equiv="refresh"'); // an old address that sends people on
+    const types = moved ? [] : name === "index.html" ? ["WebSite", "SoftwareApplication"] : /^docs\/(?!index)/.test(name) ? ["BreadcrumbList"] : /^guides\/(?!index)/.test(name) ? ["BreadcrumbList", "VideoObject"] : /^posts\/(?!index)/.test(name) ? ["BreadcrumbList", "BlogPosting"] : [];
     assert.deepEqual(data.map((d) => d["@type"]), types, `JSON-LD on ${name}`);
     for (const d of data) for (const item of [d, ...(d.itemListElement ?? [])]) assert.ok(item.name, `JSON-LD without a name on ${name}: ${item["@type"]}`);
     for (const [, date] of JSON.stringify(data).matchAll(/"(?:date\w+|uploadDate)":"([^"]*)"/g)) assert.match(date, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(Z|[+-]\d\d:\d\d)$/, `a date with no time or time zone on ${name}`);
@@ -37,6 +39,10 @@ test("osoji.sh builds with no unfilled slots, no broken links and one third part
     for (const [, url] of html.matchAll(/<(?:script|img|source|link rel="(?:stylesheet|preload|icon)")[^>]*?(?:src|href)="(https?:[^"]+)"/g))
       assert.match(url, /^https:\/\/static\.cloudflareinsights\.com\//, `${name} loads ${url}`);
   }
+});
+
+test("a picture in Markdown has its words and size", () => {
+  assert.equal(markdown("![A list](/media/a.webp 1280x800)").html, '<figure><img src="/media/a.webp" alt="A list" width="1280" height="800" loading="lazy" decoding="async"></figure>');
 });
 
 test("Markdown the site has no style for shows as plain text", () => {

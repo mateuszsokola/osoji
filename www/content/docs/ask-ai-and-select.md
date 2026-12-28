@@ -1,10 +1,14 @@
 ---
-title: Search and tick
+title: Ask AI and select what to remove
 lede: Find the posts you regret without reading all of them.
 ---
 ## Ask by meaning
 
+Prefer to watch? The [first cleanup guide](/guides/first-cleanup) shows every step in a short video.
+
 Describe the topic or the tone, like “posts where I sound angry” or “my takes on remote work”. Your agent looks for related words and keeps only the real matches.
+
+![The ask box with “old crypto takes” typed in and the Ask button outlined, above the list of posts](/media/steps/first-batch-2-ask.webp 1404x878)
 
 ## Ask by words, dates or likes
 
@@ -16,9 +20,11 @@ Describe the topic or the tone, like “posts where I sound angry” or “my ta
 
 Ask “What should I remove?” and look at the Suggested list. Each post comes with a short reason, such as Near-duplicate or Out of date.
 
-## Tick what goes
+## Select what goes
 
 Tick posts on the page, or ask your agent to tick them for you. Either way they appear under Selected, where you can read them once more. One batch holds up to 50.
+
+![Two ticked posts, and the bar under the list that says 8 selected of 50](/media/steps/first-batch-3-tick.webp 1404x878)
 
 > [!note] What your AI reads
 > To find matches, your AI reads some of your posts. Those posts go to the company that runs your AI, like Anthropic or OpenAI.

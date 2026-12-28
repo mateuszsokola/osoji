@@ -12,7 +12,8 @@ export function fixture() {
   // Only what the app needs: none of the caller's other variables are passed on.
   // X_OEMBED_URL: nothing listens there, so tests never ask the real X whether a tweet exists.
   // DRY_RUN=1: removal only simulates, unless a test turns it off (and then talks to a fake X).
-  const env: Record<string, string> = { DRY_RUN: "1", ARCHIVE_DIR: dir, DATA_DIR: path.join(dir, "out"), OSOJI_HOME: dir, X_OEMBED_URL: "http://127.0.0.1:9/oembed" };
+  // OSOJI_NO_UPDATE_CHECK: tests never ask the real npm.
+  const env: Record<string, string> = { DRY_RUN: "1", ARCHIVE_DIR: dir, DATA_DIR: path.join(dir, "out"), OSOJI_HOME: dir, X_OEMBED_URL: "http://127.0.0.1:9/oembed", OSOJI_NO_UPDATE_CHECK: "1" };
   return { dir, env };
 }
 

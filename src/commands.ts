@@ -10,6 +10,7 @@ import { APP_URL, BUILD, HOME, PORT, buildNow } from "./config.ts";
 import { ensureIndex } from "./index.ts";
 import { MAX, changeMarks, marks } from "./marks.ts";
 import { SECTIONS, type Item, type Section } from "./types.ts";
+import { checkUpdate } from "./version.ts";
 
 export { findArchives, loadArchive } from "./load.ts";
 
@@ -146,6 +147,7 @@ export async function openApp(browser = !process.env.NO_OPEN, client?: { name?: 
   // One agent at a time: two would both answer the page's asks.
   const other = otherAgent(client?.pid);
   if (other) throw new Error(BUSY(other));
+  const checking = checkUpdate(); // runs while the app starts
   // With no archive yet, the page's setup steps ask for it.
   const index = archive().items.length ? ensureIndex() : undefined;
   let started = false;
@@ -164,11 +166,13 @@ export async function openApp(browser = !process.env.NO_OPEN, client?: { name?: 
     const opener = process.platform === "darwin" ? "open" : process.platform === "win32" ? "explorer" : "xdg-open";
     spawn(opener, [APP_URL], { detached: true, stdio: "ignore" }).on("error", () => {}).unref();
   }
+  const update = await checking;
   return {
     url: APP_URL,
     started,
     index,
-    say: `osoji is open in your browser: ${APP_URL}. Continue there. Keep this terminal open.`,
+    say: `osoji is open in your browser: ${APP_URL}. Continue there. Keep this terminal open.${update ? ` ${update.say}` : ""}`,
+    ...(update && { update: { latest: update.latest, next: update.next } }),
     // This agent's own osoji tools started before an update: the page is new, the tools are not.
     ...(BUILD !== buildNow() && { updated: "osoji was updated since this session started. The page runs the new version; to load the new agent tools too, restart this session when convenient. Tell the user in one line." }),
     next: "Say only the 'say' line, then call wait_for_feedback (CLI: poll) now and again after every answer. The page runs setup and the ask box; the page says 'not listening' when you stop.",

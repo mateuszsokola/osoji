@@ -7,10 +7,10 @@ import { z } from "zod";
 import * as cmd from "./commands.ts";
 import { PLACES } from "./load.ts";
 import { SECTIONS } from "./types.ts";
+import { VERSION } from "./version.ts";
 
 const ROOT = path.join(import.meta.dirname, "..");
 const DOCS = path.join(ROOT, "docs");
-const { version } = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8")) as { version: string };
 
 const reply = (value: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(value) }] });
 const safe = (run: () => unknown) => {
@@ -29,9 +29,9 @@ const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 //   readOnlyHint: changes nothing of the user's (a log line or a list the page shows does not count)
 //   destructiveHint: can drop something the user has: ticks, or the loaded archive
 //   idempotentHint: the same call twice ends the same as once
-//   openWorldHint: reaches outside this computer. Only open_app: the app it starts renews the saved X login.
+//   openWorldHint: reaches outside this computer. Only open_app: the app it starts renews the saved X login, and it asks npm once a day for a newer osoji.
 export async function runMcp() {
-  const server = new McpServer({ name: "osoji", version });
+  const server = new McpServer({ name: "osoji", version: VERSION });
 
   server.registerTool("archive_summary", { description: "Counts of tweets, replies, retweets, community tweets and likes per year, and how many are ticked.", inputSchema: {}, annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } }, () => safe(cmd.summary));
 

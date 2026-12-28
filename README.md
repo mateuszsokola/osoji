@@ -38,6 +38,6 @@ Or, inside Claude Code:
 - **You decide.** Your AI can find, suggest and tick posts, but osoji gives it no tool to delete them. Nothing is deleted until you press **Remove** and confirm.
 - **Deleted posts can't be restored.** Check your list before you confirm.
 - **Only use an AI you trust.** An AI with full control of your computer could still skip osoji and delete posts on its own.
-- **osoji runs on your computer.** The posts your AI reads go to the company that runs your AI, like Anthropic or OpenAI. More on the [privacy page](https://osoji.sh/privacy).
+- **osoji runs on your computer.** The posts your AI reads go to the company that runs your AI, like Anthropic or OpenAI. Once a day, osoji asks npm if a newer version is out; `OSOJI_NO_UPDATE_CHECK=1` turns that off. More on the [privacy page](https://osoji.sh/privacy).
 
 Named after Ōsōji (大掃除), the Japanese deep cleaning before the new year. MIT license.

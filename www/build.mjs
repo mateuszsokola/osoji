@@ -21,8 +21,15 @@ const HOME_HEADING = "5,000 tweets. Which old takes must go?";
 
 const DOCS = [
   ["Start", ["How it works", "Installation", "Troubleshooting"]],
-  ["Use", ["Open osoji", "Search and tick", "Remove"]],
+  ["Use", ["Open osoji", "Ask AI and select", "Bulk remove old X posts"]],
   ["Reference", ["CLI commands", "MCP tools", "Limits and cost"]],
+];
+
+/** Old addresses that send people on: [from, to, title]. The host has no redirects, so each is a small page. */
+const MOVED = [
+  ["/docs/index", "/docs/how-it-works", "How it works"],
+  ["/docs/search-and-tick", "/docs/ask-ai-and-select", "Ask AI and select what to remove"],
+  ["/docs/remove", "/docs/bulk-remove-old-x-posts", "Bulk remove old X posts"],
 ];
 
 const GUIDES = [
@@ -62,6 +69,12 @@ const GUIDES = [
 ];
 
 const CHANGES = [
+  {
+    version: "0.4.0",
+    date: "2026-12-28",
+    post: "/posts/v0-4-0",
+    changes: ["osoji tells you when a newer version is out, and never installs it without your yes", "Files saved by an older osoji are upgraded for you", "An X Client Secret left by an old version is deleted from your computer", "osoji --version shows which version you have"],
+  },
   {
     version: "0.3.0",
     date: "2026-12-23",
@@ -239,7 +252,7 @@ const pager = (label, previous, next) =>
 const read = (file) => frontMatter(readFileSync(path.join(import.meta.dirname, "content", file), "utf8"));
 const docs = DOCS.flatMap(([group, titles]) => titles.map((name) => ({ group, ...read(`docs/${slug(name)}.md`), name, url: `/docs/${slug(name)}` })));
 /** Newest first, as the list shows them. Previous and next go from the oldest. */
-const posts = ["v0-3-0", "v0-2-1", "v0-2-0"].map((s) => {
+const posts = ["v0-4-0", "v0-3-0", "v0-2-1", "v0-2-0"].map((s) => {
   const p = read(`posts/${s}.md`);
   return { slug: s, ...p, date: p.date.slice(0, 10), published: p.date }; // pages show the day, search engines get the time
 });
@@ -571,13 +584,14 @@ This is what leaves your computer:
 - The posts your AI reads go to the company that runs your AI, like Anthropic or OpenAI.
 - X gets your sign-in, the posts you remove or restore, and links to ticked posts and replies, to check if they are already gone.
 - This website gets a request for the “How it works” video when osoji plays it.
+- npm gets a request at most once a day, to check for a newer osoji. It holds nothing about you or your posts. Set \`OSOJI_NO_UPDATE_CHECK=1\` to turn it off.
 
 Want to start fresh? Log out of osoji and choose **Also start over**. It disconnects X and forgets your archive copy, ticked posts, searches, Removed list and X login. A small log and a few status files stay in \`~/.osoji\`, with no post text. It never deletes a zip or folder you loaded.
 
 ## Questions
 
 Want to know what I hold, or have it deleted? Write to [${EMAIL}](mailto:${EMAIL}).`).html}
-<p class="small dim">Last reviewed <time datetime="2026-12-23">2026-12-23</time></p>
+<p class="small dim">Last reviewed <time datetime="2026-12-28">2026-12-28</time></p>
 </article></div>`,
 });
 
@@ -623,7 +637,8 @@ function build() {
     mkdirSync(path.dirname(file), { recursive: true });
     writeFileSync(file, nofollow(page(p)));
   }
-  writeFileSync(path.join(OUT, "docs/index.html"), `<!DOCTYPE html>\n<meta charset="utf-8">\n<title>osoji docs</title>\n<link rel="canonical" href="${URL_}/docs/how-it-works">\n<meta property="og:title" content="osoji docs">\n${shareTags("/docs/how-it-works", "How it works")}\n<meta http-equiv="refresh" content="0; url=/docs/how-it-works">\n<a href="/docs/how-it-works">Docs</a>\n`);
+  for (const [from, to, title] of MOVED)
+    writeFileSync(path.join(OUT, `${from}.html`), `<!DOCTYPE html>\n<meta charset="utf-8">\n<title>${title} · osoji</title>\n<link rel="canonical" href="${URL_}${to}">\n<meta property="og:title" content="${title} · osoji">\n${shareTags(to, title)}\n<meta http-equiv="refresh" content="0; url=${to}">\n<a href="${to}">${title}</a>\n`);
   const urls = [...pages.filter((p) => p.url !== "/404").map((p) => p.url), "/llms.txt"];
   writeFileSync(path.join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url>\n    <loc>${URL_}${u}</loc>\n    <lastmod>${lastmod(u).slice(0, 10)}</lastmod>\n  </url>`).join("\n")}\n</urlset>\n`);
   const images = pages
