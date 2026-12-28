@@ -6,7 +6,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statS
 import { createServer } from "node:http";
 import path from "node:path";
 import { renderAll } from "../tools/covers/render.mjs";
-import { callout, codeBlock, esc, frontMatter, markdown, slug, stroke } from "./markdown.mjs";
+import { callout, codeBlock, esc, frontMatter, inline, markdown, slug, stroke } from "./markdown.mjs";
 
 const ROOT = path.join(import.meta.dirname, "..");
 const OUT = path.join(ROOT, "_site");
@@ -73,7 +73,7 @@ const CHANGES = [
     version: "0.4.0",
     date: "2026-12-28",
     post: "/posts/v0-4-0",
-    changes: ["osoji tells you when a newer version is out, and never installs it without your yes", "Files saved by an older osoji are upgraded for you", "An X Client Secret left by an old version is deleted from your computer", "osoji --version shows which version you have"],
+    changes: ["osoji tells you when a newer version is out, and never installs it without your yes", "Files saved by an older osoji are upgraded for you", "An X Client Secret left by an old version is deleted from your computer", "`osoji --version` shows which version you have"],
   },
   {
     version: "0.3.0",
@@ -527,7 +527,7 @@ const changelog = () => ({
   hoodie: "raspberry",
   active: "Changelog",
   main: `<div class="wrap" style="padding-top:72px;padding-bottom:104px"><h1 class="h1" style="margin-bottom:44px">Changelog</h1>
-${CHANGES.map((c, i) => `<article class="post"><div class="stack" style="gap:10px;align-items:flex-start">${i ? "" : '<span class="badge rel">Latest</span>'}${when(c.date)}</div><div class="stack" style="gap:16px"><h2 class="h3">${c.post ? `<a href="${c.post}" style="color:var(--ink)">osoji ${c.version}</a>` : `osoji ${c.version}`}</h2><ul class="bul">${c.changes.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div></article>`).join("\n")}</div>`,
+${CHANGES.map((c, i) => `<article class="post"><div class="stack" style="gap:10px;align-items:flex-start">${i ? "" : '<span class="badge rel">Latest</span>'}${when(c.date)}</div><div class="stack" style="gap:16px"><h2 class="h3">${c.post ? `<a href="${c.post}" style="color:var(--ink)">osoji ${c.version}</a>` : `osoji ${c.version}`}</h2><ul class="bul">${c.changes.map((t) => `<li>${inline(t)}</li>`).join("")}</ul></div></article>`).join("\n")}</div>`,
 });
 
 const GMAIL = `<svg viewBox="52 42 88 66" aria-hidden="true"><path fill="#4285f4" d="M58 108h14V74L52 59v43c0 3.32 2.69 6 6 6"></path><path fill="#34a853" d="M120 108h14c3.32 0 6-2.69 6-6V59l-20 15"></path><path fill="#fbbc04" d="M120 48v26l20-15v-8c0-7.42-8.47-11.65-14.4-7.2"></path><path fill="#ea4335" d="M72 74V48l24 18 24-18v26L96 92"></path><path fill="#c5221f" d="M52 51v8l20 15V48l-5.6-4.2c-5.94-4.45-14.4-.22-14.4 7.2"></path></svg>`;

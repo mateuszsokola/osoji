@@ -88,7 +88,7 @@
 
 /* code */
 .os code { font-family: var(--mono); }
-.prose :not(pre) > code, .cd { padding: 2px 6px; border-radius: 6px; background: var(--bar); font-size: .88em; }
+:is(.prose, .bul) :not(pre) > code, .cd { padding: 2px 6px; border-radius: 6px; background: var(--bar); font-size: .88em; }
 .inst { display: inline-flex; align-items: center; gap: 12px; max-width: 100%; padding: 6px 6px 6px 22px; border: 1px solid var(--dim); border-radius: 999px; background: var(--win); }
 .inst code { font-size: 16px; white-space: nowrap; }
 .os .copy { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 88px; min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--bar); color: var(--accent); font: 600 14px/1 var(--sans); cursor: pointer; }
