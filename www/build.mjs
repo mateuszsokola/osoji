@@ -73,7 +73,7 @@ const CHANGES = [
     version: "0.4.0",
     date: "2026-12-28",
     post: "/posts/v0-4-0",
-    changes: ["osoji tells you when a newer version is out, and never installs it without your yes", "Files saved by an older osoji are upgraded for you", "An X Client Secret left by an old version is deleted from your computer", "`osoji --version` shows which version you have"],
+    changes: ["osoji tells you when a newer version is out, and never installs it without your yes", "Files saved by an older osoji are upgraded for you", "`osoji --version` shows which version you have"],
   },
   {
     version: "0.3.0",
