@@ -30,6 +30,7 @@ Mateusz Sokola made osoji. Mateusz is a developer living in Dubai.
 - [Home](https://osoji.sh/): what osoji is and how to install it
 - [How it works](https://osoji.sh/docs/how-it-works): ask, pick, remove, and the steps to start
 - [Installation](https://osoji.sh/docs/installation): what you need and the first commands
+- [Use osoji from the terminal](https://osoji.sh/docs/ask-in-the-terminal): ask in Claude Code or Codex, pick on the page
 - [CLI commands](https://osoji.sh/docs/cli-commands) and [MCP tools](https://osoji.sh/docs/mcp-tools)
 - [Limits and cost](https://osoji.sh/docs/limits-and-cost) and [troubleshooting](https://osoji.sh/docs/troubleshooting)
 - [Guides](https://osoji.sh/guides/): X archive, X API Client ID, first cleanup

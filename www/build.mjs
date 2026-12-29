@@ -21,7 +21,7 @@ const HOME_HEADING = "5,000 tweets. Which old takes must go?";
 
 const DOCS = [
   ["Start", ["How it works", "Installation", "Troubleshooting"]],
-  ["Use", ["Open osoji", "Ask AI and select", "Bulk remove old X posts"]],
+  ["Use", ["Open osoji", "Ask AI and select", "Ask in the terminal", "Bulk remove old X posts"]],
   ["Reference", ["CLI commands", "MCP tools", "Limits and cost"]],
 ];
 
