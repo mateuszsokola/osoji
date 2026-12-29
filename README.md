@@ -30,7 +30,7 @@ Or, inside Claude Code:
 
 1. Type `/osoji` in Claude Code, or say "open osoji". A page opens and guides you step by step.
 2. Ask for what you want gone: "old crypto takes", "near-duplicates", "what should I remove?" You can also [ask in the terminal](https://osoji.sh/docs/ask-in-the-terminal): what it finds opens on the page.
-3. Tick the posts, up to 50 at a time, and press **Remove**. For more than 5 you type DELETE.
+3. Tick the posts, up to 50 at a time (you can change that), and press **Remove**. For more than 5 you type DELETE.
 4. osoji removes them one by one, also with the page closed. X allows about 50 per 15 minutes.
 
 ## Good to know

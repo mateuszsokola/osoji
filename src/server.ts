@@ -10,8 +10,8 @@ import { lastFor, logRemoval, removed, removedList, sourceOf, upgradeLog } from 
 import { addToQueue, awayNews, checkCredits, closeQueue, goneOnX, kick, kindOf, pauseQueue, queue, queueActive, queueState, recoverQueue, removeKey, resumeCredits, seenNow, stopQueue, takeOut, watchCredits } from "./queue.ts";
 import { agentState, ask, endSession, forgetSearches, listening, pageHere, searches, steps, suggestions, takeBack } from "./chat.ts";
 import { ASK_MAX } from "../web/rules.js";
-import { BUILD, PORT, dryRun, forgetClientId, saveConfig } from "./config.ts";
-import { MAX, changeMarks, marks } from "./marks.ts";
+import { BUILD, PORT, batchSize, dryRun, forgetClientId, saveConfig } from "./config.ts";
+import { changeMarks, marks } from "./marks.ts";
 import { dataFile, readData, writeData } from "./session.ts";
 import { SETUP_STEPS, saveSetup, setup, startOver } from "./setup.ts";
 import { REDIRECT_URI, authorizeUrl, random } from "./oauth2.ts";
@@ -50,7 +50,7 @@ async function readJson(req: IncomingMessage) {
   let body = "";
   for await (const chunk of req) {
     body += chunk;
-    if (body.length > 1_000_000) throw new Error("Body too large");
+    if (body.length > 10_000_000) throw new Error("Body too large");
   }
   return JSON.parse(body || "{}");
 }
@@ -79,6 +79,7 @@ const liveState = () => ({
   balance: balance(),
   loaded: archive().items.length,
   dryRun: dryRun(),
+  max: batchSize(),
   x: xState(),
   setup: setup(),
   found: readData("found.json") ?? null,
@@ -97,7 +98,7 @@ async function route(req: IncomingMessage, url: URL): Promise<Reply> {
   switch (at) {
     case "GET /api/state": {
       const { items, profile } = archive();
-      return json({ ...liveState(), items, profile, connected: connected(), dryRun: dryRun(), max: MAX, accountHandle: profile.handle, back: takeBack(), away: awayNews() });
+      return json({ ...liveState(), items, profile, connected: connected(), accountHandle: profile.handle, back: takeBack(), away: awayNews() });
     }
     case "GET /api/live":
       // Ticks can come from the page or the agent, so ticked tweets are checked from here.
@@ -169,7 +170,7 @@ async function route(req: IncomingMessage, url: URL): Promise<Reply> {
     case "POST /api/queue/add": {
       // What the user confirmed in the page: at most one batch at a time.
       const { keys } = await readJson(req);
-      if (!Array.isArray(keys) || !keys.length || keys.length > MAX || keys.some((k) => typeof k !== "string")) return json({ error: `Add 1 to ${MAX} items` }, 400);
+      if (!Array.isArray(keys) || !keys.length || keys.length > batchSize() || keys.some((k) => typeof k !== "string")) return json({ error: `Add 1 to ${batchSize()} items` }, 400);
       if (!dryRun() && !connected()) return json({ error: "X is not connected", code: "not_connected" }, 401);
       const added = addToQueue(keys);
       return json({ added, queue: queueState(), marks: marks() });

@@ -44,7 +44,7 @@ Run through it on every new page, guide or post, and on a changed title.
 - Removal is real once X is connected; not connected, the page offers "Connect X to remove". `DRY_RUN=1` only simulates: the test fixture sets it, and tests that turn it off use a fake X.
 - X login check (`src/x.ts`): the server renews the saved login when it starts and every 15 to 60 minutes (free, no billed call). Only a 4xx from X counts as lost (`x-lost.json`: `ended`, or `gone` when the X app no longer exists); no answer, a 429 or a 5xx keeps the login.
 - Log out has "Also start over" (`startOver()` in `src/setup.ts`): it disconnects X and forgets everything osoji saved (its own archive copy, index, selections, prompts, Client ID, setup step), never a zip or folder the user loaded.
-- One flow for now: data from the X archive (the agent finds and loads it; the page has no upload), removal through the X API: the page adds at most 50 per confirm to the queue.
+- One flow for now: data from the X archive (the agent finds and loads it; the page has no upload), removal through the X API: one confirm adds at most one batch to the queue. A batch is 50 by default (`BATCH_SIZE`, `batchSize()` in `src/config.ts`); the user can set any number with `set_batch_size` or `osoji setup --batch-size`, with a warning above 50.
 - Settings and data live in `~/.osoji/` (`OSOJI_HOME` overrides). Never read `config.env` or `data/`.
 - Tests never call the real npm: the fixture sets `OSOJI_NO_UPDATE_CHECK=1`; use `OSOJI_NPM_URL` with a local fake server.
 - Tests never call the real X: the fixture points `X_OEMBED_URL` at a closed port; use a local fake server instead.

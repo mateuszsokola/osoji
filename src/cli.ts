@@ -7,9 +7,10 @@ import { encode } from "@toon-format/toon";
 import { archive } from "./archive.ts";
 import { listening } from "./chat.ts";
 import * as cmd from "./commands.ts";
-import { APP_URL, CONFIG, loadConfig, saveConfig, dryRun, clientIdSetting } from "./config.ts";
+import { APP_URL, CONFIG, DEFAULT_BATCH, KEYS, batchSize, loadConfig, saveConfig, dryRun, clientIdSetting } from "./config.ts";
 import { PLACES, type Place } from "./load.ts";
 import { marks } from "./marks.ts";
+import { batchWarning } from "./removal.ts";
 import { SECTIONS, type Section } from "./types.ts";
 import { VERSION, checkUpdate, migrate } from "./version.ts";
 import { connected } from "./x.ts";
@@ -28,6 +29,7 @@ usage: osoji <command> [options]
   setup                   save settings to ${CONFIG}
     --client-id <id>        X app client id (Native app), for removal via the X API
     --dry-run | --live      only simulate removal (for testing), or really delete (default)
+    --batch-size <n>        posts per confirm, any number (default 50)
   open [--no-open]        start the web app at ${APP_URL} and open it
   server                  run the web app in the foreground
   summary                 counts per section and year, and how many are ticked
@@ -37,7 +39,7 @@ usage: osoji <command> [options]
     --max-likes <n>         only items with at most n likes
     --sort <s>              ${cmd.SORTS.join(", ")}
     --limit <n> --offset <n>  default 30 and 0
-  mark <key>...           tick items for removal, at most 50 at a time (nothing is deleted)
+  mark <key>...           tick items for removal, one batch at a time (nothing is deleted)
   unmark <key>...         untick items
   marked [--limit --offset]  items ticked now, and who ticked each
   poll [--seconds <n>]    wait for a request from the page's ask box (default 100, max 540)
@@ -57,7 +59,7 @@ function fail(message: string, hint?: string): never {
 
 function status() {
   const { items, dir } = archive();
-  return { archive: dir ?? "not loaded", items: items.length, x_client_id: clientIdSetting() ? "saved" : "missing", x_connected: connected(), dry_run: dryRun(), ticked: Object.keys(marks()).length, agent_listening: listening(), config: CONFIG };
+  return { archive: dir ?? "not loaded", items: items.length, x_client_id: clientIdSetting() ? "saved" : "missing", x_connected: connected(), dry_run: dryRun(), batch_size: batchSize(), ticked: Object.keys(marks()).length, agent_listening: listening(), config: CONFIG };
 }
 
 const int = (value: string | undefined, name: string, max = Infinity) => {
@@ -86,6 +88,7 @@ async function main() {
       "client-id": { type: "string" },
       live: { type: "boolean" },
       "dry-run": { type: "boolean" },
+      "batch-size": { type: "string" },
       "no-open": { type: "boolean" },
       section: { type: "string" },
       from: { type: "string" },
@@ -114,10 +117,13 @@ async function main() {
     }
     case "setup": {
       if (o.live && o["dry-run"]) fail("Pick one: --live or --dry-run");
-      saveConfig({ X_CLIENT_ID: o["client-id"], DRY_RUN: o.live ? "0" : o["dry-run"] ? "1" : undefined });
-      for (const k of ["ARCHIVE_DIR", "X_CLIENT_ID", "DRY_RUN"]) delete process.env[k];
+      const size = int(o["batch-size"], "batch-size");
+      if (size === 0) fail("--batch-size must be 1 or more");
+      // Only what was given: a setting left out keeps its value.
+      saveConfig({ ...(o["client-id"] !== undefined && { X_CLIENT_ID: o["client-id"] }), ...((o.live || o["dry-run"]) && { DRY_RUN: o.live ? "0" : "1" }), ...(size && { BATCH_SIZE: String(size) }) });
+      for (const k of KEYS) delete process.env[k];
       loadConfig();
-      return out({ saved: CONFIG, ...status() });
+      return out({ saved: CONFIG, ...(size && size > DEFAULT_BATCH && { warning: batchWarning(size) }), ...status() });
     }
     case "find":
     {

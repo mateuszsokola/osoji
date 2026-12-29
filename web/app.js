@@ -1,6 +1,6 @@
 // The osoji page. Plain JS, no build step. Ported from the design prototype.
 // Data comes from the archive the agent loaded; ticks, saved searches and suggestions live on disk,
-// so the CLI, the MCP server and this page share them. Removal goes through the X API, 50 per batch.
+// so the CLI, the MCP server and this page share them. Removal goes through the X API, one batch per confirm (50 unless the user changed it).
 import { createSetup } from "/setup.js";
 import { createTour } from "/tour.js";
 import { demoServer } from "/demo.js";
@@ -105,7 +105,6 @@ const mName = (m) => new Date(Date.UTC(Y0, m, 1)).toLocaleDateString("en-GB", { 
 
 function prepare(state) {
   D = state;
-  MAX = state.max ?? 50;
   byKey = {};
   for (const i of state.items) {
     const key = `${i.section}:${i.id}`;
@@ -127,6 +126,7 @@ function prepare(state) {
 
 /** Takes what the agent or another tab may have changed. */
 function apply(state) {
+  MAX = state.max ?? 50;
   if (!pending) marks = state.marks;
   const before = removed;
   removed = new Set(state.removed);
@@ -2526,7 +2526,7 @@ async function tick() {
     if (state.auth.error === "denied") toast("You cancelled on X. Nothing changed.", true);
     else setupUI.authFailed(state.auth.error);
   }
-  const seen = JSON.stringify([state.marks, state.searches, state.suggestions, state.removed, state.x, state.queue, state.balance]);
+  const seen = JSON.stringify([state.marks, state.searches, state.suggestions, state.removed, state.x, state.queue, state.balance, state.max]);
   if (seen === lastLive) return popups(), answered();
   lastLive = seen;
   if (S.hits) S.hits = state.searches.find((s) => s.at === S.hits.at) ?? S.hits;

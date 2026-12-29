@@ -39,7 +39,7 @@ const FORGET = ["asks", "auth", "checked", "found", "load", "marked", "removed",
  * The caller disconnects X first (that revokes the login on X's side).
  */
 export function startOver() {
-  saveConfig({ ARCHIVE_DIR: undefined });
+  saveConfig({ ARCHIVE_DIR: undefined, BATCH_SIZE: undefined });
   delete process.env.ARCHIVE_DIR;
   rmSync(path.join(HOME, "archive"), { recursive: true, force: true }); // the files osoji unpacked from the zip
   rmSync(path.join(HOME, "index.toon"), { force: true }); // the search index: it holds post text

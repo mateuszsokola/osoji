@@ -74,7 +74,7 @@ export function queueState() {
   };
 }
 
-/** Adds confirmed items (the page allows 50 at a time); they leave the selection. */
+/** Adds confirmed items (one batch at a time); they leave the selection. */
 export function addToQueue(keys: string[]) {
   const known = new Set(archive().items.map((i) => `${i.section}:${i.id}`));
   let q = queue();
@@ -94,7 +94,7 @@ function dropMarks(keys: string[]) {
   writeData("marked.json", m);
 }
 
-/** Puts items back in the selection, past the usual 50: the page then offers "Remove first 50". */
+/** Puts items back in the selection, past the batch size: the page then offers "Remove first 50". */
 function restoreMarks(keys: string[]) {
   writeData("marked.json", { ...marks(), ...Object.fromEntries(keys.map((k) => [k, "you"])) });
 }

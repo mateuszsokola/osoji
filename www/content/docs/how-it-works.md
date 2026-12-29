@@ -17,7 +17,7 @@ The matches show up on a page on your computer. Read them, tick the ones you wan
 Press **Remove**. For more than 5 you type DELETE first. osoji then removes the posts one by one, also with the page closed.
 
 > [!safe] Afraid your AI will delete something on its own?
-> osoji gives your AI no tool to delete posts. It can only find, suggest and tick them. After you confirm, osoji removes them in the background, up to 50 at a time. An AI with full control of your computer could still skip osoji and delete posts on its own. Only use an AI you trust.
+> Your AI can find, suggest and tick posts, and ask you to remove them. Only you can confirm. After you confirm, osoji removes them in the background, up to 50 per confirm unless you change it. An AI with full control of your computer could still skip osoji and delete posts on its own. Only use an AI you trust.
 
 ## Next steps
 

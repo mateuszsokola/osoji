@@ -14,10 +14,11 @@ Your agent uses these for you; you never have to type them. None of them removes
 | `search_tweets` | search your archive |
 | `show_results` | put matches on the page for you to read |
 | `suggest` | suggest posts, each with a short reason |
-| `mark_for_removal` | tick up to 50 posts |
+| `mark_for_removal` | tick up to one batch of posts |
 | `unmark` | untick posts |
 | `list_marked` | check what is ticked |
 | `remove_posts` | ask you to confirm a removal, with its cost |
+| `set_batch_size` | change how many posts one confirm removes |
 | `queue_status` | see what is left, the cost and your X balance |
 | `control_queue` | pause, stop or resume the removal |
 | `list_removed` | see what was removed |
@@ -26,7 +27,7 @@ Your agent uses these for you; you never have to type them. None of them removes
 
 Ask your agent to remove the posts it found. osoji then asks you itself, in the terminal. You see how many posts, the cost and your X balance. Type `DELETE` to confirm. Anything else removes nothing.
 
-- Up to 50 posts per confirm.
+- Up to 50 posts per confirm. Want more? Say “set the batch size to 500”. Any number works. Above 50 osoji shows a ⚠️ warning, and you type the number to agree.
 - Posts and replies can never be restored.
 - If your app can’t show the question, osoji only ticks the posts. Press **Remove** on the page to confirm.
 

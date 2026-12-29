@@ -14,7 +14,7 @@ test("MCP server searches, ticks, and answers the page's ask box", async () => {
   try {
     const { tools } = await client.listTools();
     const names = tools.map((t) => t.name).sort();
-    assert.deepEqual(names, ["archive_summary", "control_queue", "find_archives", "list_marked", "list_removed", "load_archive", "mark_for_removal", "open_app", "queue_status", "remove_posts", "search_tweets", "show_results", "suggest", "unmark", "wait_for_feedback"]);
+    assert.deepEqual(names, ["archive_summary", "control_queue", "find_archives", "list_marked", "list_removed", "load_archive", "mark_for_removal", "open_app", "queue_status", "remove_posts", "search_tweets", "set_batch_size", "show_results", "suggest", "unmark", "wait_for_feedback"]);
     for (const t of tools) for (const hint of ["readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"] as const) assert.equal(typeof t.annotations?.[hint], "boolean", `${t.name} has no ${hint}`);
     assert.equal(client.getServerVersion()?.version, JSON.parse(readFileSync("package.json", "utf8")).version);
     assert.equal((await run("archive_summary")).handle, "u");

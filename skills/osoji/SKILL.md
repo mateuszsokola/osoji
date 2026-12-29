@@ -20,4 +20,4 @@ If the osoji MCP tools are available, use them instead of the CLI: they do the s
 - The user can also ask in the terminal, at any time or together with /osoji. Then search and put the matches in the page without an ask id: they open there by themselves, and the user picks and removes there.
 - Never ask for the Client ID, API keys or the Client Secret in the chat. The page asks for the Client ID itself.
 - If the answer has `update`, a newer osoji is out: say so in one line. Install it only when the user says yes, with the command it gives.
-- At most 50 ticked items per batch.
+- At most 50 items per batch, unless the user asked for another number (`set_batch_size`). Above 50, repeat osoji's warning to them, with its ⚠️.
