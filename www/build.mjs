@@ -74,7 +74,7 @@ const GUIDES = [
     title: "Clean up X from your terminal",
     time: "5 minutes",
     count: "4 steps",
-    duration: "0:47",
+    duration: "0:49",
     published: "2026-12-29T08:40:00Z",
   },
 ];
