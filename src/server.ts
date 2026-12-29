@@ -8,7 +8,7 @@ import { accountId, archive } from "./archive.ts";
 import { checkTicked } from "./alive.ts";
 import { lastFor, logRemoval, removed, removedList, sourceOf, upgradeLog } from "./removed.ts";
 import { addToQueue, awayNews, checkCredits, closeQueue, goneOnX, kick, kindOf, pauseQueue, queue, queueActive, queueState, recoverQueue, removeKey, resumeCredits, seenNow, stopQueue, takeOut, watchCredits } from "./queue.ts";
-import { agentState, ask, endSession, forgetSearches, listening, pageHere, searches, steps, suggestions, takeBack, work } from "./chat.ts";
+import { agentState, ask, endSession, forgetSearches, listening, markShown, pageHere, searches, shown, steps, suggestions, takeBack, work } from "./chat.ts";
 import { ASK_MAX } from "../web/rules.js";
 import { BUILD, PORT, batchSize, dryRun, forgetClientId, saveConfig } from "./config.ts";
 import { changeMarks, marks } from "./marks.ts";
@@ -75,6 +75,7 @@ const liveState = () => ({
   steps: steps(),
   work: work(),
   suggestions: suggestions(),
+  shown: shown(),
   removed: removed(),
   queue: queueState(),
   balance: balance(),
@@ -132,6 +133,13 @@ async function route(req: IncomingMessage, url: URL): Promise<Reply> {
       // The queue keeps going after log out: the server stays until it is done (see stopWhenAgentGone).
       if (!queueActive()) setTimeout(() => process.exit(0), 300).unref();
       return json({ ok: true });
+    }
+    case "POST /api/shown": {
+      const { hit, sugg } = await readJson(req);
+      const time = (v: unknown) => v === undefined || v === "" || (typeof v === "string" && /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(v));
+      if (!time(hit) || !time(sugg)) return json({ error: "Send times" }, 400);
+      markShown({ hit, sugg });
+      return json({ shown: shown() });
     }
     case "POST /api/searches/forget": {
       const { at, all } = await readJson(req);

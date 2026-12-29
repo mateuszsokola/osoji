@@ -61,7 +61,7 @@ test("files from an older osoji are upgraded once: a saved X Client Secret goes,
     assert.equal((await run(env)).x_client_id, "saved");
     assert.equal(readFileSync(config, "utf8"), 'X_CLIENT_ID="abc"\nDRY_RUN="1"\n');
     if (process.platform !== "win32") assert.equal(statSync(config).mode & 0o777, 0o600);
-    assert.equal(json(path.join(dir, "version.json")).format, 1);
+    assert.equal(json(path.join(dir, "version.json")).format, 2);
     writeFileSync(path.join(dir, "version.json"), '{"format":999}');
     writeFileSync(config, old);
     await run(env);
