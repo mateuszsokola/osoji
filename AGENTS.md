@@ -40,7 +40,7 @@ Run through it on every new page, guide or post, and on a changed title.
 ## Rules
 
 - This repo is public. Never put a private link in it: not in files, commit messages, or PR and issue text or comments. Private means claude.ai artifacts, chats and design canvases, shared docs, and paths on someone's computer. Write "private: ask the maintainer" instead. Before each commit and PR edit, search the diff and the text for `claude.ai/`.
-- The CLI and MCP server never delete from X. Only the web app does, after the user confirms (DELETE for more than 5).
+- Nothing is removed before the user confirms, and the agent can never confirm. Two ways: the page (DELETE for more than 5), or the MCP tools `remove_posts` and `control_queue` resume (`src/removal.ts`), which ask the user through MCP elicitation and need the word DELETE every time. A client without elicitation only gets ticks. The CLI has no remove or resume. Every prompt and every list for the agent has the cost (`price` and `money` in `web/rules.js`).
 - Removal is real once X is connected; not connected, the page offers "Connect X to remove". `DRY_RUN=1` only simulates: the test fixture sets it, and tests that turn it off use a fake X.
 - X login check (`src/x.ts`): the server renews the saved login when it starts and every 15 to 60 minutes (free, no billed call). Only a 4xx from X counts as lost (`x-lost.json`: `ended`, or `gone` when the X app no longer exists); no answer, a 429 or a 5xx keeps the login.
 - Log out has "Also start over" (`startOver()` in `src/setup.ts`): it disconnects X and forgets everything osoji saved (its own archive copy, index, selections, prompts, Client ID, setup step), never a zip or folder the user loaded.

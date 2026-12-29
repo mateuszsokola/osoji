@@ -12,7 +12,7 @@
   "interface": {
     "displayName": "osoji",
     "shortDescription": "Pick old X posts and likes to remove, in a local app",
-    "longDescription": "Runs on your computer. The agent loads your X archive, searches and ticks; you review and type DELETE in the local web app. The agent's tools never delete; only the page does.",
+    "longDescription": "Runs on your computer. The agent loads your X archive, searches and ticks; you review the posts and the cost, and type DELETE to confirm. Nothing is removed before that.",
     "developerName": "Mateusz Sokola",
     "category": "Productivity",
     "capabilities": ["Interactive", "Read", "Write"],

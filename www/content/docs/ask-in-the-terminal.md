@@ -53,4 +53,4 @@ Click the ask box on the page. Your last 10 lists are under **Recent**. A new li
 Nothing is wrong. You can still tick and remove posts, and ask in the terminal. To use the ask box again, say “keep listening” in the terminal. Don’t close the terminal: the page needs your agent running.
 
 > [!safe] Who removes the posts?
-> You do. Even if your prompt says “delete”, osoji’s tools only find and tick posts. Nothing is removed until you confirm on the page.
+> You do. Even if your prompt says “delete”, nothing is removed until you confirm: on the page, or by typing `DELETE` when osoji asks you in the terminal. You see the cost first.

@@ -1,4 +1,5 @@
-// MCP server over stdio, a thin layer over commands.ts. It cannot delete anything itself.
+// MCP server over stdio, a thin layer over commands.ts and removal.ts. Nothing is removed until the user types DELETE
+// in a prompt this server sends to them, not to the agent.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -6,6 +7,8 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 import * as cmd from "./commands.ts";
 import { PLACES } from "./load.ts";
+import { MAX } from "./marks.ts";
+import { QUEUE_ACTIONS, controlQueue, listRemoved, queueStatus, removePosts, type AskUser } from "./removal.ts";
 import { SECTIONS } from "./types.ts";
 import { VERSION } from "./version.ts";
 
@@ -21,6 +24,14 @@ const safe = (run: () => unknown) => {
   }
 };
 
+const safely = async (run: () => Promise<unknown>) => {
+  try {
+    return reply(await run());
+  } catch (e) {
+    return { ...reply({ error: (e as Error).message }), isError: true };
+  }
+};
+
 const paging = { limit: z.number().int().min(1).max(100).default(30), offset: z.number().int().min(0).default(0) };
 const keyList = z.array(z.string().describe("section:id, e.g. tweets:123")).describe("Keys exactly as search_tweets returns them, e.g. [\"tweets:123\"]");
 const keys = { items: keyList.min(1).max(500) };
@@ -30,7 +41,7 @@ const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 //   readOnlyHint: changes nothing of the user's (a log line or a list the page shows does not count)
 //   destructiveHint: can drop something the user has: ticks, or the loaded archive
 //   idempotentHint: the same call twice ends the same as once
-//   openWorldHint: reaches outside this computer. Only open_app: the app it starts renews the saved X login, and it asks npm once a day for a newer osoji.
+//   openWorldHint: reaches outside this computer. remove_posts and control_queue: the app removes on X. open_app: the app it starts renews the saved X login, and it asks npm once a day for a newer osoji.
 export async function runMcp() {
   const server = new McpServer({ name: "osoji", version: VERSION });
 
@@ -64,7 +75,7 @@ export async function runMcp() {
     }
   });
 
-  server.registerTool("mark_for_removal", { description: "Tick items for removal, at most 50 in the batch. Nothing is deleted: the user reviews and confirms in the web app.", inputSchema: keys, annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false } }, ({ items }) => safe(() => cmd.mark(items.map(cmd.parseKey))));
+  server.registerTool("mark_for_removal", { description: "Tick items for removal, at most 50 in the batch. Nothing is deleted: the user confirms on the page, or remove_posts asks them. Tell the user the cost it returns.", inputSchema: keys, annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false } }, ({ items }) => safe(() => cmd.mark(items.map(cmd.parseKey))));
 
   server.registerTool("unmark", { description: "Untick items.", inputSchema: keys, annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false } }, ({ items }) => safe(() => cmd.unmark(items.map(cmd.parseKey))));
 
@@ -109,6 +120,39 @@ export async function runMcp() {
     },
     ({ items, ask }) => safe(() => cmd.suggest(Object.fromEntries(Object.entries(items).map(([k, v]) => [cmd.parseKey(k), v])), ask)),
   );
+
+  // MCP elicitation: the client shows this to the user and sends back what they typed. The agent cannot answer it.
+  const askUser: AskUser = async (message, cost) => {
+    if (!server.server.getClientCapabilities()?.elicitation?.form) return undefined;
+    const answer = await server.server
+      .elicitInput({ message, requestedSchema: { type: "object", properties: { confirm: { type: "string", title: `Type DELETE to confirm (${cost})`, description: "Anything else removes nothing" } }, required: ["confirm"] } }, { timeout: 10 * 60_000 })
+      .catch(() => null); // no answer is a no
+    return answer?.action === "accept" ? String(answer.content?.confirm ?? "") : null;
+  };
+
+  server.registerTool(
+    "remove_posts",
+    {
+      description: `DESTRUCTIVE: removes posts and replies from X for good, unlikes likes and undoes reposts, and spends the user's X credits. Call it only when the user asked to remove these exact items. First tell them how many and the cost (cost_to_remove). osoji then warns the user itself, and nothing happens until they type DELETE. Never type or suggest an answer for them. At most ${MAX} per call. Where the app cannot ask the user, the items are only ticked and the user confirms on the page.`,
+      inputSchema: { items: keyList.min(1).max(MAX) },
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
+    },
+    ({ items }) => safely(() => removePosts(items.map(cmd.parseKey), askUser)),
+  );
+
+  server.registerTool("queue_status", { description: "The removal queue: what is left and its cost, what is done or failed, why it waits, and the X credit balance.", inputSchema: {}, annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } }, () => safely(queueStatus));
+
+  server.registerTool(
+    "control_queue",
+    {
+      description: "Pause, stop or resume the removal queue, when the user asks. Stop ticks what is left again. Resume is DESTRUCTIVE and costs X credits: osoji shows the user the cost and they type DELETE first.",
+      inputSchema: { action: z.enum(QUEUE_ACTIONS) },
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
+    },
+    ({ action }) => safely(() => controlQueue(action, askUser)),
+  );
+
+  server.registerTool("list_removed", { description: "What osoji removed from X, newest first. The user restores a like or a repost on the page's Removed list.", inputSchema: paging, annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } }, ({ limit, offset }) => safe(() => listRemoved(limit, offset)));
 
   await server.connect(new StdioServerTransport());
 }

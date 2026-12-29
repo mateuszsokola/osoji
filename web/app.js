@@ -4,7 +4,7 @@
 import { createSetup } from "/setup.js";
 import { createTour } from "/tour.js";
 import { demoServer } from "/demo.js";
-import { BIG, MUTE, askCount, canRemove, needsConfirm, verb } from "/rules.js";
+import { PRICE, READ, BIG, MUTE, askCount, canRemove, money, needsConfirm, verb } from "/rules.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -35,8 +35,6 @@ const $ = (id) => document.getElementById(id);
 })();
 
 const fmt = (n) => n.toLocaleString("en-US");
-const PRICE = 0.01; // X: Interaction: Delete, per request
-const READ = 0.005; // X: Posts: Read. Undoing a repost first looks up the original post
 const PAGE = 100;
 const KIND = { tweets: "Posts", replies: "Replies", retweets: "Reposts", community: "Community", likes: "Likes" };
 const ONE = { tweets: "Post", replies: "Reply", retweets: "Repost", community: "Community post", likes: "Like" };
@@ -71,7 +69,7 @@ const mediaUrl = (name) => esc(`/api/media?name=${encodeURIComponent(name)}`);
 const cost = (x, reposts = 0) => {
   const keys = Array.isArray(x) ? x : null;
   const r = keys ? keys.filter((k) => k.startsWith("retweets:")).length : reposts;
-  return "$" + ((keys ? keys.length : x) * PRICE + r * READ).toFixed(2);
+  return money((keys ? keys.length : x) * PRICE + r * READ);
 };
 const qReposts = () => Q?.kinds.find((k) => k.kind === "reposts")?.left ?? 0;
 const many = (n) => (n === 1 ? "1 post" : `${fmt(n)} posts`);

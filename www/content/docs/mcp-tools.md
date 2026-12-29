@@ -2,7 +2,7 @@
 title: MCP tools
 lede: Know exactly what your agent can do with your archive.
 ---
-Your agent uses these for you; you never have to type them. None of them can delete from X.
+Your agent uses these for you; you never have to type them. None of them removes anything from X before you confirm it.
 
 | Tool | Your agent can |
 |---|---|
@@ -17,6 +17,18 @@ Your agent uses these for you; you never have to type them. None of them can del
 | `mark_for_removal` | tick up to 50 posts |
 | `unmark` | untick posts |
 | `list_marked` | check what is ticked |
+| `remove_posts` | ask you to confirm a removal, with its cost |
+| `queue_status` | see what is left, the cost and your X balance |
+| `control_queue` | pause, stop or resume the removal |
+| `list_removed` | see what was removed |
+
+## Remove from the terminal
+
+Ask your agent to remove the posts it found. osoji then asks you itself, in the terminal. You see how many posts, the cost and your X balance. Type `DELETE` to confirm. Anything else removes nothing.
+
+- Up to 50 posts per confirm.
+- Posts and replies can never be restored.
+- If your app can’t show the question, osoji only ticks the posts. Press **Remove** on the page to confirm.
 
 > [!safe] Want the last word?
-> You have it. These tools can’t delete posts. osoji removes them only after you confirm on the page. An AI with full control of your computer could still skip osoji and delete posts on its own. Only use an AI you trust.
+> You have it. Your agent can ask, but only you can type `DELETE`. An AI with full control of your computer could still skip osoji and delete posts on its own. Only use an AI you trust.

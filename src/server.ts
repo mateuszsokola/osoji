@@ -78,6 +78,7 @@ const liveState = () => ({
   queue: queueState(),
   balance: balance(),
   loaded: archive().items.length,
+  dryRun: dryRun(),
   x: xState(),
   setup: setup(),
   found: readData("found.json") ?? null,
