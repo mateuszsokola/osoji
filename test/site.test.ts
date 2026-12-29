@@ -15,8 +15,12 @@ test("osoji.sh builds with no unfilled slots, no broken links and one third part
   const map = readFileSync("_site/sitemap.xml", "utf8");
   assert.equal(map.match(/<loc>/g)!.length, map.match(/<\/loc>\n {4}<lastmod>20\d\d-\d\d-\d\d<\/lastmod>/g)?.length, "a page in the sitemap has no date");
   const guides = pages.filter((f) => /^guides\/(?!index)/.test(f)).map((f) => f.replace(".html", ""));
+  const videos = readFileSync("_site/sitemap-videos.xml", "utf8");
+  assert.ok(!map.includes("video:"), "videos have their own sitemap");
+  assert.equal(videos.match(/<video:video>/g)?.length, guides.length, "one video for each guide");
+  for (const [, file] of readFileSync("_site/robots.txt", "utf8").matchAll(/^Sitemap: https:\/\/osoji\.sh(\S+)$/gm)) assert.ok(existsSync(`_site${file}`), `robots.txt names ${file}`);
   for (const guide of guides) {
-    const entry = map.split("<url>").find((e) => e.includes(`<loc>https://osoji.sh/${guide}</loc>`))!;
+    const entry = videos.split("<url>").find((e) => e.includes(`<loc>https://osoji.sh/${guide}</loc>`))!;
     for (const tag of ["thumbnail_loc", "content_loc"]) {
       const file = new RegExp(`<video:${tag}>https://osoji\\.sh(/[^<]+)<`).exec(entry)?.[1];
       assert.ok(file && existsSync(`_site${file}`), `${guide} has no ${tag} in the sitemap`);
