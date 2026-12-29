@@ -17,7 +17,7 @@ const FPS = 30;
 // [scene seconds shown, scene seconds per second of video, seconds of intro, address typed in the intro]: slower than the
 // README GIFs, so people can read along. closeup.js adds time where the cursor needs it.
 // x-archive stops when the zip is in Downloads, before the terminal.
-const SCENES = { "x-archive": [13.8, 0.77, 3, "x.com"], "x-api": [28, 0.63, 4, "developer.x.com"], demo: [23.5, 0.78, 0, ""], terminal: [25.6, 0.72, 0, ""] };
+const SCENES = { "x-archive": [13.8, 0.77, 3, "x.com"], "x-api": [28, 0.63, 4, "developer.x.com"], demo: [23.5, 0.78, 0, ""], terminal: [28.6, 0.72, 0, ""] };
 const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp" };
 
