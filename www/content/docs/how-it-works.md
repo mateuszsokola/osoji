@@ -6,6 +6,8 @@ lede: Clean up years of posts without scrolling through them.
 
 Say what bothers you in your own words: old crypto takes, everything about one person, jokes you keep repeating. Not sure? Ask “What should I remove?” and get suggestions with a short reason for each.
 
+Ask on the page or [in your terminal](/docs/ask-in-the-terminal). The matches open on the page either way.
+
 ## You pick
 
 The matches show up on a page on your computer. Read them, tick the ones you want gone, and leave the rest. One batch holds up to 50.
