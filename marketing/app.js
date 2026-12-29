@@ -50,8 +50,10 @@ window.App = {
     const app = {
       state: { app: "osoji", boot: "demo", listening: true, agent: { name: "Claude Code", gone: false, idle: false }, marks: {}, searches: [], steps: { ask: 0, steps: [] }, suggestions: { items: {} }, removed: [], queue: null, balance: null, items: [], profile: {}, max: 50, dryRun: false, x: { connected: true, handle: "sampleuser", clientId: true, checking: false, lost: null, checked: null }, setup: { ticks: {}, done: true }, found: null, loading: null, auth: null, ...state },
       on: {},
+      cleanup: null, // what the agent sorted; state.cleanup is its stamp
       answer(url, o) {
         if (url === "/api/removed") return { items: [] };
+        if (url === "/api/cleanup") return this.cleanup;
         if (o.method !== "POST") return { ...this.state, loaded: this.state.items.length, connected: this.state.x.connected };
         const body = JSON.parse(o.body || "{}");
         if (url === "/api/marks") {

@@ -46,7 +46,7 @@ render() {
 }
 
 JOBS=
-for s in ${@:-demo x-archive x-api}; do
+for s in ${@:-cleanup demo x-archive x-api}; do
   (render "$s") &
   JOBS="$JOBS $!"
 done
