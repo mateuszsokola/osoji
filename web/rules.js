@@ -23,6 +23,16 @@ export function verb(sections, n) {
   return `${v}${n > 1 ? ` ${n}` : ""}`;
 }
 
+/** The longest prompt the ask box takes. The server checks it too. */
+export const ASK_MAX = 20_000;
+
+/** The count under the ask box: nothing for a short prompt, the length for a long one, and how much to cut when it is too long. */
+export function askCount(n) {
+  const f = (x) => x.toLocaleString("en-US");
+  if (n > ASK_MAX) return { text: `${f(n - ASK_MAX)} characters too long. The limit is ${f(ASK_MAX)}.`, over: true };
+  return { text: n > 280 ? `${f(n)} / ${f(ASK_MAX)}` : "", over: false };
+}
+
 /** The "How it works" video: which step plays at time t. cues: when each step starts, in seconds. */
 export const stepAt = (cues, t) => Math.max(0, cues.findLastIndex((c) => t >= c));
 

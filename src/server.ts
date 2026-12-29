@@ -9,6 +9,7 @@ import { checkTicked } from "./alive.ts";
 import { lastFor, logRemoval, removed, removedList, sourceOf, upgradeLog } from "./removed.ts";
 import { addToQueue, awayNews, checkCredits, closeQueue, goneOnX, kick, kindOf, pauseQueue, queue, queueActive, queueState, recoverQueue, removeKey, resumeCredits, seenNow, stopQueue, takeOut, watchCredits } from "./queue.ts";
 import { agentState, ask, endSession, forgetSearches, listening, pageHere, searches, steps, suggestions, takeBack } from "./chat.ts";
+import { ASK_MAX } from "../web/rules.js";
 import { BUILD, PORT, dryRun, forgetClientId, saveConfig } from "./config.ts";
 import { MAX, changeMarks, marks } from "./marks.ts";
 import { dataFile, readData, writeData } from "./session.ts";
@@ -110,7 +111,7 @@ async function route(req: IncomingMessage, url: URL): Promise<Reply> {
     }
     case "POST /api/ask": {
       const { text: message } = await readJson(req);
-      if (typeof message !== "string" || !message.trim() || message.length > 500) return json({ error: "Ask in 1 to 500 characters" }, 400);
+      if (typeof message !== "string" || !message.trim() || message.trim().length > ASK_MAX) return json({ error: `Ask in 1 to ${ASK_MAX.toLocaleString("en-US")} characters` }, 400);
       if (!listening()) return json({ error: "Your AI agent is not listening" }, 409);
       return json(ask(message.trim()));
     }

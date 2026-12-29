@@ -5,9 +5,11 @@ import { readFileSync, rmSync } from "node:fs";
 import { decode } from "@toon-format/toon";
 import { fixture, poster } from "./fixture.ts";
 
+const runner = (env: Record<string, string>) => (...args: string[]) => decode(execFileSync(process.execPath, ["src/cli.ts", ...args], { env: { ...env, PATH: process.env.PATH } }).toString()) as any;
+
 test("CLI searches and ticks, with TOON output", () => {
   const { dir, env } = fixture();
-  const cli = (...args: string[]) => decode(execFileSync(process.execPath, ["src/cli.ts", ...args], { env: { ...env, PATH: process.env.PATH } }).toString()) as any;
+  const cli = runner(env);
   try {
     const found = cli("search", "HELLO");
     assert.equal(found.total, 1);
@@ -31,6 +33,7 @@ test("--version and -v print the package version", () => {
 
 test("server serves the page and blocks other sites", async () => {
   const { dir, env } = fixture();
+  const cli = runner(env);
   const port = String(20000 + Math.floor(Math.random() * 20000));
   const server = spawn(process.execPath, ["src/cli.ts", "server"], { env: { ...env, PORT: port }, stdio: ["ignore", "ignore", "pipe"] });
   await new Promise((resolve) => server.stderr.once("data", resolve));
@@ -46,6 +49,11 @@ test("server serves the page and blocks other sites", async () => {
     assert.equal((await fetch(`${url}/api/marks`, { method: "POST", body: JSON.stringify({ add: ["tweets:10"] }) })).status, 403, "no token, no post");
     assert.deepEqual(((await (await tick(url)).json()) as any).marks, { "tweets:10": "you" });
     assert.equal((await post("/api/ask", { text: "hi" })).status, 409, "no agent listening");
+    const long = "Keep my engineering posts.\n".repeat(400).trim(); // about 10,700 characters
+    assert.equal((await post("/api/ask", { text: "x".repeat(20_001) })).status, 400, "over the limit");
+    cli("poll", "--seconds", "0");
+    assert.equal((await post("/api/ask", { text: long })).status, 200, "a long prompt is taken");
+    assert.equal(cli("poll", "--seconds", "0").asks[0].text, long, "and reaches the agent whole");
     assert.equal((await post("/api/archive/upload", "x")).status, 404, "the page cannot upload");
     assert.equal((await fetch(`${url}/api/media?name=../../etc/passwd`)).status, 404);
     assert.equal((await post("/api/remove", { section: "tweets", id: "10" })).status, 200, "dry run only simulates");

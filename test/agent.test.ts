@@ -26,6 +26,19 @@ test("agent: listens while the page is open, stops once it has been closed for 1
   assert.equal(chat.agentState().idle, false);
 });
 
+// Without a process to watch (CLI), searching and answering show the agent is still there.
+test("agent: a CLI agent that searches or answers is not gone", async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "tc-"));
+  process.env.DATA_DIR = path.join(dir, "out");
+  mkdirSync(process.env.DATA_DIR);
+  const chat = await import("../src/chat.ts");
+  const put = (active: number) => writeFileSync(path.join(process.env.DATA_DIR!, "agent.json"), JSON.stringify({ seen: 7, heard: Date.now() - 600_000, active }));
+  put(Date.now() - 300_000);
+  assert.equal(chat.agentState().gone, true, "quiet for 5 minutes");
+  put(Date.now() - 60_000);
+  assert.deepEqual([chat.agentState().gone, chat.agentState().seen], [false, 7]);
+});
+
 // A tick on a post that was removed meanwhile must not use up one of the 50.
 test("marks: removed or queued ticks do not count toward the 50", async () => {
   const dir = mkdtempSync(path.join(tmpdir(), "tc-"));

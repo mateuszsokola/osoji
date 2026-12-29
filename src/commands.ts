@@ -90,7 +90,7 @@ export function listMarked(limit = 30, offset = 0) {
   return { total: found.length, items: found.slice(offset, offset + limit).map((i) => row(i, marked)) };
 }
 
-/** Shows search results in the page as a saved search. `ask` is the id from poll, when answering the ask box. */
+/** Shows search results in the page as a saved search. `ask` is the id from poll, when answering the ask box; without it (asked in the terminal) the page opens the result by itself. */
 export function showResults(query: string, keys: string[], ask?: number) {
   needData();
   const have = known();
@@ -171,11 +171,11 @@ export async function openApp(browser = !process.env.NO_OPEN, client?: { name?: 
     url: APP_URL,
     started,
     index,
-    say: `osoji is open in your browser: ${APP_URL}. Continue there. Keep this terminal open.${update ? ` ${update.say}` : ""}`,
+    say: `osoji is open in your browser: ${APP_URL}. Ask there or here, and pick posts there. Keep this terminal open.${update ? ` ${update.say}` : ""}`,
     ...(update && { update: { latest: update.latest, next: update.next } }),
     // This agent's own osoji tools started before an update: the page is new, the tools are not.
     ...(BUILD !== buildNow() && { updated: "osoji was updated since this session started. The page runs the new version; to load the new agent tools too, restart this session when convenient. Tell the user in one line." }),
-    next: "Say only the 'say' line, then call wait_for_feedback (CLI: poll) now and again after every answer. The page runs setup and the ask box; the page says 'not listening' when you stop.",
+    next: "Say only the 'say' line. If the user already said what to find, and an archive is loaded, do that first: search, then show_results or suggest without an ask id; the page opens them. Then call wait_for_feedback (CLI: poll) now and again after every answer. The user can ask in this terminal at any time, too. The page runs setup and the ask box; the box says 'not listening' when you stop.",
   };
 }
 

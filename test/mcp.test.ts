@@ -34,6 +34,9 @@ test("MCP server searches, ticks, and answers the page's ask box", async () => {
     assert.equal((await run("suggest", { items: { "tweets:10": "Says little" } })).suggested, 1);
     const saved = JSON.parse(readFileSync(path.join(dir, "out", "searches.json"), "utf8"));
     assert.deepEqual([saved[0].ask, saved[0].keys], [7, ["tweets:10"]]);
+    // Asked in the terminal: no ask id. An empty list is an answer, too.
+    assert.equal((await run("show_results", { query: "from the terminal", items: ["tweets:10"] })).shown, 1);
+    assert.equal((await run("show_results", { query: "nothing", items: [] })).shown, 0);
   } finally {
     await client.close();
     rmSync(dir, { recursive: true, force: true });

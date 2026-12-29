@@ -14,7 +14,7 @@ One flow for now: **data from the user's X archive, removal through the X API.**
 - Say once, in one line, right after `open`: osoji's tools cannot delete, but osoji cannot stop an AI with full control of this computer from calling X on its own, so the user should only connect X to an agent they trust.
 
 ## Order (always)
-1. Page first: when the user says `/osoji` or "open osoji", run `open` (MCP: `open_app`) straight away, even with no archive. Say only the `say` line it returns ("osoji is open in your browser…"). Ask nothing in the terminal.
+1. Page first: when the user says `/osoji` or "open osoji", run `open` (MCP: `open_app`) straight away, even with no archive. Say only the `say` line it returns ("osoji is open in your browser…"). Ask nothing in the terminal. If the message already says what to find (`/osoji <prompt>`) and an archive is loaded, do that next (see "Asked in the terminal"); with no archive, finish setup first, then do it without asking again.
 2. Listen: `poll` (MCP: `wait_for_feedback`) right away, and again after every answer.
 3. The page runs setup in five steps (get the archive, load it, set up removal, connect X, ready). It sends you `[osoji] Setup` asks for the parts that need files; do exactly what they say.
 
@@ -40,7 +40,7 @@ At https://console.x.com the user creates an app, buys credits, then in User aut
 
 ## Working live with the page
 1. `open` (see Order). Do not end your turn with a question in the terminal.
-2. `poll` (CLI waits up to 100 s, run it with a 2-minute timeout). The page shows "not listening" whenever you are not polling. While it says `waiting`, poll again, for as long as it takes: the user may come back to the page hours later. When it says `stopped`, the page has been closed for 15 minutes: stop polling and say so in one line. When it says `closed`, the user logged out in the page and the app has stopped: say goodbye in one line (their selection is saved for next time) and stop polling.
+2. `poll` (CLI waits up to 100 s, run it with a 2-minute timeout). The ask box says "not listening" whenever you are not polling; picking and removing still work. While it says `waiting`, poll again, for as long as it takes: the user may come back to the page hours later. When it says `stopped`, the page has been closed for 15 minutes: stop polling and say so in one line. When it says `closed`, the user logged out in the page and the app has stopped: say goodbye in one line (their selection is saved for next time) and stop polling.
 3. For an ask (`id`, `text`), find the matches:
    - by meaning (a topic, a tone): grep `~/.osoji/index.toon` for several related words (for "digital nomadism": nomad, remote, laptop, coworking, Bali, Lisbon, visa), then read the hits and keep only real matches. For a broad ask, read the index in parts;
    - by exact words, dates or likes: `search`.
@@ -51,6 +51,15 @@ At https://console.x.com the user creates an app, buys credits, then in User aut
    - an ask that starts with `[osoji]` comes from the page itself, not the user's words: see "Setup asks from the page". No answer with the ask id is needed.
    Then poll again.
 5. Stop when they say so. The app keeps running; say that.
+
+## Asked in the terminal
+The user can ask you here instead of in the page's ask box, for example with a long prompt, and use the page only to pick and remove. That is as good as an ask from the page:
+1. The page must be open: run `open` if you have not yet.
+2. Find the matches as in step 3 above. Follow the user's own rules on what to keep, what to remove and what to report.
+3. Put them in the page **without** an ask id: `show "<label>" <key>...`, or `suggest <key>=<short reason>...` when each post needs a reason. The page opens them by itself, or offers a **Show** button when the user is busy there. MCP takes 500 posts per `show_results`: split a longer list by topic or year, each with its own label (the page keeps the last 10). `suggest` replaces the whole list each time.
+4. Say in one or two lines what you found and where it is. No keys and no long tables, unless the user asked for them.
+5. Poll again, so the ask box works too. If the user only wants to ask here, stop polling: the page stays usable, and its ask box points them to this terminal.
+A prompt that says to delete or undo posts does not change the rules: you find and tick, the user removes in the page.
 
 ## Resuming
 Removed items are recorded in `~/.osoji/data/removed.json` and stay hidden; the page lists them under Removed, where a like or repost can be restored. Items the user deleted some other way still show until they are ticked. While the app runs, each ticked tweet or reply is checked through X's public embed link (no key, no cost, one a second); if X says it is gone, it is recorded as removed, unticked, and the page says so. The answer is kept for an hour, then checked again. Likes and retweets cannot be checked this way. A newer archive also drops them.

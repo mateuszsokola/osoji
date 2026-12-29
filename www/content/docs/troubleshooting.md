@@ -13,7 +13,7 @@ lede: Something went wrong? Find it here and fix it.
 
 ## Your agent does not answer
 
-The page may say that your agent isn’t listening. Ask your agent to open osoji again, then repeat your question.
+The page may say that your agent isn’t listening. Ask in the terminal instead, and the results open on the page. Or say “keep listening” there, then press Ask again.
 
 ## You closed the page
 

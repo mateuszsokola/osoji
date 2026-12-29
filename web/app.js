@@ -4,7 +4,7 @@
 import { createSetup } from "/setup.js";
 import { createTour } from "/tour.js";
 import { demoServer } from "/demo.js";
-import { BIG, MUTE, canRemove, needsConfirm, verb } from "/rules.js";
+import { BIG, MUTE, askCount, canRemove, needsConfirm, verb } from "/rules.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -195,7 +195,7 @@ function change(add, remove) {
 
 // ---- view state ----
 
-let S = { view: "empty", lost: false, closed: false, misses: 0, xw: null, xerr: null, ptab: "all", tab: "tweets", mode: "all", hits: null, f: { a: 0, b: 180, media: "all", sort: "new" }, ai: "idle", askId: null, askAt: 0, snap: [], ask: [], single: false, batch: [], n: 0, ok: 0, wait: "", stopped: false, fails: [], rows: PAGE, showQ: false, stay: new Set(), here: new Set(), added: 0 };
+let S = { view: "empty", lost: false, closed: false, misses: 0, xw: null, xerr: null, ptab: "all", tab: "tweets", mode: "all", hits: null, f: { a: 0, b: 180, media: "all", sort: "new" }, ai: "idle", askId: null, askAt: 0, dropped: new Set(), newHit: null, snap: [], ask: [], single: false, batch: [], n: 0, ok: 0, wait: "", stopped: false, fails: [], rows: PAGE, showQ: false, stay: new Set(), here: new Set(), added: 0 };
 let anchor = null;
 
 const ranged = () => S.f.a > 0 || S.f.b < MON;
@@ -403,7 +403,7 @@ const sayRange = () => say(`${$("range").textContent}. ${told}`);
 function grow() {
   const q = $("q");
   q.style.height = "auto";
-  if (q.scrollHeight) q.style.height = Math.min(220, Math.max(44, q.scrollHeight)) + "px";
+  if (q.scrollHeight) q.style.height = Math.min(S.ai === "busy" ? 122 : 420, Math.max(44, q.scrollHeight)) + "px"; // app.css keeps it under half the window
 }
 const asked = (h) => h.prompt ?? h.query;
 const whoOf = (h) => /@(\w{1,15})/.exec(`${asked(h)} ${h.query}`)?.[1];
@@ -416,7 +416,12 @@ function drawFind() {
   const busy = S.ai === "busy";
   const v = $("q").value.trim();
   const changed = v !== (res ? asked(S.hits) : "");
-  const ready = !busy && v !== "" && changed;
+  const count = askCount(v.length);
+  const ready = !busy && v !== "" && changed && !count.over;
+  if (count.over && !$("askN").classList.contains("over")) say(count.text);
+  $("askN").textContent = count.text;
+  $("askN").className = "askn" + (count.over ? " over" : "");
+  $("askN").hidden = !count.text || busy || (res && !changed);
   $("form").className = "ask" + (res ? " res" : "") + (res && changed ? " dirty" : "");
   $("tabs").className = "tabs" + (res ? " low" : "");
   $("backB").hidden = !res;
@@ -1387,7 +1392,7 @@ async function ask(text) {
     awClear();
     $("askErr").textContent = body?.error ?? "Could not reach the app";
     drawFind();
-    return say(S.ai === "offline" ? "Your agent isn’t listening" : $("askErr").textContent);
+    return say(S.ai === "offline" ? "Your agent isn’t listening to this page. Ask in its terminal instead." : $("askErr").textContent);
   }
   S.askId = body.id;
   S.askAt = Date.now();
@@ -1416,13 +1421,34 @@ function answered() {
     setMode("sugg");
     return say(`Suggested by AI. ${told}`);
   }
-  if (Date.now() - S.askAt > 5 * 60e3) {
+  // Once the agent has the ask, a long one can take a while: the page waits until it answers or the user cancels.
+  if ((LIVE.agent?.seen ?? 0) < S.askId && Date.now() - S.askAt > 5 * 60e3) {
     S.askId = null;
     S.ai = "failed";
     awClear();
     $("askErr").textContent = "No answer from your agent yet. Check it is still running.";
     drawFind();
   }
+}
+
+/** Results nobody asked for on this page: the user asked in the terminal. They open by themselves on the plain list;
+ *  over a draft, open results or another view a message offers them instead. newsAt: the newest ones already seen. */
+let newsAt = { hit: "", sugg: "" };
+const newest = () => ({ hit: searches[0]?.at ?? "", sugg: sugg.at ?? "" });
+const newsSeen = () => (newsAt = newest());
+function news() {
+  const was = newsAt;
+  const now = newest();
+  newsAt = { hit: now.hit > was.hit ? now.hit : was.hit, sugg: now.sugg > was.sugg ? now.sugg : was.sugg };
+  // Answers to this page's own ask are opened by answered(); cancelled ones stay in Recent.
+  const mine = (ask) => ask && (ask === S.askId || S.dropped.has(ask));
+  const hit = now.hit > was.hit && !mine(searches[0].ask) && searches[0].keys.length ? searches[0] : null;
+  const picks = now.sugg > was.sugg && !mine(sugg.ask) && Object.keys(sugg.items).length;
+  if (!hit && !picks) return;
+  const free = S.view === "list" && S.mode === "all" && S.ai !== "busy" && !$("q").value.trim() && $("veil").hidden && !document.querySelector(".shell").inert;
+  if (free) return hit ? openHits(hit) : acts.seesugg();
+  if (hit) S.newHit = hit;
+  notify({ t: hit ? `${Agent()} found “${hit.query}”.` : `${Agent()} suggested posts.`, see: "Show", act: hit ? "seehit" : "seesugg", stay: true });
 }
 
 function openHits(h) {
@@ -1870,7 +1896,20 @@ const acts = {
   home() {
     setMode("all");
   },
+  seehit() {
+    $("toast").hidden = true;
+    if (S.ai === "busy") acts.stopfind();
+    awClear();
+    openHits(S.newHit);
+  },
+  seesugg() {
+    $("toast").hidden = true;
+    if (S.view !== "list") show("list", false);
+    setMode("sugg");
+    say(`Suggested by AI. ${told}`);
+  },
   closefind() {
+    if (S.askId) S.dropped.add(S.askId);
     S.askId = null;
     S.ai = "idle";
     S.hits = null;
@@ -1930,6 +1969,7 @@ const acts = {
     $("gA").focus();
   },
   stopfind() {
+    if (S.askId) S.dropped.add(S.askId);
     if (S.aw) {
       awEnd("cancelled");
       AX = setTimeout(() => {
@@ -2218,7 +2258,7 @@ $("form").addEventListener("click", async (e) => {
 $("form").addEventListener("submit", (e) => {
   e.preventDefault();
   const q = $("q").value.trim();
-  if (S.ai === "busy") return;
+  if (S.ai === "busy" || askCount(q.length).over) return;
   q ? ask(q) : $("q").focus();
 });
 
@@ -2430,6 +2470,7 @@ async function load() {
 
 /** The main page, after setup. */
 function begin(state, fresh) {
+  newsSeen();
   S.tab = sections().find((k) => counts()[k]) ?? "tweets";
   S.f = { a: 0, b: MON, media: "all", sort: "new" };
   pills();
@@ -2473,7 +2514,9 @@ async function tick() {
   LIVE = state;
   if (state.agent?.name) AGENT = state.agent.name;
   awLive(state); // before lose(), so the last searches still show when the agent is gone
-  lose(state.agent?.gone ? "gone" : state.agent?.idle ? "idle" : false);
+  // An agent that stopped listening can still be asked in its terminal, so only setup, which needs it, stops for that.
+  lose(state.agent?.gone ? "gone" : state.agent?.idle && setupUI.active() ? "idle" : false);
+  $("q").placeholder = state.agent?.idle ? `Ask in ${AGENT}, results open here` : "What posts should I find?";
   if (state.loaded !== D.items.length) return load(); // the agent loaded an archive
   if (setupUI.active()) {
     apply(state);
@@ -2512,6 +2555,7 @@ async function tick() {
   drawTop();
   popups();
   balNews();
+  news();
   answered();
 }
 
