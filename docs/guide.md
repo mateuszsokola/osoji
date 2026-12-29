@@ -36,7 +36,8 @@ At https://console.x.com the user creates an app, buys credits, then in User aut
 1. `summary`, then ask what they dislike (topic, tone, period, low likes).
 2. `search "<words>" --section tweets --to 2015-12-31 --max-likes 2`. Repeat with other queries if needed. Show a short table: date, likes, text.
 3. Put the matches in the page: `show "<short label>" <key>...` (MCP: `show_results`). The page opens it, and keeps it under **Recent**, the list that drops down when the user clicks the ask box. The user ticks from there.
-4. If they say "tick them", `mark <key>...` (up to one batch). Items you ticked show in Selected.
+4. If they say "tick them" or "delete these", `mark <key>...` (up to one batch), then take them there: `open --view selected` (MCP: `open_view` with `selected`). Say how many, the cost, and whether this copy is live or a dry run.
+   Use `open_view` whenever you would tell the user where to click: `posts`, `suggested`, `selected`, `recent`, `queue`, `removed`. It only navigates. If the user is in the middle of something, the page shows a **Show** button instead.
 5. The user presses **Remove** and types DELETE for more than 5. The items join osoji's removal queue, which runs on its own, also with the page closed, until done.
 
 ## Working live with the page

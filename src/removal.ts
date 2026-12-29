@@ -96,7 +96,7 @@ export async function removePosts(wanted: string[], askUser: AskUser) {
   const typed = await askUser(warning(keys, state), typeDelete(keys));
   if (typed === undefined) {
     const { ticked, skipped_over_limit } = mark(keys);
-    return { removed: 0, status: "confirm_on_page", ticked, skipped_over_limit, cost: about(keys), next: `This app cannot ask the user for a confirmation, so the posts are only ticked. Tell the user: ${kinds(keys)}, ${about(keys)}, cannot be undone for posts and replies; press Remove at ${APP_URL} to confirm.` };
+    return { removed: 0, status: "confirm_on_page", ticked, skipped_over_limit, cost: about(keys), next: `This app cannot ask the user for a confirmation, so the posts are only ticked. Tell the user: ${kinds(keys)}, ${about(keys)}, cannot be undone for posts and replies; press Remove to confirm. Call open_view("selected") to take them there.` };
   }
   if (typed?.trim() !== "DELETE") return { ...NO, cost: about(keys) };
   const { added } = await send("/api/queue/add", { keys });
@@ -138,7 +138,7 @@ export async function controlQueue(action: (typeof QUEUE_ACTIONS)[number], askUs
   if (action === "resume") {
     if (!q.paused && !q.credits) return queueStatus();
     const typed = await askUser(warning(q.keys, state, true), typeDelete(q.keys));
-    if (typed === undefined) return { status: "confirm_on_page", cost: about(q.keys), next: `This app cannot ask the user for a confirmation. Tell the user: ${q.left} left, ${about(q.keys)}; press Resume on the Queue page at ${APP_URL}.` };
+    if (typed === undefined) return { status: "confirm_on_page", cost: about(q.keys), next: `This app cannot ask the user for a confirmation. Tell the user: ${q.left} left, ${about(q.keys)}; press Resume on the Queue page. Call open_view("queue") to take them there.` };
     if (typed?.trim() !== "DELETE") return { ...NO, cost: about(q.keys) };
     await (q.credits ? send("/api/queue/resume") : send("/api/queue/pause", { paused: false }));
   } else if (action === "pause") await send("/api/queue/pause", { paused: true });

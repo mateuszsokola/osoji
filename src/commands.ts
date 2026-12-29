@@ -5,11 +5,12 @@ import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { archive } from "./archive.ts";
 import { removed } from "./removed.ts";
-import { addSearch, endWork, hello, logStep, noteWork, otherAgent, pageAway, receive, reportWork, setSuggestions, stopListening, takeClosed } from "./chat.ts";
+import { addSearch, endWork, hello, logStep, noteWork, otherAgent, pageAway, receive, reportWork, searches, setSuggestions, setView, stopListening, suggestions, takeClosed, type View } from "./chat.ts";
 import { APP_URL, BUILD, batchSize, HOME, PORT, buildNow } from "./config.ts";
 import { ensureIndex } from "./index.ts";
 import { changeMarks, marks } from "./marks.ts";
-import { money, price } from "../web/rules.js";
+import { VIEWS, money, price } from "../web/rules.js";
+import { openTab, toFront } from "./browser.ts";
 import { SECTIONS, type Item, type Section } from "./types.ts";
 import { checkUpdate } from "./version.ts";
 
@@ -83,7 +84,7 @@ export function mark(keys: string[]) {
   needData();
   const have = known();
   const { marks: next, skipped } = changeMarks(keys.filter((k) => have.has(k)), [], "ai");
-  return { ticked: Object.keys(next).length, cost_to_remove: costOf(Object.keys(next)), limit: batchSize(), ...(skipped.length && { skipped_over_limit: skipped.length }), unknown: keys.filter((k) => !have.has(k)), review: `${APP_URL} > Selected` };
+  return { ticked: Object.keys(next).length, cost_to_remove: costOf(Object.keys(next)), limit: batchSize(), ...(skipped.length && { skipped_over_limit: skipped.length }), unknown: keys.filter((k) => !have.has(k)), review: `${APP_URL} > Selected`, next: "If the user asked to remove these: open_view(\"selected\") takes them there (CLI: open --view selected)." };
 }
 
 export const unmark = (keys: string[]) => ({ ticked: Object.keys(changeMarks([], keys, "ai").marks).length });
@@ -154,6 +155,45 @@ function listener(): number | undefined {
   }
 }
 
+/** Starts the web app in the background if it is not running. True: it was started now. */
+async function startApp() {
+  await replaceOld();
+  if (await appUp()) return false;
+  // Detached, so the app keeps running after this command exits.
+  mkdirSync(HOME, { recursive: true });
+  const log = openSync(path.join(HOME, "server.log"), "a");
+  spawn(process.execPath, [process.argv[1], "server"], { detached: true, stdio: ["ignore", log, log] }).unref();
+  for (let i = 0; i < 20 && !(await appUp()); i++) await sleep(500);
+  if (!(await appUp())) throw new Error(`osoji can’t start. Another app may be using port ${PORT}, and X sign-in needs this exact port. Close that app, then run /osoji again. Log: ${path.join(HOME, "server.log")}`);
+  return true;
+}
+
+/** Takes the user to one view of the page. It only navigates: nothing is ticked, confirmed or removed. */
+export async function openView(view: string, browser = !process.env.NO_OPEN, client?: { name?: string; pid?: number }) {
+  if (!VIEWS.includes(view as View)) throw new Error(`Unknown view "${view}". Use one of: ${VIEWS.join(", ")}`);
+  needData();
+  if ((await startApp()) && !otherAgent(client?.pid)) hello({ pid: client?.pid, name: agentName(client?.name) });
+  const state = (await (await fetch(`${APP_URL}/api/live`)).json()) as { dryRun: boolean; x: { connected: boolean }; queue: { keys: string[]; end: number | null } | null };
+  const waiting = new Set(state.queue?.keys ?? []);
+  const free = live().map(key).filter((k) => !waiting.has(k));
+  const ticked = marks();
+  const picks = suggestions().items;
+  const keys = { posts: free.filter((k) => k.startsWith("tweets:")), suggested: free.filter((k) => picks[k]), selected: free.filter((k) => ticked[k]), queue: [...waiting] }[view as string];
+  const count = keys?.length ?? (view === "recent" ? searches().length : removed().length);
+  setView(view as View);
+  const url = `${APP_URL}/#${view}`;
+  const tab = browser ? await toFront(url) : "not opened";
+  return {
+    view,
+    count,
+    ...(keys && { cost_to_remove: costOf(keys) }),
+    url,
+    copy: state.dryRun ? "dry run: nothing is deleted on X" : `live: Remove deletes on X${state.x.connected ? "" : ", once X is connected"}`,
+    tab,
+    next: `Tell the user what is open, how many${keys ? ", the cost" : ""} and whether this copy is live or a dry run.${view === "selected" && count ? " They press Remove themselves." : ""}${count ? "" : " It is empty: say so."} If they were in the middle of something, the page shows a Show button instead.`,
+  };
+}
+
 /** Starts the web app in the background if needed, and opens it in the browser. */
 export async function openApp(browser = !process.env.NO_OPEN, client?: { name?: string; pid?: number }) {
   // One agent at a time: two would both answer the page's asks.
@@ -162,23 +202,10 @@ export async function openApp(browser = !process.env.NO_OPEN, client?: { name?: 
   const checking = checkUpdate(); // runs while the app starts
   // With no archive yet, the page's setup steps ask for it.
   const index = archive().items.length ? ensureIndex() : undefined;
-  let started = false;
-  await replaceOld();
-  if (!(await appUp())) {
-    // Detached, so the app keeps running after this command exits.
-    mkdirSync(HOME, { recursive: true });
-    const log = openSync(path.join(HOME, "server.log"), "a");
-    spawn(process.execPath, [process.argv[1], "server"], { detached: true, stdio: ["ignore", log, log] }).unref();
-    started = true;
-    for (let i = 0; i < 20 && !(await appUp()); i++) await sleep(500);
-    if (!(await appUp())) throw new Error(`osoji can’t start. Another app may be using port ${PORT}, and X sign-in needs this exact port. Close that app, then run /osoji again. Log: ${path.join(HOME, "server.log")}`);
-  }
+  const started = await startApp();
   hello({ pid: client?.pid, name: agentName(client?.name) });
   if (archive().items.length) noteWork("Getting started");
-  if (browser) {
-    const opener = process.platform === "darwin" ? "open" : process.platform === "win32" ? "explorer" : "xdg-open";
-    spawn(opener, [APP_URL], { detached: true, stdio: "ignore" }).on("error", () => {}).unref();
-  }
+  if (browser) openTab(APP_URL);
   const update = await checking;
   return {
     url: APP_URL,

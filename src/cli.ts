@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { encode } from "@toon-format/toon";
+import { VIEWS } from "../web/rules.js";
 import { archive } from "./archive.ts";
 import { listening } from "./chat.ts";
 import * as cmd from "./commands.ts";
@@ -31,6 +32,7 @@ usage: osoji <command> [options]
     --dry-run | --live      only simulate removal (for testing), or really delete (default)
     --batch-size <n>        posts per confirm, any number (default 50)
   open [--no-open]        start the web app at ${APP_URL} and open it
+    --view <v>              take the user to one view: ${VIEWS.join(", ")}
   server                  run the web app in the foreground
   summary                 counts per section and year, and how many are ticked
   search [query]          search the archive; each item has a key section:id
@@ -91,6 +93,7 @@ async function main() {
       "dry-run": { type: "boolean" },
       "batch-size": { type: "string" },
       "no-open": { type: "boolean" },
+      view: { type: "string" },
       section: { type: "string" },
       from: { type: "string" },
       to: { type: "string" },
@@ -148,7 +151,7 @@ async function main() {
     case "guide":
       return console.log(readFileSync(path.join(import.meta.dirname, "..", "docs", "guide.md"), "utf8"));
     case "open":
-      return out(await cmd.openApp(!o["no-open"]));
+      return out(o.view === undefined ? await cmd.openApp(!o["no-open"]) : await cmd.openView(o.view, !o["no-open"] && !process.env.NO_OPEN));
     case "server": {
       const { startServer } = await import("./server.ts");
       const server = await startServer().catch((e) => fail(e.code === "EADDRINUSE" ? `Port in use: ${APP_URL}` : e.message));

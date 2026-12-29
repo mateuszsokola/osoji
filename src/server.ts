@@ -8,7 +8,7 @@ import { accountId, archive } from "./archive.ts";
 import { checkTicked } from "./alive.ts";
 import { lastFor, logRemoval, removed, removedList, sourceOf, upgradeLog } from "./removed.ts";
 import { addToQueue, awayNews, checkCredits, closeQueue, goneOnX, kick, kindOf, pauseQueue, queue, queueActive, queueState, recoverQueue, removeKey, resumeCredits, seenNow, stopQueue, takeOut, watchCredits } from "./queue.ts";
-import { agentState, ask, endSession, forgetSearches, listening, markShown, pageHere, searches, shown, steps, suggestions, takeBack, work } from "./chat.ts";
+import { agentState, ask, endSession, forgetSearches, goView, listening, markShown, pageHere, searches, shown, steps, suggestions, takeBack, work } from "./chat.ts";
 import { ASK_MAX } from "../web/rules.js";
 import { BUILD, PORT, batchSize, dryRun, forgetClientId, saveConfig } from "./config.ts";
 import { changeMarks, marks } from "./marks.ts";
@@ -76,6 +76,7 @@ const liveState = () => ({
   work: work(),
   suggestions: suggestions(),
   shown: shown(),
+  view: goView(),
   removed: removed(),
   queue: queueState(),
   balance: balance(),
@@ -135,10 +136,10 @@ async function route(req: IncomingMessage, url: URL): Promise<Reply> {
       return json({ ok: true });
     }
     case "POST /api/shown": {
-      const { hit, sugg } = await readJson(req);
+      const { hit, sugg, view } = await readJson(req);
       const time = (v: unknown) => v === undefined || v === "" || (typeof v === "string" && /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(v));
-      if (!time(hit) || !time(sugg)) return json({ error: "Send times" }, 400);
-      markShown({ hit, sugg });
+      if (!time(hit) || !time(sugg) || !time(view)) return json({ error: "Send times" }, 400);
+      markShown({ hit, sugg, view });
       return json({ shown: shown() });
     }
     case "POST /api/searches/forget": {

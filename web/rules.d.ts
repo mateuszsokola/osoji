@@ -10,6 +10,7 @@ export function askCount(n: number): { text: string; over: boolean };
 export function stepAt(cues: number[], t: number): number;
 export function timeline(cues: number[], steps: number, t: number, total: number): { width: number; full: number }[];
 export function timeLeft(t: number, total: number): string;
+export const VIEWS: readonly ["posts", "suggested", "selected", "recent", "queue", "removed"];
 export const PRICE: number;
 export const READ: number;
 export function price(keys: string[]): number;

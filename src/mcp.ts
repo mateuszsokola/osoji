@@ -5,6 +5,7 @@ import path from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
+import { VIEWS } from "../web/rules.js";
 import * as cmd from "./commands.ts";
 import { PLACES } from "./load.ts";
 import { QUEUE_ACTIONS, controlQueue, listRemoved, queueStatus, removePosts, setBatchSize, type AskUser } from "./removal.ts";
@@ -40,6 +41,7 @@ const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 //   readOnlyHint: changes nothing of the user's (a log line or a list the page shows does not count)
 //   destructiveHint: can drop something the user has: ticks, or the loaded archive
 //   idempotentHint: the same call twice ends the same as once
+//   (open_view shows the user a view: it changes nothing of theirs.)
 //   openWorldHint: reaches outside this computer. remove_posts and control_queue: the app removes on X. open_app: the app it starts renews the saved X login, and it asks npm once a day for a newer osoji.
 export async function runMcp() {
   const server = new McpServer({ name: "osoji", version: VERSION });
@@ -91,6 +93,16 @@ export async function runMcp() {
       return { ...reply({ error: (e as Error).message }), isError: true };
     }
   });
+
+  server.registerTool(
+    "open_view",
+    {
+      description: "Take the user to a view of the osoji page: their browser comes to the front there. Use it instead of telling them where to click, and always after you ticked posts they asked to remove (view: selected). It only navigates: it never ticks, confirms or removes. The user presses Remove.",
+      inputSchema: { view: z.enum(VIEWS).describe("posts, suggested (your suggestions), selected (ticked posts), recent (earlier lists), queue (being removed), removed") },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    ({ view }) => safely(() => cmd.openView(view, undefined, { name: server.server.getClientVersion()?.name, pid: process.pid })),
+  );
 
   server.registerTool(
     "wait_for_feedback",
