@@ -53,3 +53,29 @@ test("marks: removed or queued ticks do not count toward the 50", async () => {
   assert.equal(Object.keys(r.marks).length, 50);
   assert.equal(r.marks["tweets:0"], undefined, "the removed one is dropped");
 });
+
+test("work: the page hears what the agent does for a terminal ask, until it finishes or listens again", async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "tc-"));
+  process.env.DATA_DIR = path.join(dir, "out");
+  mkdirSync(process.env.DATA_DIR);
+  const chat = await import("../src/chat.ts");
+  const { progress, poll } = await import("../src/commands.ts");
+  chat.hello({ pid: process.pid });
+  assert.equal(chat.work(), null);
+  chat.logStep({ query: "crypto", found: 3 });
+  assert.equal(chat.work()?.doing, "Searched \u201ccrypto\u201d", "a search alone is a sign of work");
+  const start = chat.work()!.start;
+  progress({ doing: "Reading your replies", done: 100, total: 2736 });
+  chat.logStep({ query: "nft", found: 1 });
+  const w = chat.work()!;
+  assert.deepEqual([w.doing, w.done, w.total, w.start], ["Reading your replies", 100, 2736, start], "a search does not replace the agent's words");
+  assert.ok(w.until - Date.now() > 9 * 60_000, "reading takes minutes without a call");
+  chat.addSearch({ query: "x", keys: ["tweets:1"], at: new Date().toISOString() });
+  assert.ok(chat.work()!.until - Date.now() <= 30_000, "after a result it ends soon, unless more is reported");
+  progress({ finished: true });
+  assert.equal(chat.work(), null);
+  progress({ doing: "Again" });
+  await poll(0, { pid: process.pid });
+  assert.equal(chat.work(), null, "listening to the page: not working");
+  assert.throws(() => progress({}), /Say what/);
+});

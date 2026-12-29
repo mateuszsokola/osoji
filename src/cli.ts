@@ -45,6 +45,7 @@ usage: osoji <command> [options]
   poll [--seconds <n>]    wait for a request from the page's ask box (default 100, max 540)
   show <query> <key>...   open search results in the page; kept under Recent [--ask <id>]
   suggest <key>=<why>...  set the page's Suggested list, e.g. tweets:1=Near-duplicate [--ask <id>]
+  working "<what>"        show on the page what you are doing [--done <n> --total <n>], or --finished
   mcp                     run as an MCP server over stdio
   --version, -v           print the installed version
 
@@ -99,6 +100,9 @@ async function main() {
       offset: { type: "string" },
       seconds: { type: "string" },
       ask: { type: "string" },
+      done: { type: "string" },
+      total: { type: "string" },
+      finished: { type: "boolean" },
     },
   });
   const [command, ...rest] = positionals;
@@ -184,6 +188,8 @@ async function main() {
       if (!query) fail("Give a short label and the keys", 'osoji show "football 2014" tweets:1 tweets:2');
       return out(cmd.showResults(query, keys.map(cmd.parseKey), int(o.ask, "ask")));
     }
+    case "working":
+      return out(cmd.progress({ doing: rest.join(" "), done: int(o.done, "done"), total: int(o.total, "total"), finished: o.finished }));
     case "suggest": {
       const items = Object.fromEntries(
         rest.map((pair) => {

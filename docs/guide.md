@@ -56,10 +56,11 @@ At https://console.x.com the user creates an app, buys credits, then in User aut
 ## Asked in the terminal
 The user can ask you here instead of in the page's ask box, for example with a long prompt, and use the page only to pick and remove. That is as good as an ask from the page:
 1. The page must be open: run `open` if you have not yet.
-2. Find the matches as in step 3 above. Follow the user's own rules on what to keep, what to remove and what to report.
-3. Put them in the page **without** an ask id: `show "<label>" <key>...`, or `suggest <key>=<short reason>...` when each post needs a reason. The page opens them by itself, or offers a **Show** button when the user is busy there. MCP takes 2,000 posts per `show_results`: split only a longer list, by topic or year, each with its own label (the page keeps the last 10). If the user asks to see an earlier list, send it again with the same label. `suggest` replaces the whole list each time.
-4. Say in one or two lines what you found and where it is. No keys and no long tables, unless the user asked for them.
-5. Poll again, so the ask box works too. If the user only wants to ask here, stop polling: the page stays usable, and its ask box points them to this terminal.
+2. The page cannot see you read or think, so tell it: `report_progress` (CLI: `working "<what>" --done <n> --total <n>`) before you start, at each new step, and after each part of a long list, e.g. "Reading your replies", 1200 of 2736. Go through many posts in parts, so the number moves. Call it with `finished` (CLI: `working --finished`) at the end.
+3. Find the matches as in step 3 above. Follow the user's own rules on what to keep, what to remove and what to report.
+4. Put them in the page **without** an ask id: `show "<label>" <key>...`, or `suggest <key>=<short reason>...` when each post needs a reason. The page opens them by itself, or offers a **Show** button when the user is busy there. MCP takes 2,000 posts per `show_results`: split only a longer list, by topic or year, each with its own label (the page keeps the last 10). If the user asks to see an earlier list, send it again with the same label. `suggest` replaces the whole list each time.
+5. Say in one or two lines what you found and where it is. No keys and no long tables, unless the user asked for them.
+6. Poll again, so the ask box works too. If the user only wants to ask here, stop polling: the page stays usable, and its ask box points them to this terminal.
 A prompt that says to delete or undo posts does not change the rules: show them first, then the user confirms, on the page or as below.
 
 ## Removing from the terminal (MCP only)

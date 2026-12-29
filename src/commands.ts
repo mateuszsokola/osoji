@@ -5,7 +5,7 @@ import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { archive } from "./archive.ts";
 import { removed } from "./removed.ts";
-import { addSearch, hello, logStep, otherAgent, pageAway, receive, setSuggestions, stopListening, takeClosed } from "./chat.ts";
+import { addSearch, endWork, hello, logStep, noteWork, otherAgent, pageAway, receive, reportWork, setSuggestions, stopListening, takeClosed } from "./chat.ts";
 import { APP_URL, BUILD, batchSize, HOME, PORT, buildNow } from "./config.ts";
 import { ensureIndex } from "./index.ts";
 import { changeMarks, marks } from "./marks.ts";
@@ -103,6 +103,14 @@ export function showResults(query: string, keys: string[], ask?: number) {
   return { shown: good.length, cost_to_remove: costOf(good), unknown: keys.filter((k) => !have.has(k)), where: `${APP_URL} (also under Recent: click the ask box)` };
 }
 
+/** Tells the page what the agent is doing for an ask from the terminal. */
+export function progress({ doing, done, total, finished }: { doing?: string; done?: number; total?: number; finished?: boolean }) {
+  if (finished) return endWork(), { page: "shows nothing in progress" };
+  if (!doing?.trim()) throw new Error("Say what you are doing in a few words, or that you finished");
+  reportWork(doing.trim().slice(0, 80), done, total);
+  return { page: "shows it", next: "Call again at each new step, and at least every few minutes. When done: finished." };
+}
+
 /** Replaces the page's "Suggested" list. Each reason is a short label, e.g. "Near-duplicate". */
 export function suggest(items: Record<string, string>, ask?: number) {
   needData();
@@ -166,6 +174,7 @@ export async function openApp(browser = !process.env.NO_OPEN, client?: { name?: 
     if (!(await appUp())) throw new Error(`osoji can’t start. Another app may be using port ${PORT}, and X sign-in needs this exact port. Close that app, then run /osoji again. Log: ${path.join(HOME, "server.log")}`);
   }
   hello({ pid: client?.pid, name: agentName(client?.name) });
+  if (archive().items.length) noteWork("Getting started");
   if (browser) {
     const opener = process.platform === "darwin" ? "open" : process.platform === "win32" ? "explorer" : "xdg-open";
     spawn(opener, [APP_URL], { detached: true, stdio: "ignore" }).on("error", () => {}).unref();
@@ -179,7 +188,7 @@ export async function openApp(browser = !process.env.NO_OPEN, client?: { name?: 
     ...(update && { update: { latest: update.latest, next: update.next } }),
     // This agent's own osoji tools started before an update: the page is new, the tools are not.
     ...(BUILD !== buildNow() && { updated: "osoji was updated since this session started. The page runs the new version; to load the new agent tools too, restart this session when convenient. Tell the user in one line." }),
-    next: "Say only the 'say' line. If the user already said what to find, and an archive is loaded, do that first: search, then show_results or suggest without an ask id; the page opens them. Then call wait_for_feedback (CLI: poll) now and again after every answer. The user can ask in this terminal at any time, too. The page runs setup and the ask box; the box says 'not listening' when you stop.",
+    next: "Say only the 'say' line. If the user already said what to find, and an archive is loaded, do that first: report_progress, search, then show_results or suggest without an ask id; the page opens them. Then call wait_for_feedback (CLI: poll) now and again after every answer. The user can ask in this terminal at any time, too. The page runs setup and the ask box; the box says 'not listening' when you stop.",
   };
 }
 
