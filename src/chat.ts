@@ -1,3 +1,4 @@
+import type { VIEWS } from "../web/rules.js";
 import { readData, writeData } from "./session.ts";
 
 // The page's ask box talks to the agent through files. Each file has one writer, so they never clash:
@@ -162,15 +163,23 @@ export const endWork = () => {
   if (readData("work.json")) writeData("work.json", null);
 };
 
-// shown.json: when the newest list and suggestions the page has opened or offered were sent. A page that loads later compares with it.
-export type Shown = { hit: string; sugg: string };
-export const shown = (): Shown => readData<Shown>("shown.json") ?? { hit: "", sugg: "" };
+// shown.json: when the newest list, suggestions and view the page has opened or offered were sent. A page that loads later compares with it.
+export type Shown = { hit: string; sugg: string; view: string };
+export const shown = (): Shown => ({ hit: "", sugg: "", view: "", ...readData<Partial<Shown>>("shown.json") });
 /** Only moves forward: another tab can be behind. */
 export function markShown(now: Partial<Shown>) {
   const was = shown();
   const later = (a = "", b: string) => (a > b ? a : b);
-  writeData("shown.json", { hit: later(now.hit, was.hit), sugg: later(now.sugg, was.sugg) });
+  writeData("shown.json", { hit: later(now.hit, was.hit), sugg: later(now.sugg, was.sugg), view: later(now.view, was.view) });
 }
+
+// view.json: the view the agent wants to show the user. Only a name from VIEWS. An old one is not followed any more.
+export type View = (typeof VIEWS)[number];
+export const goView = () => {
+  const v = readData<{ view: View; at: string }>("view.json");
+  return v && Date.now() - Date.parse(v.at) < 10 * 60_000 ? v : null;
+};
+export const setView = (view: View) => (working(), writeData("view.json", { view, at: new Date().toISOString() }));
 
 export const suggestions = () => readData<Suggestions>("suggestions.json") ?? { items: {} };
 export const setSuggestions = (value: Suggestions) => (working(), workShown(), writeData("suggestions.json", value));

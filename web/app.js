@@ -4,7 +4,7 @@
 import { createSetup } from "/setup.js";
 import { createTour } from "/tour.js";
 import { demoServer } from "/demo.js";
-import { PRICE, READ, BIG, MUTE, askCount, canRemove, money, needsConfirm, verb } from "/rules.js";
+import { PRICE, READ, VIEWS, BIG, MUTE, askCount, canRemove, money, needsConfirm, verb } from "/rules.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -1450,8 +1450,8 @@ function answered() {
 /** Results nobody asked for on this page: the user asked in the terminal. They open by themselves on the plain list;
  *  over a draft, open results or another view a message offers them instead. newsAt: the newest ones already handled.
  *  The server keeps it (shown.json), so a list that came before this page loaded is still news, and one shown before is not. */
-let newsAt = { hit: "", sugg: "" };
-const newest = () => ({ hit: searches[0]?.at ?? "", sugg: sugg.at ?? "" });
+let newsAt = { hit: "", sugg: "", view: "" };
+const newest = () => ({ hit: searches[0]?.at ?? "", sugg: sugg.at ?? "", view: LIVE.view?.at ?? "" });
 let newsKept = JSON.stringify(newsAt); // what the server has
 /** Saved once the user can see it: on the list view, where a message waits too, and in a tab that is not behind another. */
 function newsKeep() {
@@ -1463,15 +1463,31 @@ function newsKeep() {
 document.addEventListener("visibilitychange", newsKeep);
 /** After a load: only what came from the terminal is news, the newest first. Answers to asks from the page stay in Recent. */
 function newsLoad(state) {
-  const { hit, sugg: picks } = state.shown ?? newest(); // an older server does not say: nothing pops up
-  newsAt = { hit: hit > newsAt.hit ? hit : newsAt.hit, sugg: picks > newsAt.sugg ? picks : newsAt.sugg };
+  const { hit, sugg: picks, view = "" } = state.shown ?? newest(); // an older server does not say: nothing pops up
+  newsAt = { hit: hit > newsAt.hit ? hit : newsAt.hit, sugg: picks > newsAt.sugg ? picks : newsAt.sugg, view: view > newsAt.view ? view : newsAt.view };
   newsKept = JSON.stringify(newsAt);
+  // An address like /#selected opens that view, once: a later reload starts on the list as always.
+  const at = location.hash.slice(1);
+  const wanted = VIEWS.includes(at) && !(LIVE.view?.at > newsAt.view) ? at : "";
+  if (VIEWS.includes(at)) history.replaceState(null, "", location.pathname + location.search);
   news(true);
+  if (wanted) viewNow(wanted);
+}
+/** In the middle of something: a draft, an ask, setup or a dialog. */
+const inHand = () => S.ai === "busy" || $("q").value.trim() !== (S.mode === "hits" && S.hits ? asked(S.hits) : "") || !$("veil").hidden || document.querySelector(".shell").inert;
+const VIEW_NAME = { posts: "your posts", suggested: "Suggested", selected: "Selected", recent: "your recent lists", queue: "the queue", removed: "Removed" };
+/** The agent's open_view. It only navigates, and focus goes to the view's heading, never to a button. */
+function viewNow(v) {
+  if (inHand()) {
+    S.newView = v;
+    return notify({ t: `${Agent()} wants to show you ${VIEW_NAME[v]}.`, see: "Show", act: "seeview", stay: true });
+  }
+  acts.seeview(null, v);
 }
 function news(loaded) {
   const was = newsAt;
   const now = newest();
-  newsAt = { hit: now.hit > was.hit ? now.hit : was.hit, sugg: now.sugg > was.sugg ? now.sugg : was.sugg };
+  newsAt = { hit: now.hit > was.hit ? now.hit : was.hit, sugg: now.sugg > was.sugg ? now.sugg : was.sugg, view: now.view > was.view ? now.view : was.view };
   // Answers to this page's own ask are opened by answered(); cancelled ones stay in Recent.
   const mine = (ask) => ask && (loaded || ask === S.askId || S.dropped.has(ask));
   let hit = now.hit > was.hit && !mine(searches[0].ask) && searches[0].keys.length ? searches[0] : null;
@@ -1479,6 +1495,8 @@ function news(loaded) {
   if (loaded && !hit) hit = searches.find((s) => s.at > was.hit && !s.ask && s.keys.length) ?? null;
   if (loaded && hit && picks && now.sugg > hit.at) hit = null;
   newsKeep();
+  // The newest wins: a view asked for after a list opens over it.
+  if (now.view > was.view && now.view > (hit?.at ?? "") && !(picks && now.sugg > now.view)) return viewNow(LIVE.view.view);
   if (!hit && !picks) return;
   const free = S.view === "list" && S.mode === "all" && S.ai !== "busy" && !$("q").value.trim() && $("veil").hidden && !document.querySelector(".shell").inert;
   if (free) return hit ? openHits(hit) : acts.seesugg();
@@ -1936,6 +1954,19 @@ const acts = {
     if (S.ai === "busy") acts.stopfind();
     awClear();
     openHits(S.newHit);
+  },
+  seeview(_, v = S.newView) {
+    $("toast").hidden = true;
+    filters(false);
+    if (v === "queue") return acts.queue();
+    if (v === "removed") return acts.seeremoved();
+    if (v === "posts") S.tab = "tweets";
+    setMode({ selected: "sel", suggested: "sugg" }[v] ?? "all");
+    if (v !== "recent") return say(`${$("hList").textContent}. ${told}`);
+    if (!$("q").readOnly) $("q").value = ""; // Recent shows only over an empty box
+    $("q").focus();
+    openRecent();
+    if (!searches.length) $("rcT").textContent = "Nothing in Recent yet. Try asking";
   },
   seesugg() {
     $("toast").hidden = true;
@@ -2567,7 +2598,7 @@ async function tick() {
     if (state.auth.error === "denied") toast("You cancelled on X. Nothing changed.", true);
     else setupUI.authFailed(state.auth.error);
   }
-  const seen = JSON.stringify([state.marks, state.searches, state.suggestions, state.removed, state.x, state.queue, state.balance, state.max]);
+  const seen = JSON.stringify([state.marks, state.searches, state.suggestions, state.removed, state.x, state.queue, state.balance, state.max, state.view]);
   if (seen === lastLive) return popups(), answered();
   lastLive = seen;
   if (S.hits) S.hits = state.searches.find((s) => s.at === S.hits.at) ?? S.hits;

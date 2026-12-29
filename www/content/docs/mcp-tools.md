@@ -7,6 +7,7 @@ Your agent uses these for you; you never have to type them. None of them removes
 | Tool | Your agent can |
 |---|---|
 | `open_app` | open the page in your browser |
+| `open_view` | take you to a view, such as Selected or the queue |
 | `wait_for_feedback` | hear what you ask on the page |
 | `find_archives` | look for your archive in Downloads or Desktop |
 | `load_archive` | open the archive you chose |

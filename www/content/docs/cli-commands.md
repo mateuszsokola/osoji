@@ -11,6 +11,7 @@ Run each one as `npx -y osoji …`. None of them deletes anything from X.
 | `osoji find downloads desktop` | find the archive you downloaded from X |
 | `osoji load <zip or folder>` | open a specific archive |
 | `osoji open` | see your posts in the browser and remove them |
+| `osoji open --view selected` | go straight to one view |
 | `osoji summary` | count your posts per year, and what is ticked |
 | `osoji search "words"` | find posts |
 | `osoji mark <key>...` | tick up to one batch of posts; nothing is deleted yet |

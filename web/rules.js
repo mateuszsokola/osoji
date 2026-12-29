@@ -50,6 +50,9 @@ export const timeLeft = (t, total) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} left`;
 };
 
+/** The views an agent can open for the user (open_view), and the page's addresses: /#selected. */
+export const VIEWS = ["posts", "suggested", "selected", "recent", "queue", "removed"];
+
 /** X's prices: a removal, and the read that undoing a repost needs first (it looks up the original post). */
 export const PRICE = 0.01;
 export const READ = 0.005;
