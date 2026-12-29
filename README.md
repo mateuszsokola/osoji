@@ -6,7 +6,7 @@
 
 Bulk-remove your old posts, replies, reposts and likes from X. Your AI finds them, you pick what goes away, osoji removes it.
 
-![osoji: you ask, your agent finds old posts, you confirm and they are removed one by one](https://osoji.sh/demo.gif)
+![osoji: you ask your agent to sort your posts, the Cleanup page opens, you decide and confirm, and osoji removes them one by one](https://osoji.sh/cleanup.gif)
 
 ## What you need
 
