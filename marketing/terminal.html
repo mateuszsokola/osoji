@@ -48,7 +48,7 @@ const TERM = [
   [10.0, "ok", "Found 8 posts. They are open in osoji."],
 ];
 const found = CRYPTO.map((_, i) => `tweets:${90000 + i}`);
-const OUTRO = 23.6;
+const OUTRO = 26.6;
 const FOCUS = 13.2; // a click on the page brings it in front of the terminal
 let app;
 const queue = (left, done) => ({ keys: found.slice(done), now: left ? found[done] : null, left, done, gone: 0, failed: [], unexplained: 0, credits: null, kinds: left ? [{ kind: "posts", left, until: null, cap: false }] : [], paused: false, at: BASE + 19000, end: left ? null : app.win.Date.now() });
@@ -59,7 +59,8 @@ const DO = [
   [14.8, () => app.$("#pickAll").click()],
   [16.6, () => app.$("#toRemove").click()],
   [19.2, () => app.$("#remove").click()],
-  ...found.map((k, i) => [20.2 + i * 0.4, () => { app.state.queue = queue(found.length - i - 1, i + 1); app.state.removed = found.slice(0, i + 1); app.state.balance = { ...app.state.balance, total: +(9.42 - (i + 1) * 0.01).toFixed(2) }; }]),
+  [21.2, () => app.$(".qnav").click()],
+  ...found.map((k, i) => [22 + i * 0.45, () => { app.state.queue = queue(found.length - i - 1, i + 1); app.state.removed = found.slice(0, i + 1); app.state.balance = { ...app.state.balance, total: +(9.42 - (i + 1) * 0.01).toFixed(2) }; }]),
 ];
 const typing = [[17.6, 18.9, "#word", "DELETE", 8]];
 
@@ -72,15 +73,15 @@ async function render(t) {
   $("tlines").innerHTML = TERM.filter(([at]) => t >= at).map(([at, cls, text, cps]) => `<p class="${cls}">${cps ? typed(text, t, at, cps) : text}</p>`).join("") + busy;
   await play(app, t, DO, typing);
 }
-const PATH = [[11.2, [1180, 560]], [12.2, [1180, 560]], [13.0, [560, 480]], [14.5, "app #pickAll"], [15.2, "app #pickAll"], [16.4, "app #toRemove"], [16.8, "app #toRemove"], [17.4, "app #word"], [18.4, "app #word"], [19.0, "app #remove"], [19.5, "app #remove"], [20.4, [800, 520]]];
-const CLICKS = [13.2, 14.8, 16.6, 17.5, 19.2];
+const PATH = [[11.2, [1180, 560]], [12.2, [1180, 560]], [13.0, [560, 480]], [14.5, "app #pickAll"], [15.2, "app #pickAll"], [16.4, "app #toRemove"], [16.8, "app #toRemove"], [17.4, "app #word"], [18.4, "app #word"], [19.0, "app #remove"], [19.5, "app #remove"], [21.0, "app .qnav"], [21.4, "app .qnav"], [22.6, [1010, 700]]];
+const CLICKS = [13.2, 14.8, 16.6, 17.5, 19.2, 21.2];
 const HIDE_CURSOR = (t) => t < 11 || t > OUTRO;
 const CAPTIONS = [];
 (async () => {
   app = await App.mount($("app"), { items: sampleItems(), profile: SAMPLE, balance: { at: BASE, total: 9.42, prepaid: 9.42, free: 0, expires: null } });
   App.size(app, 1310, 819, 1440 / 1310);
   app.on["/api/queue/add"] = () => ((app.state.queue = queue(found.length, 0)), (app.state.marks = {}), { added: found.length, queue: app.state.queue, marks: {} });
-  Scene.start(26);
+  Scene.start(29);
 })();
 </script>
 </body>

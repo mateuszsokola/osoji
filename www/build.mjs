@@ -74,7 +74,7 @@ const GUIDES = [
     title: "Clean up X from your terminal",
     time: "5 minutes",
     count: "4 steps",
-    duration: "0:42",
+    duration: "0:47",
     published: "2026-12-29T08:40:00Z",
   },
 ];
@@ -438,7 +438,7 @@ const GUIDE_PAGES = {
 <li>Type <code class="cd">/osoji</code> in Claude Code, or say <code class="cd">open osoji</code> in Codex. The page opens in your browser.</li>
 <li>Go back to the terminal and say what you want gone. Long rules are fine.</li>
 <li>Look at the page. What your agent found opens there by itself.</li>
-<li>Tick the posts and press <b>Remove</b>. For more than 5, type <b>DELETE</b>.</li>
+<li>Tick the posts and press <b>Remove</b>. For more than 5, type <b>DELETE</b>. Press <b>See queue</b> to watch the progress.</li>
 </ol>
 <div class="stack" style="gap:16px">${callout("note", "Need a prompt to start from?", 'Copy one from <a class="u" href="/docs/ask-in-the-terminal#use-a-long-prompt">Use osoji from the terminal</a>.')}${callout("warn", "Keep the terminal open", "The page needs your agent running.")}</div>`,
     aside:
