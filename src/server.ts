@@ -8,7 +8,7 @@ import { accountId, archive } from "./archive.ts";
 import { checkTicked } from "./alive.ts";
 import { lastFor, logRemoval, removed, removedList, sourceOf, upgradeLog } from "./removed.ts";
 import { addToQueue, awayNews, checkCredits, closeQueue, goneOnX, kick, kindOf, pauseQueue, queue, queueActive, queueState, recoverQueue, removeKey, resumeCredits, seenNow, stopQueue, takeOut, watchCredits } from "./queue.ts";
-import { agentState, ask, endSession, forgetSearches, listening, pageHere, searches, steps, suggestions, takeBack } from "./chat.ts";
+import { agentState, ask, endSession, forgetSearches, listening, pageHere, searches, steps, suggestions, takeBack, work } from "./chat.ts";
 import { ASK_MAX } from "../web/rules.js";
 import { BUILD, PORT, batchSize, dryRun, forgetClientId, saveConfig } from "./config.ts";
 import { changeMarks, marks } from "./marks.ts";
@@ -73,6 +73,7 @@ const liveState = () => ({
   marks: marks(),
   searches: searches(),
   steps: steps(),
+  work: work(),
   suggestions: suggestions(),
   removed: removed(),
   queue: queueState(),

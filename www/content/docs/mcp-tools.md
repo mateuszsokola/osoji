@@ -13,6 +13,7 @@ Your agent uses these for you; you never have to type them. None of them removes
 | `archive_summary` | count your posts per year |
 | `search_tweets` | search your archive |
 | `show_results` | put matches on the page for you to read |
+| `report_progress` | show on the page what it is doing |
 | `suggest` | suggest posts, each with a short reason |
 | `mark_for_removal` | tick up to one batch of posts |
 | `unmark` | untick posts |

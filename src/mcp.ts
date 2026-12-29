@@ -102,6 +102,16 @@ export async function runMcp() {
     async ({ seconds }) => reply(await cmd.poll(seconds, { name: server.server.getClientVersion()?.name, pid: process.pid })),
   );
 
+  server.registerTool(
+    "report_progress",
+    {
+      description: "Show on the osoji page what you are doing for something the user asked in the terminal. Without it the page looks idle while you read or think. Call it before you start, at each new step, and after each part when you go through many posts (with done and total). Call it with finished when done. Not needed for an ask from the page that you answer with a quick search.",
+      inputSchema: { doing: z.string().max(80).optional().describe("A few plain words, e.g. 'Reading your replies'. No post text"), done: z.number().int().min(0).optional().describe("Posts done so far"), total: z.number().int().min(1).optional().describe("Posts to go through"), finished: z.boolean().optional() },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    (args) => safe(() => cmd.progress(args)),
+  );
+
   const askId = z.number().int().optional().describe("The ask id from wait_for_feedback, when answering one");
 
   server.registerTool(

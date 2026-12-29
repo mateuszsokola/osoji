@@ -30,6 +30,7 @@ export const listening = () => Date.now() - agent().heard < 5000;
 
 /** Asks the agent has not seen yet; also records that it is listening. */
 export function receive(who: { pid?: number; name?: string } = {}): Ask[] {
+  endWork();
   const state = agent();
   const fresh = asks().filter((a) => a.id > state.seen);
   writeData("agent.json", { ...state, seen: fresh.at(-1)?.id ?? state.seen, heard: Date.now(), pid: who.pid, name: who.name ?? state.name, stopped: false });
@@ -107,6 +108,7 @@ export const searches = () => readData<Search[]>("searches.json") ?? [];
 export function addSearch(search: Search) {
   const prompt = search.ask ? asks().find((a) => a.id === search.ask)?.text : undefined;
   working();
+  workShown();
   const next = { ...search, ...(prompt && { prompt }) };
   const rest = searches().filter((s) => s.query.toLowerCase() !== next.query.toLowerCase());
   writeData("searches.json", [next, ...rest].slice(0, 10));
@@ -125,10 +127,40 @@ export const steps = () => readData<{ ask: number; steps: Step[] }>("steps.json"
 /** Logs one search against the newest ask the agent received. */
 export function logStep(step: Step) {
   working();
+  noteWork(`Searched \u201c${step.query}\u201d`);
   const ask = agent().seen;
   const now = steps();
   writeData("steps.json", { ask, steps: now.ask === ask ? [...now.steps, step].slice(-100) : [step] });
 }
 
+// work.json: what the agent is doing for something asked in its terminal, so the page does not look idle meanwhile.
+// said: the agent's own words (report_progress). Otherwise osoji only knows its last tool call. until: without news by then, the page stops showing it.
+export type Work = { doing: string; done?: number; total?: number; start: number; until: number; said?: boolean };
+const SAID_MS = 10 * 60_000; // reading a lot of posts takes minutes without any osoji call
+const CALL_MS = 90_000;
+const SHOWN_MS = 30_000; // after a result: more may come, or it was the last one
+export const work = () => {
+  const w = readData<Work | null>("work.json");
+  return w && w.until > Date.now() ? w : null;
+};
+/** The agent says what it is doing. */
+export function reportWork(doing: string, done?: number, total?: number) {
+  working();
+  writeData("work.json", { doing, done, total, start: work()?.start ?? Date.now(), until: Date.now() + SAID_MS, said: true });
+}
+/** An osoji tool was used: a sign of work, but it never replaces the agent's own words. */
+export function noteWork(doing: string) {
+  const w = work();
+  if (!w?.said) writeData("work.json", { doing, start: w?.start ?? Date.now(), until: Date.now() + CALL_MS });
+}
+const workShown = () => {
+  const w = work();
+  if (w) writeData("work.json", { ...w, until: Math.min(w.until, Date.now() + SHOWN_MS) });
+};
+/** Done, or the agent listens to the page again. */
+export const endWork = () => {
+  if (readData("work.json")) writeData("work.json", null);
+};
+
 export const suggestions = () => readData<Suggestions>("suggestions.json") ?? { items: {} };
-export const setSuggestions = (value: Suggestions) => (working(), writeData("suggestions.json", value));
+export const setSuggestions = (value: Suggestions) => (working(), workShown(), writeData("suggestions.json", value));

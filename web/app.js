@@ -497,6 +497,24 @@ function awTick(on) {
     else $("aw").querySelector(".awt")?.replaceChildren(clock(t));
   }, 1000);
 }
+/** Work asked for in the terminal (GET /api/live > work). The page's own asks have their own view in the box. */
+let TW = null;
+function drawWork() {
+  const w = S.ai === "busy" || S.lost ? null : TW;
+  const el = $("tw");
+  if (!w) return el.hidden || ((el.hidden = true), (el.innerHTML = ""));
+  const n = w.total ? `${fmt(Math.min(w.done ?? 0, w.total))} of ${fmt(w.total)}` : w.done ? fmt(w.done) : "";
+  const pct = w.total ? Math.min(100, ((w.done ?? 0) / w.total) * 100) : 0;
+  const at = clock(Math.max(0, Math.floor((Date.now() - w.start) / 1000)));
+  const html = `<div class="twhead"><span class="awspin" aria-hidden="true"></span><strong>${esc(Agent())} is working</strong><span class="awt" role="timer" aria-label="Time"></span></div><span class="twdo muted">${esc(w.doing)}${n ? ` \u00b7 ${n}` : ""}</span>${w.total ? `<div class="track" role="progressbar" aria-label="${esc(w.doing)}" aria-valuemin="0" aria-valuemax="${w.total}" aria-valuenow="${Math.min(w.done ?? 0, w.total)}"><div class="fill" style="width:${pct}%"></div></div>` : ""}`;
+  // Only a change redraws, so the ring keeps turning.
+  if (drawWork.was !== html || el.hidden) el.innerHTML = drawWork.was = html;
+  el.querySelector(".awt").textContent = at;
+  if (el.hidden) say(`${Agent()} is working. ${w.doing}`);
+  el.hidden = false;
+}
+setInterval(drawWork, 1000);
+
 function awStart() {
   awClear();
   S.aw = { agent: Agent(), start: Date.now(), steps: [], end: "" };
@@ -2514,7 +2532,10 @@ async function tick() {
   awLive(state); // before lose(), so the last searches still show when the agent is gone
   // An agent that stopped listening can still be asked in its terminal, so only setup, which needs it, stops for that.
   lose(state.agent?.gone ? "gone" : state.agent?.idle && setupUI.active() ? "idle" : false);
-  $("q").placeholder = state.agent?.idle ? `Ask in ${AGENT}, results open here` : "What posts should I find?";
+  if (TW && !state.work) say(`${Agent()} finished`);
+  TW = state.work ?? null;
+  drawWork();
+  $("q").placeholder = TW ? `${Agent()} is busy, results open here` : state.agent?.idle ? `Ask in ${AGENT}, results open here` : "What posts should I find?";
   if (state.loaded !== D.items.length) return load(); // the agent loaded an archive
   if (setupUI.active()) {
     apply(state);
