@@ -1,0 +1,87 @@
+<!doctype html>
+<!-- The "Use osoji from the terminal" guide: a terminal window over the real page (app.js runs web/ with a made-up server).
+     The answer has no ask id, so the page opens it by itself, as it does for a user. Sample data only.
+     Render: node marketing/site-videos.mjs terminal. Frames must be asked for in order, because clicks change the page. -->
+<html lang="en" data-look="dark">
+<head>
+<meta charset="utf-8">
+<title>osoji from the terminal</title>
+<link rel="stylesheet" href="scene.css">
+<style>
+.stage{position:absolute;inset:0;background:#000}
+#desk{background:#05070a}
+#term{position:absolute;left:770px;top:70px;width:640px;height:560px;border:1px solid #3a4045;border-radius:16px;background:#0b0d11;box-shadow:0 30px 90px rgba(0,0,0,.8);overflow:hidden;font:19px/29px ui-monospace,SFMono-Regular,Menlo,monospace}
+.tbody{padding:22px 26px}
+.tbody p{white-space:pre-wrap;margin:0 0 14px}
+.tbody .step{margin:0 0 4px}
+#outro{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
+#outro h1{font:400 84px/88px "Instrument Serif",serif;margin:0;display:flex;align-items:center;gap:20px}
+#outro p{font-size:28px;color:#8f9ba5;margin:0}
+#outro code{font:26px ui-monospace,Menlo,monospace;padding:16px 28px;border:1px solid #3a4045;border-radius:14px;color:#6bc1f8}
+@font-face{font-family:"Instrument Serif";src:url(../web/fonts/instrument-serif.woff2) format("woff2")}
+</style>
+</head>
+<body>
+<div class="stage" id="app"></div>
+<div class="stage" id="desk"></div>
+<div id="term"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="tdim" style="margin-left:12px;font-size:16px">claude</span></div><div class="tbody" id="tlines"></div></div>
+<div class="stage" id="outro">
+  <h1><img src="../web/logo.svg" width="96" height="96" alt="">osoji</h1>
+  <p>Ask in your terminal. Pick on the page.</p>
+  <code>npx osoji install</code>
+</div>
+<div class="cap" id="cap"><span class="capn" id="capn"></span><span id="capt"></span></div>
+<div class="ring" id="ring"></div>
+<svg class="cursor" id="cursor" viewBox="0 0 24 24"><path d="M4 2l15 11-6.5 1 4 7.5-3 1.5-4-7.5L4 20z" fill="#fff" stroke="#000" stroke-width="1.3" stroke-linejoin="round"/></svg>
+<script src="scene.js"></script>
+<script src="app.js"></script>
+<script>
+const PROMPT = "Find my old crypto takes.\n  Keep: posts about my work.\n  Remove: hype and price talk.";
+// [second, class, text, letters a second when typed]
+const TERM = [
+  [0.4, "you", "> /osoji", 9],
+  [1.8, "ok", "osoji is open in your browser."],
+  [2.7, "you", "> " + PROMPT, 22],
+  [7.2, "tdim step", "Searched “bitcoin”, 5 posts"],
+  [8.0, "tdim step", "Searched “to the moon, hodl”, 2 posts"],
+  [8.8, "tdim", "Searched “NFT, JPEG, DeFi”, 4 posts"],
+  [10.0, "ok", "Found 8 posts. They are open in osoji."],
+];
+const found = CRYPTO.map((_, i) => `tweets:${90000 + i}`);
+const OUTRO = 23.6;
+const FOCUS = 13.2; // a click on the page brings it in front of the terminal
+let app;
+const queue = (left, done) => ({ keys: found.slice(done), now: left ? found[done] : null, left, done, gone: 0, failed: [], unexplained: 0, credits: null, kinds: left ? [{ kind: "posts", left, until: null, cap: false }] : [], paused: false, at: BASE + 19000, end: left ? null : app.win.Date.now() });
+
+// What happens when: each runs once, in order.
+const DO = [
+  [10.6, () => app.state.searches.unshift({ query: "Old crypto takes", keys: found, at: new Date(BASE).toISOString() })],
+  [14.8, () => app.$("#pickAll").click()],
+  [16.6, () => app.$("#toRemove").click()],
+  [19.2, () => app.$("#remove").click()],
+  ...found.map((k, i) => [20.2 + i * 0.4, () => { app.state.queue = queue(found.length - i - 1, i + 1); app.state.removed = found.slice(0, i + 1); app.state.balance = { ...app.state.balance, total: +(9.42 - (i + 1) * 0.01).toFixed(2) }; }]),
+];
+const typing = [[17.6, 18.9, "#word", "DELETE", 8]];
+
+async function render(t) {
+  show($("desk"), t < 1.8);
+  show($("term"), t < FOCUS);
+  $("outro").style.opacity = clamp((t - OUTRO) / 0.4);
+  show($("outro"), t >= OUTRO);
+  const busy = t >= 6.8 && t < 10 ? '<p class="tdim">Working…</p>' : "";
+  $("tlines").innerHTML = TERM.filter(([at]) => t >= at).map(([at, cls, text, cps]) => `<p class="${cls}">${cps ? typed(text, t, at, cps) : text}</p>`).join("") + busy;
+  await play(app, t, DO, typing);
+}
+const PATH = [[11.2, [1180, 560]], [12.2, [1180, 560]], [13.0, [560, 480]], [14.5, "app #pickAll"], [15.2, "app #pickAll"], [16.4, "app #toRemove"], [16.8, "app #toRemove"], [17.4, "app #word"], [18.4, "app #word"], [19.0, "app #remove"], [19.5, "app #remove"], [20.4, [1010, 640]]];
+const CLICKS = [13.2, 14.8, 16.6, 17.5, 19.2];
+const HIDE_CURSOR = (t) => t < 11 || t > OUTRO;
+const CAPTIONS = [];
+(async () => {
+  app = await App.mount($("app"), { items: sampleItems(), profile: SAMPLE, balance: { at: BASE, total: 9.42, prepaid: 9.42, free: 0, expires: null } });
+  App.size(app, 1310, 819, 1440 / 1310);
+  app.on["/api/queue/add"] = () => ((app.state.queue = queue(found.length, 0)), (app.state.marks = {}), { added: found.length, queue: app.state.queue, marks: {} });
+  Scene.start(26);
+})();
+</script>
+</body>
+</html>

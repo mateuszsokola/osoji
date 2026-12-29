@@ -8,6 +8,8 @@ You need osoji 0.5.0 or newer, with your archive loaded. New here? Start with [I
 
 ## Ask in four steps
 
+Prefer to watch? The [terminal guide](/guides/from-the-terminal) shows every step in a short video.
+
 1. Type `/osoji` in Claude Code, or say `open osoji` in Codex. The page opens in your browser.
 2. Go back to the terminal and type what you want to find, like “find my old crypto takes”.
 3. Look at the page. The results open there by themselves. If you were in the middle of something, press **Show** in the message.

@@ -8,7 +8,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 const TEMPLATE = pathToFileURL(path.join(import.meta.dirname, "cover-template.html")).href;
-const SYMBOLS = ["raccoon", "archive", "key", "sweep", "play", "book", "pen", "tag", "mail", "shield"];
+const SYMBOLS = ["raccoon", "archive", "key", "sweep", "play", "book", "pen", "tag", "mail", "shield", "terminal"];
 const COLORS = ["blue", "gold", "green", "rose"];
 
 function findChrome() {

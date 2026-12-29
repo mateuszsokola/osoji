@@ -31,7 +31,7 @@ To look at one by hand, open `cover-template.html?format=og&title=Contact&symbol
 | `title` | Page title. In covers `\|` starts a new line |
 | `label` | Docs only: `Docs / Trust` |
 | `tag`, `date` | Posts only: `Release` or `Essay`, `2026-12-21` |
-| `symbol` | `raccoon` `archive` `key` `sweep` `play` `book` `pen` `tag` `mail` `shield` |
+| `symbol` | `raccoon` `archive` `key` `sweep` `play` `book` `pen` `tag` `mail` `shield` `terminal` |
 | `color` | `blue` `gold` `green` `rose` |
 | `theme` | `dark` `light` `bold` |
 
@@ -44,6 +44,7 @@ To look at one by hand, open `cover-template.html?format=og&title=Contact&symbol
 | Export X archive | archive | blue | cover: `Export\|X archive` |
 | X API Client ID | key | gold | cover: `Get a\|Client ID` |
 | First batch | sweep | green | cover: `Remove\|a batch` |
+| From the terminal | terminal | rose | cover: `From the\|terminal` |
 | Docs pages | book | blue | label |
 | Posts, every post | pen | rose | tag and date on posts |
 | Changelog | tag | green | |

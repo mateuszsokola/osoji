@@ -13,11 +13,12 @@ srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,director
 # scene: [second, file name, what to outline, x, y, width, height]
 S={'x-archive':[[3.6,'archive-1-find','#dlRow',594,80,632,340],[7.0,'archive-2-request','#req',594,80,632,240],[11.9,'archive-3-download','#req',594,80,632,240],[19.7,'archive-4-load','app [data-ob=load]',348,80,632,340]],
 'x-api':[[3.4,'client-id-3-credits','#pay',399,284,640,300],[6.5,'client-id-2-create-app','#createGo',400,263,640,340],[14.9,'client-id-4-settings','#save',340,104,800,590],[16.4,'client-id-5-copy','#copy',362,282,716,300]],
-'demo':[[5.2,'first-batch-2-ask','app #findB',309,0,702,439],[11.2,'first-batch-3-tick','app #toRemove',309,460,702,439],[13.7,'first-batch-4-delete','app #remove',398,246,640,400]]}
+'demo':[[5.2,'first-batch-2-ask','app #findB',309,0,702,439],[11.2,'first-batch-3-tick','app #toRemove',309,460,702,439],[13.7,'first-batch-4-delete','app #remove',398,246,640,400]],
+'terminal':[[6.7,'terminal-2-ask','#tlines p:nth-child(3)',770,70,640,340],[11.0,'terminal-3-open','app .seg.on',290,0,1134,709],[16.0,'terminal-4-tick','app #toRemove',309,460,702,439]]}
 MARK='''(s)=>{const a=s.startsWith("app "),e=a?App.current.$(s.slice(4)):document.querySelector(s);if(!e)return "MISSING "+s;
-const k=a?App.current.scale:1,f=a?App.current.frame.getBoundingClientRect():{left:0,top:0},r=e.getBoundingClientRect(),full=s==="#dlRow",p=full?-3:5;
+const k=a?App.current.scale:1,f=a?App.current.frame.getBoundingClientRect():{left:0,top:0},r=e.getBoundingClientRect(),full=s==="#dlRow",tall=r.height*k>70,p=full?-3:tall?10:5;
 const m=document.createElement("div");m.id="mark";const h=r.height*k+2*p;
-m.style.cssText=`position:absolute;z-index:99;box-sizing:border-box;border:3px solid #1d9bf0;left:${f.left+r.left*k-p}px;top:${f.top+r.top*k-p}px;width:${r.width*k+2*p}px;height:${h}px;border-radius:${full?10:h/2}px`;
+m.style.cssText=`position:absolute;z-index:99;box-sizing:border-box;border:3px solid #1d9bf0;left:${f.left+r.left*k-p}px;top:${f.top+r.top*k-p}px;width:${r.width*k+2*p}px;height:${h}px;border-radius:${full||tall?10:h/2}px`;
 document.body.append(m);document.getElementById("cursor").style.display=document.getElementById("ring").style.display="none";return "ok"}'''
 with sync_playwright() as p:
     br=p.chromium.launch()

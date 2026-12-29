@@ -1,7 +1,7 @@
 // Renders the guide videos on osoji.sh from the scenes in this folder, with the close-up camera (closeup.js):
 // site/media/<scene>.webm (VP9) and .mp4 (H.264), 1920x1200, 30 frames a second, no sound, and .gif (when no video plays).
 // The length follows from the cursor's pace; it is printed, and goes in `duration` in www/build.mjs.
-//   node marketing/site-videos.mjs                        # all three, side by side
+//   node marketing/site-videos.mjs                        # all four, side by side
 //   node marketing/site-videos.mjs x-api                  # one
 //   node marketing/site-videos.mjs x-api --stills 2,5,9 <folder>   # only these seconds of the video, as PNG
 // Needs: a local Chrome (CHROME=<path> for another one) and ffmpeg. No dependencies. Run from the repo root.
@@ -17,7 +17,7 @@ const FPS = 30;
 // [scene seconds shown, scene seconds per second of video, seconds of intro, address typed in the intro]: slower than the
 // README GIFs, so people can read along. closeup.js adds time where the cursor needs it.
 // x-archive stops when the zip is in Downloads, before the terminal.
-const SCENES = { "x-archive": [13.8, 0.77, 3, "x.com"], "x-api": [28, 0.63, 4, "developer.x.com"], demo: [23.5, 0.78, 0, ""] };
+const SCENES = { "x-archive": [13.8, 0.77, 3, "x.com"], "x-api": [28, 0.63, 4, "developer.x.com"], demo: [23.5, 0.78, 0, ""], terminal: [25.6, 0.72, 0, ""] };
 const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp" };
 
