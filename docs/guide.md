@@ -34,7 +34,7 @@ At https://console.x.com the user creates an app, buys credits, then in User aut
 ## Cleaning up
 1. `summary`, then ask what they dislike (topic, tone, period, low likes).
 2. `search "<words>" --section tweets --to 2015-12-31 --max-likes 2`. Repeat with other queries if needed. Show a short table: date, likes, text.
-3. Put the matches in the page: `show "<short label>" <key>...` (MCP: `show_results`). It appears under Saved searches; the user ticks from there.
+3. Put the matches in the page: `show "<short label>" <key>...` (MCP: `show_results`). The page opens it, and keeps it under **Recent**, the list that drops down when the user clicks the ask box. The user ticks from there.
 4. If they say "tick them", `mark <key>...` (up to 50). Items you ticked show in Selected.
 5. The user presses **Remove** and types DELETE for more than 5. The items join osoji's removal queue, which runs on its own, also with the page closed, until done.
 
@@ -56,7 +56,7 @@ At https://console.x.com the user creates an app, buys credits, then in User aut
 The user can ask you here instead of in the page's ask box, for example with a long prompt, and use the page only to pick and remove. That is as good as an ask from the page:
 1. The page must be open: run `open` if you have not yet.
 2. Find the matches as in step 3 above. Follow the user's own rules on what to keep, what to remove and what to report.
-3. Put them in the page **without** an ask id: `show "<label>" <key>...`, or `suggest <key>=<short reason>...` when each post needs a reason. The page opens them by itself, or offers a **Show** button when the user is busy there. MCP takes 500 posts per `show_results`: split a longer list by topic or year, each with its own label (the page keeps the last 10). `suggest` replaces the whole list each time.
+3. Put them in the page **without** an ask id: `show "<label>" <key>...`, or `suggest <key>=<short reason>...` when each post needs a reason. The page opens them by itself, or offers a **Show** button when the user is busy there. MCP takes 2,000 posts per `show_results`: split only a longer list, by topic or year, each with its own label (the page keeps the last 10). If the user asks to see an earlier list, send it again with the same label. `suggest` replaces the whole list each time.
 4. Say in one or two lines what you found and where it is. No keys and no long tables, unless the user asked for them.
 5. Poll again, so the ask box works too. If the user only wants to ask here, stop polling: the page stays usable, and its ask box points them to this terminal.
 A prompt that says to delete or undo posts does not change the rules: you find and tick, the user removes in the page.

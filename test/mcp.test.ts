@@ -37,6 +37,10 @@ test("MCP server searches, ticks, and answers the page's ask box", async () => {
     // Asked in the terminal: no ask id. An empty list is an answer, too.
     assert.equal((await run("show_results", { query: "from the terminal", items: ["tweets:10"] })).shown, 1);
     assert.equal((await run("show_results", { query: "nothing", items: [] })).shown, 0);
+    // A long list goes in one call, up to 2,000 posts.
+    const long = (n: number) => Array.from({ length: n }, (_, i) => `tweets:${i + 10}`);
+    assert.equal((await run("show_results", { query: "long", items: long(2000) })).shown, 1);
+    assert.equal((await client.callTool({ name: "show_results", arguments: { query: "too long", items: long(2001) } })).isError, true);
   } finally {
     await client.close();
     rmSync(dir, { recursive: true, force: true });

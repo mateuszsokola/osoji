@@ -90,13 +90,13 @@ export function listMarked(limit = 30, offset = 0) {
   return { total: found.length, items: found.slice(offset, offset + limit).map((i) => row(i, marked)) };
 }
 
-/** Shows search results in the page as a saved search. `ask` is the id from poll, when answering the ask box; without it (asked in the terminal) the page opens the result by itself. */
+/** Shows search results in the page and keeps them under Recent, the list under its ask box. `ask` is the id from poll, when answering the ask box; without it (asked in the terminal) the page opens the result by itself. */
 export function showResults(query: string, keys: string[], ask?: number) {
   needData();
   const have = known();
   const good = [...new Set(keys)].filter((k) => have.has(k));
   addSearch({ ask, query: query.trim().slice(0, 120) || "Search", keys: good, at: new Date().toISOString() });
-  return { shown: good.length, unknown: keys.filter((k) => !have.has(k)), where: `${APP_URL} (saved searches)` };
+  return { shown: good.length, unknown: keys.filter((k) => !have.has(k)), where: `${APP_URL} (also under Recent: click the ask box)` };
 }
 
 /** Replaces the page's "Suggested" list. Each reason is a short label, e.g. "Near-duplicate". */
