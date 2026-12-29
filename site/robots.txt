@@ -27,4 +27,3 @@ User-agent: PerplexityBot
 Allow: /
 
 Sitemap: https://osoji.sh/sitemap.xml
-Sitemap: https://osoji.sh/sitemap-videos.xml

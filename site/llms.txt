@@ -11,6 +11,7 @@
 ## How it works
 
 - Data comes from the user's X archive (X needs about 24 hours to prepare it). The agent finds the zip, loads it, searches and ticks posts.
+- The user can ask on the osoji page or in the agent's terminal. What the agent finds opens on the page either way, and long prompts are fine.
 - The user confirms every removal on the osoji page (typing DELETE for more than 5). Then osoji removes the posts in the background, up to 50 per confirm. The CLI and MCP server never delete from X.
 - An AI with full control of the computer could still skip osoji and delete posts on its own. osoji can't stop that.
 - Removal uses the X API: about $0.01 per post paid to X, up to 50 per batch.

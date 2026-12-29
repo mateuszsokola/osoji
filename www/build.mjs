@@ -689,11 +689,12 @@ function build() {
   for (const [from, to, title] of MOVED)
     writeFileSync(path.join(OUT, `${from}.html`), `<!DOCTYPE html>\n<meta charset="utf-8">\n<title>${title} · osoji</title>\n<link rel="canonical" href="${URL_}${to}">\n<meta property="og:title" content="${title} · osoji">\n${shareTags(to, title)}\n<meta http-equiv="refresh" content="0; url=${to}">\n<a href="${to}">${title}</a>\n`);
   const urls = [...pages.filter((p) => p.url !== "/404").map((p) => p.url), "/llms.txt"];
-  // Two files, so Search Console counts pages and videos apart. robots.txt names both.
+  // sitemap.xml lists the other two, so Search Console counts pages and videos apart.
   const sitemap = (file, list, space = "", more = () => "") =>
     writeFileSync(path.join(OUT, file), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"${space}>\n${list.map((u) => `  <url>\n    <loc>${URL_}${u}</loc>\n    <lastmod>${lastmod(u).slice(0, 10)}</lastmod>${more(u)}\n  </url>`).join("\n")}\n</urlset>\n`);
-  sitemap("sitemap.xml", urls);
+  sitemap("sitemap-pages.xml", urls);
   sitemap("sitemap-videos.xml", GUIDES.map((g) => `/guides/${g.slug}`), ' xmlns:video="http://www.google.com/schemas/sitemap-video/1.1"', videoEntry);
+  writeFileSync(path.join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["sitemap-pages.xml", "sitemap-videos.xml"].map((file) => `  <sitemap>\n    <loc>${URL_}/${file}</loc>\n  </sitemap>`).join("\n")}\n</sitemapindex>\n`);
   const images = pages
     .filter((p) => p.url !== "/404")
     .map((p) => ({ file: path.join(ROOT, "site", ogPath(p.url)), title: p.title, symbol: "raccoon", color: "blue", ...p.og }));
