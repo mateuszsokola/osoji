@@ -18,7 +18,7 @@ Describe the topic or the tone, like “posts where I sound angry” or “my ta
 
 ## Ask in the terminal instead
 
-You don’t have to use the ask box. Type your request in Claude Code or Codex, and what it finds opens on the page. Then use the page only to pick and remove.
+You don’t have to use the ask box. Type your request in Claude Code or Codex, and what it finds opens on the page. Then use the page only to pick and remove. See [Use osoji from the terminal](/docs/ask-in-the-terminal).
 
 ## Long prompts
 
