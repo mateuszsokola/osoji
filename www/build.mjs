@@ -21,7 +21,7 @@ const HOME_HEADING = "5,000 tweets. Which old takes must go?";
 
 const DOCS = [
   ["Start", ["How it works", "Installation", "Troubleshooting"]],
-  ["Use", ["Open osoji", "Ask AI and select", "Ask in the terminal", "Bulk remove old X posts"]],
+  ["Use", ["Open osoji", "Ask AI and select", "Ask in the terminal", "Sort all your posts", "Bulk remove old X posts"]],
   ["Reference", ["CLI commands", "MCP tools", "Limits and cost"]],
 ];
 
@@ -80,6 +80,12 @@ const GUIDES = [
 ];
 
 const CHANGES = [
+  {
+    version: "0.6.0",
+    date: "2026-12-29",
+    post: "/posts/v0-6-0",
+    changes: ["Cleanup page: your agent sorts your posts, you decide", "Remove from the terminal: see the cost, then type `DELETE` to confirm", "Set your own batch size. Above 50, osoji warns you first", "Your agent can open the right view for you, such as Selected", "The page shows what your agent is doing when you ask in the terminal", "One list holds up to 2,000 posts", "Lists sent while the page is loading now open"],
+  },
   {
     version: "0.5.0",
     date: "2026-12-29",
@@ -269,7 +275,7 @@ const pager = (label, previous, next) =>
 const read = (file) => frontMatter(readFileSync(path.join(import.meta.dirname, "content", file), "utf8"));
 const docs = DOCS.flatMap(([group, titles]) => titles.map((name) => ({ group, ...read(`docs/${slug(name)}.md`), name, url: `/docs/${slug(name)}` })));
 /** Newest first, as the list shows them. Previous and next go from the oldest. */
-const posts = ["v0-5-0", "v0-4-0", "v0-3-0", "v0-2-1", "v0-2-0"].map((s) => {
+const posts = ["v0-6-0", "v0-5-0", "v0-4-0", "v0-3-0", "v0-2-1", "v0-2-0"].map((s) => {
   const p = read(`posts/${s}.md`);
   return { slug: s, ...p, date: p.date.slice(0, 10), published: p.date }; // pages show the day, search engines get the time
 });

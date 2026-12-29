@@ -38,11 +38,11 @@ Remove:
 - reposts that say nothing about me
 
 Judge by meaning, not only by keywords.
-Show what to remove on the osoji page, one list per topic.
-Put posts you are not sure about in a list called "Check".
+Show the result on the osoji Cleanup page, with a reason for each post.
+Leave the ones you are not sure about to me.
 ```
 
-A big archive takes a while. Ask for one topic or one year at a time to see results sooner.
+A big archive takes a while. Ask for one topic or one year at a time to see results sooner. [Sort all your posts](/docs/sort-all-your-posts) shows what you get.
 
 ## Find your lists again
 

@@ -28,9 +28,11 @@ Have detailed rules about what to keep and what to remove? Paste them all, up to
 
 Ask “What should I remove?” and look at the Suggested list. Each post comes with a short reason, such as Near-duplicate or Out of date.
 
+Want every post checked? [Sort all your posts](/docs/sort-all-your-posts) into keep, remove and your call.
+
 ## Select what goes
 
-Tick posts on the page, or ask your agent to tick them for you. Either way they appear under Selected, where you can read them once more. One batch holds up to 50.
+Tick posts on the page, or ask your agent to tick them for you. Either way they appear under Selected, where you can read them once more. One batch holds up to 50, unless you change it.
 
 ![Two ticked posts, and the bar under the list that says 8 selected of 50](/media/steps/first-batch-3-tick.webp 1404x878)
 
