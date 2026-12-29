@@ -13,10 +13,11 @@ Run each one as `npx -y osoji …`. None of them deletes anything from X.
 | `osoji open` | see your posts in the browser and remove them |
 | `osoji summary` | count your posts per year, and what is ticked |
 | `osoji search "words"` | find posts |
-| `osoji mark <key>...` | tick up to 50 posts; nothing is deleted yet |
+| `osoji mark <key>...` | tick up to one batch of posts; nothing is deleted yet |
 | `osoji unmark <key>...` | untick posts |
 | `osoji marked` | check what is ticked now, and who ticked it |
 | `osoji setup --client-id <id>` | save your X Client ID without the page |
+| `osoji setup --batch-size <n>` | remove more or fewer than 50 posts per confirm |
 | `osoji setup --dry-run` | practise: removal is only simulated |
 | `osoji setup --live` | go back to real removal |
 | `osoji guide` | read the instructions your agent follows |

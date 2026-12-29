@@ -42,7 +42,7 @@ if (!process.env.OSOJI_HOME && !existsSync(HOME) && existsSync(OLD_HOME)) {
   if (existsSync(file)) writeFileSync(file, readFileSync(file, "utf8").split(OLD_HOME).join(HOME), { mode: 0o600 });
 }
 export const CONFIG = path.join(HOME, "config.env");
-export const KEYS = ["ARCHIVE_DIR", "X_CLIENT_ID", "DRY_RUN"] as const;
+export const KEYS = ["ARCHIVE_DIR", "X_CLIENT_ID", "DRY_RUN", "BATCH_SIZE"] as const;
 
 const fromFile = new Set<string>();
 const read = (): Record<string, string | undefined> => (existsSync(CONFIG) ? parseEnv(readFileSync(CONFIG, "utf8")) : {});
@@ -73,6 +73,14 @@ export function saveConfig(changes: Partial<Record<(typeof KEYS)[number], string
 
 /** The archive folder. Read from config.env each time, so the web server sees an archive the agent loads later. */
 export const archiveDir = () => (pinned.has("ARCHIVE_DIR") ? process.env.ARCHIVE_DIR : (read().ARCHIVE_DIR ?? process.env.ARCHIVE_DIR));
+
+/** X allows about 50 deletions per 15 minutes, so one batch is 50 unless the user changes it. */
+export const DEFAULT_BATCH = 50;
+/** At most this many items per batch, so per confirm. Read from config.env each time: the user can change it while the web server runs. */
+export const batchSize = () => {
+  const n = Number(pinned.has("BATCH_SIZE") ? process.env.BATCH_SIZE : read().BATCH_SIZE);
+  return Number.isSafeInteger(n) && n > 0 ? n : DEFAULT_BATCH;
+};
 
 // Removal is real once X is connected. DRY_RUN=1 only simulates it: for tests and trying the app out.
 export const dryRun = () => process.env.DRY_RUN === "1";

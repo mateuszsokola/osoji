@@ -18,7 +18,7 @@ Check the current prices and your balance in the X console.
 
 | Limit | Value |
 |---|---|
-| One batch | up to 50 posts |
+| One batch | 50 posts, or [any number you set](/docs/mcp-tools) |
 | Removals X allows | about 50 per 15 minutes |
 | Unlikes X allows | 1,000 a day |
 

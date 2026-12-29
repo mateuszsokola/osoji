@@ -26,6 +26,22 @@ test("CLI searches and ticks, with TOON output", () => {
   }
 });
 
+test("setup --batch-size takes any number, warns above 50, and keeps the other settings", () => {
+  const { dir, env } = fixture();
+  const cli = runner({ ...env, DRY_RUN: undefined as unknown as string });
+  try {
+    cli("setup", "--client-id", "abc", "--dry-run");
+    const big = cli("setup", "--batch-size", "750");
+    assert.match(big.warning, /^\u26a0\ufe0f WARNING: one DELETE can then remove up to 750 posts/);
+    assert.deepEqual([big.batch_size, big.dry_run, big.x_client_id], [750, true, "saved"]);
+    const small = cli("setup", "--batch-size", "20");
+    assert.deepEqual([small.batch_size, small.warning], [20, undefined]);
+    assert.equal(spawnSync(process.execPath, ["src/cli.ts", "setup", "--batch-size", "0"], { env }).status, 1);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("--version and -v print the package version", () => {
   const { version } = JSON.parse(readFileSync("package.json", "utf8"));
   for (const flag of ["--version", "-v"]) assert.equal(execFileSync(process.execPath, ["src/cli.ts", flag]).toString().trim(), version);

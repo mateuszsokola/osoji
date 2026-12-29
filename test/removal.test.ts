@@ -15,6 +15,8 @@ type Answer = { action: "accept" | "decline" | "cancel"; content?: Record<string
 /** The web app with a fake X, and an agent's app that answers osoji's question with `answer.now` (or cannot ask at all). */
 async function setup(canAsk: boolean, queue?: unknown) {
   const { dir, env } = fixture();
+  // 60 posts: more than one usual batch. The first keeps the fixture's id and text.
+  writeFileSync(path.join(dir, "data", "tweets.js"), `window.YTD.x.part0 = ${JSON.stringify(Array.from({ length: 60 }, (_, i) => ({ tweet: { id_str: String(i + 10), full_text: i ? `post ${i}` : "hello world", created_at: "Fri Jan 06 10:00:00 +0000 2012", favorite_count: "0", retweet_count: "0" } })))}`);
   const deleted: string[] = [];
   const x = http.createServer((req, res) => {
     const send = (v: unknown) => res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(v));
@@ -58,7 +60,7 @@ test("cost: a repost costs a read more, and rounding never shows too little", ()
 test("remove_posts: only DELETE typed by the user removes, after a warning with the cost", async () => {
   const a = await setup(true);
   try {
-    const go = () => a.run("remove_posts", { items: ["tweets:10", "tweets:99"] });
+    const go = () => a.run("remove_posts", { items: ["tweets:10", "tweets:999"] });
     for (const no of [{ action: "decline" }, { action: "cancel" }, { action: "accept", content: { confirm: "yes" } }, { action: "accept", content: { confirm: "delete" } }] as Answer[]) {
       a.answer.now = no;
       assert.equal((await go()).status, "not_confirmed", JSON.stringify(no));
@@ -72,7 +74,7 @@ test("remove_posts: only DELETE typed by the user removes, after a warning with 
 
     a.answer.now = { action: "accept", content: { confirm: "DELETE" } };
     const r = await go();
-    assert.deepEqual([r.status, r.queued, r.cost, r.left_out], ["in_queue", 1, "about $0.01", ["tweets:99"]]);
+    assert.deepEqual([r.status, r.queued, r.cost, r.left_out], ["in_queue", 1, "about $0.01", ["tweets:999"]]);
     await a.until(() => a.deleted.length > 0);
     assert.deepEqual(a.deleted, ["/2/tweets/10"]);
     await new Promise((r) => setTimeout(r, 500));
@@ -119,5 +121,46 @@ test("control_queue: a paused queue goes on only after DELETE, with the cost; st
     assert.deepEqual([b.asked.length, b.deleted.length, (await b.run("list_marked")).total], [0, 0, 1], "stopping needs no question");
   } finally {
     await b.stop();
+  }
+});
+
+test("batch size: 50 by default, any number after the user confirms, with a warning above 50", async () => {
+  const a = await setup(true);
+  const many = Array.from({ length: 51 }, (_, i) => `tweets:${i + 10}`);
+  try {
+    assert.equal((await a.run("archive_summary")).batch_limit, 50);
+    assert.match((await a.run("remove_posts", { items: many })).error, /One batch is 50 now, and these are 51/);
+    assert.equal(a.asked.length, 0);
+
+    a.answer.now = { action: "accept", content: { confirm: "yes" } };
+    assert.equal((await a.run("set_batch_size", { size: 500 })).status, "not_changed");
+    assert.match(a.asked[0], /^\u26a0\ufe0f WARNING: one DELETE can then remove up to 500 posts\. Cost: about \$5\.00/);
+    a.answer.now = { action: "accept", content: { confirm: "500" } };
+    const r = await a.run("set_batch_size", { size: 500 });
+    assert.deepEqual([r.status, r.batch_size], ["changed", 500]);
+    assert.match(r.warning, /^\u26a0\ufe0f/);
+
+    // The web app, already running, follows: it takes 51 in one confirm.
+    a.answer.now = { action: "accept", content: { confirm: "DELETE" } };
+    assert.equal((await a.run("remove_posts", { items: many })).queued, 51);
+    assert.match(a.asked.at(-1)!, /^\u26a0\ufe0f BIG REMOVAL: removes 51 posts from X\. Cost: about \$0\.51\./);
+    assert.match(a.asked.at(-1)!, /about 15 minutes/);
+
+    const asked = a.asked.length;
+    assert.equal((await a.run("set_batch_size", { size: 10 })).batch_size, 10);
+    assert.equal(a.asked.length, asked, "a smaller batch needs no question");
+  } finally {
+    await a.stop();
+  }
+});
+
+test("batch size: an app that cannot ask changes nothing above 50, and the user does it with setup", async () => {
+  const a = await setup(false);
+  try {
+    const r = await a.run("set_batch_size", { size: 500 });
+    assert.deepEqual([r.status, r.batch_size], ["not_changed", 50]);
+    assert.match(r.next, /osoji setup --batch-size 500/);
+  } finally {
+    await a.stop();
   }
 });

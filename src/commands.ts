@@ -6,9 +6,9 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { archive } from "./archive.ts";
 import { removed } from "./removed.ts";
 import { addSearch, hello, logStep, otherAgent, pageAway, receive, setSuggestions, stopListening, takeClosed } from "./chat.ts";
-import { APP_URL, BUILD, HOME, PORT, buildNow } from "./config.ts";
+import { APP_URL, BUILD, batchSize, HOME, PORT, buildNow } from "./config.ts";
 import { ensureIndex } from "./index.ts";
-import { MAX, changeMarks, marks } from "./marks.ts";
+import { changeMarks, marks } from "./marks.ts";
 import { money, price } from "../web/rules.js";
 import { SECTIONS, type Item, type Section } from "./types.ts";
 import { checkUpdate } from "./version.ts";
@@ -48,7 +48,7 @@ export function summary() {
     const year = i.date.slice(0, 4);
     (counts[i.section] ??= {})[year] = (counts[i.section][year] ?? 0) + 1;
   }
-  return { handle: archive().profile.handle, counts, ticked: Object.keys(marks()).length, batch_limit: MAX, index: ensureIndex() };
+  return { handle: archive().profile.handle, counts, ticked: Object.keys(marks()).length, batch_limit: batchSize(), index: ensureIndex() };
 }
 
 export const SORTS = ["newest", "oldest", "least_liked", "most_liked"] as const;
@@ -83,7 +83,7 @@ export function mark(keys: string[]) {
   needData();
   const have = known();
   const { marks: next, skipped } = changeMarks(keys.filter((k) => have.has(k)), [], "ai");
-  return { ticked: Object.keys(next).length, cost_to_remove: costOf(Object.keys(next)), limit: MAX, ...(skipped.length && { skipped_over_limit: skipped.length }), unknown: keys.filter((k) => !have.has(k)), review: `${APP_URL} > Selected` };
+  return { ticked: Object.keys(next).length, cost_to_remove: costOf(Object.keys(next)), limit: batchSize(), ...(skipped.length && { skipped_over_limit: skipped.length }), unknown: keys.filter((k) => !have.has(k)), review: `${APP_URL} > Selected` };
 }
 
 export const unmark = (keys: string[]) => ({ ticked: Object.keys(changeMarks([], keys, "ai").marks).length });
