@@ -66,6 +66,17 @@ const GUIDES = [
     duration: "0:41",
     published: "2026-12-23T17:42:00Z",
   },
+  {
+    slug: "from-the-terminal",
+    cover: "terminal",
+    og: { symbol: "terminal", color: "rose" },
+    video: "terminal",
+    title: "Clean up X from your terminal",
+    time: "5 minutes",
+    count: "4 steps",
+    duration: "0:42",
+    published: "2026-12-29T08:40:00Z",
+  },
 ];
 
 const CHANGES = [
@@ -330,7 +341,7 @@ const home = () => ({
 <section class="wrap"><div class="card trust"><h2 class="h1" style="font-size:clamp(38px,5.2cqi,72px)">New job? Changed your mind? A joke that aged badly?</h2>
 <div class="stack" style="gap:18px"><p class="lede">AI goes through everything for you.</p><p>Say what bothers you and get a list to choose from, instead of reading years of old posts.</p><a class="u" href="/docs/how-it-works">How it works</a></div></div></section>
 <section class="wrap sec"><div class="row" style="justify-content:space-between;gap:12px 24px;margin-bottom:40px"><h2 class="h2">Guides</h2><a class="u" href="/guides/">All guides</a></div>
-<div class="g3">${GUIDES.map((g) => `<div>${guideCard(g, "h3")}</div>`).join("")}</div></section>
+<div class="g2">${GUIDES.map((g) => `<div>${guideCard(g, "h3")}</div>`).join("")}</div></section>
 <section class="wrap" style="padding-bottom:104px"><div class="row" style="justify-content:space-between;gap:12px 24px;margin-bottom:28px"><h2 class="h2">Latest post</h2><a class="u" href="/posts/">All posts</a></div>
 ${postRow(posts[0], "h3")}</section>`,
 });
@@ -367,7 +378,7 @@ const guidesIndex = () => ({
   active: "Guides",
   main: `<div class="wrap" style="padding-top:72px;padding-bottom:104px">
 <div class="row" style="justify-content:space-between;align-items:flex-end;gap:28px;margin-bottom:52px"><div class="stack" style="gap:14px"><h1 class="h1">Guides</h1><p class="lede">From your first download to a clean profile.</p></div>${searchField("Search guides")}</div>
-<div class="g3">${GUIDES.map((g) => `<div class="card-w" data-item="${esc(g.title.toLowerCase())}">${guideCard(g, "h2")}</div>`).join("")}</div>
+<div class="g2">${GUIDES.map((g) => `<div class="card-w" data-item="${esc(g.title.toLowerCase())}">${guideCard(g, "h2")}</div>`).join("")}</div>
 ${emptyState("guides")}</div>`,
 });
 
@@ -420,6 +431,20 @@ const GUIDE_PAGES = {
       nextCard("What else could go?", "An old boss, a crypto tip, the same joke five times.", "", "/#wants", "Get ideas") +
       `<div class="stack" style="gap:12px"><p style="font-weight:600">Have these ready</p><ul class="bul"><li><a class="u" href="/docs/installation">osoji, installed</a></li><li><a class="u" href="/guides/x-archive">Your X archive</a></li><li><a class="u" href="/guides/x-api">Your X API Client ID</a></li></ul></div>`,
   },
+  "from-the-terminal": {
+    hoodie: "sky",
+    lede: "Ask in Claude Code or Codex. Use the page only to pick and remove.",
+    steps: `<ol class="steps lede">
+<li>Type <code class="cd">/osoji</code> in Claude Code, or say <code class="cd">open osoji</code> in Codex. The page opens in your browser.</li>
+<li>Go back to the terminal and say what you want gone. Long rules are fine.</li>
+<li>Look at the page. What your agent found opens there by itself.</li>
+<li>Tick the posts and press <b>Remove</b>. For more than 5, type <b>DELETE</b>.</li>
+</ol>
+<div class="stack" style="gap:16px">${callout("note", "Need a prompt to start from?", 'Copy one from <a class="u" href="/docs/ask-in-the-terminal#use-a-long-prompt">Use osoji from the terminal</a>.')}${callout("warn", "Keep the terminal open", "The page needs your agent running.")}</div>`,
+    aside:
+      nextCard("Use osoji from the terminal", "Long prompts, finding old lists, and what to do when the agent isn’t listening.", "", "/docs/ask-in-the-terminal", "Read the docs") +
+      `<div class="stack" style="gap:12px"><p style="font-weight:600">Have these ready</p><ul class="bul"><li><a class="u" href="/docs/installation">osoji 0.5.0 or newer</a></li><li><a class="u" href="/guides/x-archive">Your X archive</a></li><li><a class="u" href="/guides/x-api">Your X API Client ID</a></li></ul></div>`,
+  },
 };
 
 // marketing/step-shots.py makes these: <cover>-<step>: [what, width, height, alt]
@@ -435,6 +460,9 @@ const STEP_SHOTS = {
   'first-batch-2': ['ask', 1404, 878, 'osoji with "old crypto takes" typed in the search box. The Ask button is outlined.'],
   'first-batch-3': ['tick', 1404, 878, 'Ticked posts with 8 selected. The Remove 8 button is outlined.'],
   'first-batch-4': ['delete', 1280, 800, 'Remove 8 posts window with DELETE typed. The Remove 8 button is outlined.'],
+  'terminal-2': ['ask', 1280, 680, 'A terminal. The prompt asks for old crypto takes, with what to keep and what to remove, and is outlined.'],
+  'terminal-3': ['open', 2268, 1418, 'The terminal says it found 8 posts. Behind it, the osoji page shows them, with the Results tab outlined.'],
+  'terminal-4': ['tick', 1404, 878, 'Ticked posts with 8 selected. The Remove 8 button is outlined.'],
 };
 /** Puts each screenshot at the end of its numbered step; a "wait" line is not a step. */
 const withShots = (cover, steps) => {

@@ -33,7 +33,7 @@ Mateusz Sokola made osoji. Mateusz is a developer living in Dubai.
 - [Use osoji from the terminal](https://osoji.sh/docs/ask-in-the-terminal): ask in Claude Code or Codex, pick on the page
 - [CLI commands](https://osoji.sh/docs/cli-commands) and [MCP tools](https://osoji.sh/docs/mcp-tools)
 - [Limits and cost](https://osoji.sh/docs/limits-and-cost) and [troubleshooting](https://osoji.sh/docs/troubleshooting)
-- [Guides](https://osoji.sh/guides/): X archive, X API Client ID, first cleanup
+- [Guides](https://osoji.sh/guides/): X archive, X API Client ID, first cleanup, cleaning up from the terminal
 - [Changelog](https://osoji.sh/changelog) and [privacy](https://osoji.sh/privacy)
 - [npm package](https://www.npmjs.com/package/osoji): `osoji`, includes the agent playbook (`osoji guide`)
 - [Claude Code marketplace](https://osoji.sh/marketplace.json): plugin listing

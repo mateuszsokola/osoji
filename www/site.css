@@ -247,6 +247,7 @@
 .hero-in { position: relative; padding-top: 84px; padding-bottom: 104px; }
 .hero-g { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; margin-top: 52px; }
 .sec { padding-top: 104px; padding-bottom: 104px; }
+.g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 28px; }
 .g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
 .facts { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 24px 32px; padding: 32px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .facts dt { color: var(--dim); font-size: 14px; }
@@ -262,7 +263,7 @@
 @container page (max-width: 1000px) {
   .h1.hero-h { font-size: 96px; } .hero-g, .trust, .ct, .gd { grid-template-columns: minmax(0, 1fr); gap: 48px; }
   .docs { grid-template-columns: minmax(0, 1fr); gap: 28px; } .toc { display: none; } .side > nav { display: none; } .side details { display: block; }
-  .g3 { grid-template-columns: minmax(0, 1fr); } .facts { grid-template-columns: 1fr 1fr; justify-content: stretch; }
+  .g2, .g3 { grid-template-columns: minmax(0, 1fr); } .facts { grid-template-columns: 1fr 1fr; justify-content: stretch; }
 }
 @container page (max-width: 760px) {
   .wrap { padding-left: 20px; padding-right: 20px; }
