@@ -10,6 +10,7 @@ import { lastFor, logRemoval, removed, removedList, sourceOf, upgradeLog } from 
 import { addToQueue, awayNews, checkCredits, closeQueue, goneOnX, kick, kindOf, pauseQueue, queue, queueActive, queueState, recoverQueue, removeKey, resumeCredits, seenNow, stopQueue, takeOut, watchCredits } from "./queue.ts";
 import { agentState, ask, endSession, forgetSearches, goView, listening, markShown, pageHere, searches, shown, steps, suggestions, takeBack, work } from "./chat.ts";
 import { ASK_MAX } from "../web/rules.js";
+import { cleanupStamp, forPage, pick } from "./cleanup.ts";
 import { BUILD, PORT, batchSize, dryRun, forgetClientId, saveConfig } from "./config.ts";
 import { changeMarks, marks } from "./marks.ts";
 import { dataFile, readData, writeData } from "./session.ts";
@@ -23,6 +24,7 @@ const PAGES: Record<string, [string, string]> = {
   "/app.js": ["app.js", "text/javascript; charset=utf-8"],
   "/setup.js": ["setup.js", "text/javascript; charset=utf-8"],
   "/rules.js": ["rules.js", "text/javascript; charset=utf-8"],
+  "/cleanup.js": ["cleanup.js", "text/javascript; charset=utf-8"],
   "/tour.js": ["tour.js", "text/javascript; charset=utf-8"],
   "/demo.js": ["demo.js", "text/javascript; charset=utf-8"],
   "/app.css": ["app.css", "text/css; charset=utf-8"],
@@ -77,6 +79,7 @@ const liveState = () => ({
   suggestions: suggestions(),
   shown: shown(),
   view: goView(),
+  cleanup: cleanupStamp(),
   removed: removed(),
   queue: queueState(),
   balance: balance(),
@@ -141,6 +144,15 @@ async function route(req: IncomingMessage, url: URL): Promise<Reply> {
       if (!time(hit) || !time(sugg) || !time(view)) return json({ error: "Send times" }, 400);
       markShown({ hit, sugg, view });
       return json({ shown: shown() });
+    }
+    case "GET /api/cleanup":
+      return json(forPage());
+    case "POST /api/cleanup/pick": {
+      const { key, to } = await readJson(req);
+      if (typeof key !== "string" || (to !== "keep" && to !== "remove" && to !== null)) return json({ error: "Send a post, and keep, remove or null" }, 400);
+      if (!pick(key, to)) return json({ error: "Not in this cleanup" }, 404);
+      if (to === "keep") changeMarks([], [key], "you"); // a kept post does not stay ticked
+      return json({ cleanup: forPage(), marks: marks() });
     }
     case "POST /api/searches/forget": {
       const { at, all } = await readJson(req);

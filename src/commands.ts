@@ -7,6 +7,7 @@ import { archive } from "./archive.ts";
 import { removed } from "./removed.ts";
 import { addSearch, endWork, hello, logStep, noteWork, otherAgent, pageAway, receive, reportWork, searches, setSuggestions, setView, stopListening, suggestions, takeClosed, type View } from "./chat.ts";
 import { APP_URL, BUILD, batchSize, HOME, PORT, buildNow } from "./config.ts";
+import { leftToRemove, saveCleanup, type CleanupPart } from "./cleanup.ts";
 import { ensureIndex } from "./index.ts";
 import { changeMarks, marks } from "./marks.ts";
 import { VIEWS, money, price } from "../web/rules.js";
@@ -121,6 +122,59 @@ export function suggest(items: Record<string, string>, ask?: number) {
   return { suggested: Object.keys(good).length, cost_to_remove: costOf(Object.keys(good)), unknown: Object.keys(items).filter((k) => !have.has(k)), where: `${APP_URL} > Suggested` };
 }
 
+/** A cleanup part as JSON from outside: checks the keys and the shape. */
+export function readPart(raw: unknown): CleanupPart {
+  const bad = (what: string): never => {
+    throw new Error(`Bad cleanup: ${what}. See: osoji guide`);
+  };
+  const isText = (v: unknown): v is string => typeof v === "string";
+  const obj = (v: unknown, what: string) => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : bad(`${what} must be an object`));
+  const list = (v: unknown, what: string) => (Array.isArray(v) ? (v as unknown[]) : bad(`${what} must be a list`));
+  const texts = (v: unknown, what: string) => list(v, what).map((t) => (isText(t) ? t : bad(`${what} must hold text`)));
+  const p = obj(raw, "the file");
+  return {
+    ...(p.title !== undefined && { title: isText(p.title) ? p.title : bad("title must be text") }),
+    ...(p.read !== undefined && { read: Number.isInteger(p.read) ? (p.read as number) : bad("read must be a number") }),
+    ...(p.limits !== undefined && { limits: texts(p.limits, "limits") }),
+    ...(p.keep !== undefined && { keep: texts(p.keep, "keep").map(parseKey) }),
+    ...(p.remove !== undefined && {
+      remove: list(p.remove, "remove").map((r) => {
+        const { reason, what, items } = obj(r, "each reason");
+        if (!isText(reason) || !reason.trim()) return bad("each reason needs a name in reason");
+        return { reason, ...(isText(what) && { what }), items: Object.fromEntries(Object.entries(obj(items, "items")).map(([k, why]) => [parseKey(k), isText(why) ? why : bad("items must be key: why")])) };
+      }),
+    }),
+    ...(p.your_call !== undefined && {
+      your_call: Object.fromEntries(
+        Object.entries(obj(p.your_call, "your_call")).map(([k, v]) => {
+          const { why, urgent, reason } = obj(v, "each your_call post");
+          return [parseKey(k), { why: isText(why) && why.trim() ? why : bad("each your_call post needs why"), urgent: urgent === true, ...(isText(reason) && reason.trim() && { reason }) }];
+        }),
+      ),
+    }),
+    add: p.add === true,
+    more: p.more === true,
+  };
+}
+
+/** Fills the page's Cleanup view with how the agent sorted the posts. The user decides there; nothing is ticked. */
+export function showCleanup(part: CleanupPart) {
+  needData();
+  if (!part.add && !part.title?.trim()) throw new Error("Give a title: what the user asked for, in their words");
+  const { cleanup: c, unknown } = saveCleanup(part, known());
+  const go = Object.keys(c.remove);
+  const calls = Object.values(c.call);
+  return {
+    keep: c.keep.length,
+    remove: go.length,
+    your_call: calls.length,
+    urgent: calls.filter((v) => v.urgent).length,
+    cost_to_remove: costOf(go),
+    ...(unknown.length && { unknown: unknown.slice(0, 50), unknown_total: unknown.length }),
+    next: part.more ? "Saved, not shown yet. Send the next part with add: true." : `Shown at ${APP_URL} > Cleanup. Tell the user the counts and the cost, that nothing is ticked, and to check Your call first. open_view("cleanup") brings it to the front.`,
+  };
+}
+
 export async function appUp() {
   const res = await fetch(`${APP_URL}/api/live`, { signal: AbortSignal.timeout(5_000) }).catch(() => null);
   return res?.ok === true && ((await res.json()) as { app?: string }).app === "osoji";
@@ -178,7 +232,7 @@ export async function openView(view: string, browser = !process.env.NO_OPEN, cli
   const free = live().map(key).filter((k) => !waiting.has(k));
   const ticked = marks();
   const picks = suggestions().items;
-  const keys = { posts: free.filter((k) => k.startsWith("tweets:")), suggested: free.filter((k) => picks[k]), selected: free.filter((k) => ticked[k]), queue: [...waiting] }[view as string];
+  const keys = { posts: free.filter((k) => k.startsWith("tweets:")), suggested: free.filter((k) => picks[k]), selected: free.filter((k) => ticked[k]), queue: [...waiting], cleanup: leftToRemove() }[view as string];
   const count = keys?.length ?? (view === "recent" ? searches().length : removed().length);
   setView(view as View);
   const url = `${APP_URL}/#${view}`;

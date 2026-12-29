@@ -31,7 +31,7 @@ export function saveSetup(change: Partial<Record<keyof Setup, unknown>>): Setup 
 }
 
 // What starting over forgets. Not agent.json or session.json: the agent still needs to hear that the session closed.
-const FORGET = ["asks", "auth", "checked", "found", "load", "marked", "removed", "searches", "setup", "shown", "steps", "suggestions", "work", "token", "view", "x-lost", "queue"];
+const FORGET = ["asks", "auth", "checked", "cleanup", "cleanup-draft", "cleanup-picks", "found", "load", "marked", "removed", "searches", "setup", "shown", "steps", "suggestions", "work", "token", "view", "x-lost", "queue"];
 
 /**
  * Start over: forget everything osoji saved, so the next /osoji opens "Got your X archive?".
