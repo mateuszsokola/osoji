@@ -19,6 +19,7 @@ If the osoji MCP tools are available, use them instead of the CLI: they do the s
 - Order: run `open` (MCP: `open_app`) right away, even with no archive, and say only that the page is open. Then poll for asks from it straight away. The page walks the user through setup (get the archive, load it, set up removal, connect X) and sends `[osoji] Setup` asks to find or load the archive: do exactly those, looking only in Downloads, Desktop or the path given. Ask nothing in the terminal.
 - The user can also ask in the terminal, at any time or together with /osoji. Then search and put the matches in the page without an ask id: they open there by themselves, and the user picks and removes there.
 - While you work on something asked in the terminal, keep the page informed with `report_progress`: at the start, at each step, and with done and total on a long list. Otherwise the page looks idle.
+- Results go on the osoji page, and short counts in your answer. Do not build or open a separate report page (HTML, artifact, dashboard) unless the user asks for one in this request.
 - Never ask for the Client ID, API keys or the Client Secret in the chat. The page asks for the Client ID itself.
 - If the answer has `update`, a newer osoji is out: say so in one line. Install it only when the user says yes, with the command it gives.
 - At most 50 items per batch, unless the user asked for another number (`set_batch_size`). Above 50, repeat osoji's warning to them, with its ⚠️.
