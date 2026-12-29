@@ -47,6 +47,7 @@ usage: osoji <command> [options]
   poll [--seconds <n>]    wait for a request from the page's ask box (default 100, max 540)
   show <query> <key>...   open search results in the page; kept under Recent [--ask <id>]
   suggest <key>=<why>...  set the page's Suggested list, e.g. tweets:1=Near-duplicate [--ask <id>]
+  cleanup <file.json>     show your sorted posts (remove, keep, your call) in the page; format: osoji guide
   working "<what>"        show on the page what you are doing [--done <n> --total <n>], or --finished
   mcp                     run as an MCP server over stdio
   --version, -v           print the installed version
@@ -202,6 +203,16 @@ async function main() {
         }),
       );
       return out(cmd.suggest(items, int(o.ask, "ask")));
+    }
+    case "cleanup": {
+      if (!rest.length) fail("Give a JSON file with your sorted posts", "osoji guide");
+      let raw: unknown;
+      try {
+        raw = JSON.parse(readFileSync(rest.join(" "), "utf8"));
+      } catch {
+        fail(`Can't read JSON from ${rest.join(" ")}`);
+      }
+      return out(cmd.showCleanup(cmd.readPart(raw)));
     }
     case "mcp": {
       const { runMcp } = await import("./mcp.ts");
