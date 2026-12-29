@@ -4,6 +4,7 @@
 import { createSetup } from "/setup.js";
 import { createTour } from "/tour.js";
 import { demoServer } from "/demo.js";
+import { CLEAN, createCleanup } from "/cleanup.js";
 import { PRICE, READ, VIEWS, BIG, MUTE, askCount, canRemove, money, needsConfirm, verb } from "/rules.js";
 
 const $ = (id) => document.getElementById(id);
@@ -162,7 +163,8 @@ const all = () => Object.values(byKey).filter((d) => !isGone(d.key));
 // S.stay: a post sent by its own bin keeps its row, so the next bin does not slide under the mouse.
 // S.showQ: "Show" brings queued posts back in every list, until "Hide" or the page opens again.
 const isHere = (key) => S.here.has(key);
-const canPick = (key) => !inQ(key) && !isHere(key);
+const moved = (key) => S.mode === "clean" && S.kept.has(key); // "Keep this" on a reason: the row says so until the list opens again
+const canPick = (key) => !inQ(key) && !isHere(key) && !moved(key);
 const hiddenQ = (key) => inQ(key) && !S.showQ && !S.stay.has(key);
 const sections = () => Object.keys(KIND).filter((k) => k !== "community" || all().some((d) => d.section === k));
 function counts() {
@@ -193,7 +195,7 @@ function change(add, remove) {
 
 // ---- view state ----
 
-let S = { view: "empty", lost: false, closed: false, misses: 0, xw: null, xerr: null, ptab: "all", tab: "tweets", mode: "all", hits: null, f: { a: 0, b: 180, media: "all", sort: "new" }, ai: "idle", askId: null, askAt: 0, dropped: new Set(), newHit: null, snap: [], ask: [], single: false, batch: [], n: 0, ok: 0, wait: "", stopped: false, fails: [], rows: PAGE, showQ: false, stay: new Set(), here: new Set(), added: 0 };
+let S = { view: "empty", lost: false, closed: false, misses: 0, xw: null, xerr: null, ptab: "all", tab: "tweets", mode: "all", hits: null, f: { a: 0, b: 180, media: "all", sort: "new" }, ai: "idle", askId: null, askAt: 0, dropped: new Set(), newHit: null, snap: [], ask: [], single: false, batch: [], n: 0, ok: 0, wait: "", stopped: false, fails: [], rows: PAGE, showQ: false, stay: new Set(), here: new Set(), added: 0, clean: "", kept: new Set() };
 let anchor = null;
 
 const ranged = () => S.f.a > 0 || S.f.b < MON;
@@ -204,7 +206,7 @@ function visible(withQueued) {
   const f = S.f;
   const keep = (k) => byKey[k] && (!isGone(k) || isHere(k)) && (withQueued || !hiddenQ(k));
   if (S.mode === "sel") return S.snap.filter(keep).map((k) => byKey[k]);
-  const hits = S.mode === "hits" ? new Set(S.hits.keys) : null;
+  const hits = S.mode === "hits" ? new Set(S.hits.keys) : S.mode === "clean" ? new Set(clean.rows(S.clean, S.kept)) : null;
   const r = Object.values(byKey).filter(
     (d) => keep(d.key) && (hits ? hits.has(d.key) : S.mode === "sugg" ? sugg.items[d.key] : d.section === S.tab) && mIdx(d.iso) >= f.a && mIdx(d.iso) < f.b && (f.media === "all" || d.kind === f.media),
   );
@@ -332,6 +334,11 @@ function drawX() {
   if (had) $("xslot").querySelector("button")?.focus();
 }
 
+function clNav() {
+  const on = S.view === "cleanup" || (S.view === "list" && S.mode === "clean");
+  const n = clean.left().length;
+  return `<a class="navlink${on ? " on" : ""}" href="#cleanup"${on ? ' aria-current="page"' : ""}>${svg(CLEAN, 24)}<span>Cleanup</span>${n ? `<span class="ncount">${fmt(n)}</span>` : ""}</a>`;
+}
 function drawNav() {
   drawX();
   const busy = false; // never locked: the queue runs on its own
@@ -346,7 +353,7 @@ function drawNav() {
     })
     .join("") +
     (none ? "" : `<a class="navlink${S.view === "people" ? " on" : ""}${busy ? " wait" : ""}" href="#people"${S.view === "people" ? ' aria-current="page"' : ""}${busy ? ' aria-disabled="true"' : ""}>${svg(PEOPLE, 24)}<span>People</span></a>` +
-        `<a class="navlink${S.view === "removed" ? " on" : ""}${busy ? " wait" : ""}" href="#removed"${S.view === "removed" ? ' aria-current="page"' : ""}${busy ? ' aria-disabled="true"' : ""}>${svg(ICO.bin, 24)}<span>Removed</span>${removed.size ? `<span class="ncount">${fmt(removed.size)}</span>` : ""}</a>` + qNav());
+        clNav() + `<a class="navlink${S.view === "removed" ? " on" : ""}${busy ? " wait" : ""}" href="#removed"${S.view === "removed" ? ' aria-current="page"' : ""}${busy ? ' aria-disabled="true"' : ""}>${svg(ICO.bin, 24)}<span>Removed</span>${removed.size ? `<span class="ncount">${fmt(removed.size)}</span>` : ""}</a>` + qNav());
   if (had) $("links").querySelector(`[href="${had}"]`)?.focus();
   else if (onResume) $("crRn")?.focus({ preventScroll: true });
 }
@@ -355,7 +362,7 @@ function drawTime() {
   const N = MON / 3;
   const w = 592 / N;
   const live = Array(N).fill(0);
-  for (const d of (S.mode === "all" ? all().filter((d) => d.section === S.tab) : S.mode === "hits" ? S.hits.keys.map((k) => byKey[k]).filter((d) => d && !isGone(d.key)) : suggested().map((k) => byKey[k])).filter((d) => !inQ(d.key))) {
+  for (const d of (S.mode === "all" ? all().filter((d) => d.section === S.tab) : S.mode === "hits" ? S.hits.keys.map((k) => byKey[k]).filter((d) => d && !isGone(d.key)) : S.mode === "clean" ? visible() : suggested().map((k) => byKey[k])).filter((d) => !inQ(d.key))) {
     const q = Math.floor(mIdx(d.iso) / 3);
     if (q >= 0 && q < N) live[q]++;
   }
@@ -638,14 +645,15 @@ function body(d, kind, log) {
   const open = `<a class="openx" aria-label="Open on X" title="Open on X" href="${esc(d.url)}" target="_blank" rel="noopener">${svg(SHARE, 19)}</a>`;
   const foot = log
     ? logFoot(d, log)
-    : (isHere(d.key) ? `<span class="metric fins">${HOW[{ likes: "unliked", retweets: "undone" }[d.section] ?? "removed"][0]}</span>` : inQ(d.key) ? `<a class="metric inqs" href="#queue"><span>In the queue<span class="sr">, see queue</span></span>${svg("M9 6l6 6-6 6", 14)}</a>` : hint(sugg.items[d.key])) +
+    : (isHere(d.key) ? `<span class="metric fins">${HOW[{ likes: "unliked", retweets: "undone" }[d.section] ?? "removed"][0]}</span>` : inQ(d.key) ? `<a class="metric inqs" href="#queue"><span>In the queue<span class="sr">, see queue</span></span>${svg("M9 6l6 6-6 6", 14)}</a>` : hint(S.mode === "clean" ? clean.why(d.key) : sugg.items[d.key])) +
     (liked
       ? idle(svg(ICO.rt)) + `<span class="metric"><button class="undo l" type="button" title="Unlike" aria-label="Unlike">${heart(true)}<span aria-hidden="true">1+</span></button></span>`
       : rt
         ? `<span class="metric"><button class="undo x" type="button" title="Undo repost" aria-label="Undo repost">${svg(ICO.rt)}<span aria-hidden="true">1+</span></button></span>` + idle(heart(false))
         : metric(ICO.rt, d.retweets, "Reposts") + metric(ICO.heart, d.likes, "Likes"));
   const above = rt ? `<span class="above">${svg(ICO.rt, 16)}<span>You reposted</span></span>` : d.section === "community" && (kind || log) ? `<span class="above">${svg(ICON.community, 16)}<span>In a Community</span></span>` : "";
-  return `<div class="pbox">${above}<div class="pcols">${av}<div class="body"><span class="meta">${name}${d.shown ? `${dot}<span>${d.shown}</span>` : ""}${kind ? `<span class="kind">${dot} ${ONE[d.section]}</span>` : ""}</span><span class="text">${rich(said(d), d.section === "likes" ? likeCut(d) : d)}</span>${mediaOf(d)}${quoteOf(d)}<span class="foot">${foot}${open}</span></div></div></div>`;
+  const keepIt = S.view === "list" && S.mode === "clean" && !log && canPick(d.key) ? `<div class="clacts"><span class="clwhym" aria-hidden="true">${STAR}<span>${esc(clean.why(d.key))}</span></span><button class="clkeep" type="button" data-act="clkeep" data-k="${d.key}">${svg(clean.keep, 16)}Keep this<span class="sr">: ${esc(d.text.slice(0, 50))}</span></button></div>` : "";
+  return `<div class="pbox">${above}<div class="pcols">${av}<div class="body"><span class="meta">${name}${d.shown ? `${dot}<span>${d.shown}</span>` : ""}${kind ? `<span class="kind">${dot} ${ONE[d.section]}</span>` : ""}</span><span class="text">${rich(said(d), d.section === "likes" ? likeCut(d) : d)}</span>${mediaOf(d)}${quoteOf(d)}<span class="foot">${foot}${open}</span></div></div>${keepIt}</div>`;
 }
 
 // ---- Removed: what X confirmed as gone (GET /api/removed), newest first. A failed item never gets here. ----
@@ -1252,7 +1260,7 @@ function tipSeen(range) {
 let told = ""; // the same line for screen readers: with the count, which the tab only shows
 function drawStrip(pick) {
   const n = pick.length;
-  const all = S.mode === "hits" ? S.hits.keys.filter((k) => byKey[k] && canPick(k) && !isGone(k)).length : S.mode === "sugg" ? suggested().filter(canPick).length : counts()[S.tab];
+  const all = S.mode === "hits" ? S.hits.keys.filter((k) => byKey[k] && canPick(k) && !isGone(k)).length : S.mode === "sugg" ? suggested().filter(canPick).length : S.mode === "clean" ? n : counts()[S.tab];
   const match = filtered() && S.mode !== "sel" ? `<strong>${fmt(n)}</strong> of ${fmt(all)} match` : "";
   const total = cost(pick.map((d) => d.key));
   let left = "";
@@ -1262,6 +1270,8 @@ function drawStrip(pick) {
   } else if (S.mode === "hits") {
     left = `<strong>\u201c${esc(S.hits.query)}\u201d</strong>${match && ` \u00b7 ${match}`}`;
     told = `${match ? `${fmt(n)} of ${fmt(all)} match` : `${fmt(n)} found`}. About ${total} to remove.`;
+  } else if (S.mode === "clean") {
+    told = `${many(n)} to pick from. About ${total} to remove.`;
   } else if (S.mode === "sugg") {
     left = match || (n ? `Removing all costs about ${total}` : "");
     told = `${match ? `${fmt(n)} of ${fmt(all)} match` : `${fmt(n)} your agent would remove`}. About ${total}.`;
@@ -1271,7 +1281,7 @@ function drawStrip(pick) {
   }
   // Nothing to add: the tip (with a mouse, until learned), then an empty row. On a phone the toggle takes that place.
   const weak = !left;
-  if (weak && ticked < TIPS && S.mode === "all") left = '<span class="stip">Tip: <span class="kbd">Shift</span>-click picks a range</span>';
+  if (weak && ticked < TIPS && (S.mode === "all" || S.mode === "clean")) left = '<span class="stip">Tip: <span class="kbd">Shift</span>-click picks a range</span>';
   if ($("sub").innerHTML !== left) $("sub").innerHTML = left;
   // Only when this list, with its filters, has queued posts.
   const q = S.mode === "sel" || !visible().length ? 0 : visible(true).filter((d) => inQ(d.key)).length;
@@ -1283,14 +1293,18 @@ function drawStrip(pick) {
   $("sub").parentElement.classList.toggle("one", weak && (q > 0 || !$("pickAll").hidden));
 }
 function drawList(keep) {
-  if (!keep) (S.here.clear(), S.stay.clear());
+  if (!keep) (S.here.clear(), S.stay.clear(), S.kept.clear());
   const v = visible();
-  $("hList").textContent = S.mode === "hits" ? `Results for ${S.hits.query}` : S.mode === "sugg" ? "Suggested by AI" : S.mode === "sel" ? "Selected" : KIND[S.tab];
+  $("hList").textContent = S.mode === "hits" ? `Results for ${S.hits.query}` : S.mode === "sugg" ? "Suggested by AI" : S.mode === "sel" ? "Selected" : S.mode === "clean" ? S.clean : KIND[S.tab];
+  const cl = S.mode === "clean";
+  $("tabs").hidden = cl;
+  $("clTop").hidden = !cl;
+  $("clTop").parentElement.classList.toggle("clean", cl);
   drawTime();
   drawFind();
   const shown = v.slice(0, S.rows);
-  $("rows").innerHTML = shown.map((d) => `<li class="tw" data-id="${esc(d.key)}" data-st="${rowSt(d.key)}">${rowInner(d)}</li>`).join("");
-  shown.forEach((d, i) => rowNames($("rows").children[i], d));
+  $("rows").innerHTML = shown.map((d) => moved(d.key) ? movedRow(d) : `<li class="tw" data-id="${esc(d.key)}" data-st="${rowSt(d.key)}">${rowInner(d)}</li>`).join("");
+  shown.forEach((d, i) => moved(d.key) || rowNames($("rows").children[i], d));
   $("more").hidden = v.length <= S.rows;
   $("more").textContent = `Show ${Math.min(PAGE, v.length - S.rows)} more (${fmt(v.length - S.rows)} left)`;
   const noHits = S.mode === "hits" && !S.hits.keys.length;
@@ -1314,10 +1328,22 @@ function drawList(keep) {
   }
   $("rows").hidden = !v.length;
   $("none").hidden = !!v.length;
-  $("form").hidden = S.mode === "sel";
+  $("form").hidden = S.mode === "sel" || cl;
   side();
   $("clearf").hidden = !filtered();
   sync();
+}
+
+/** "Keep this" on a reason: a line in place of the row, with Undo. */
+const movedRow = (d) => `<li class="clmoved" data-id="${esc(d.key)}">${svg(clean.keep, 20)}<span class="grow">Moved to Keep: \u201c${esc(d.text.replace(/\s+/g, " "))}\u201d</span><button class="link" type="button" data-act="clunkeep" data-k="${esc(d.key)}">Undo</button></li>`;
+/** The heading of one cleanup reason, above the normal list. */
+function clTop(pick) {
+  const what = clean.what(S.clean);
+  const html = `<div class="phead"><button class="backb" type="button" data-act="clback" aria-label="Back to the cleanup overview">${svg(clean.back, 22)}</button><strong class="ptitle" aria-hidden="true">${esc(S.clean)}</strong></div><div class="clsub"><p><strong>${many(pick.length)}</strong>${what ? ` \u00b7 ${esc(what)}` : ""}</p><p class="muted small">${pick.length ? `About ${cost(pick.map((d) => d.key))} to remove all. ` : ""}Tick the ones you agree with. Keep this moves a post to Keep.</p></div>`;
+  if (clTop.html === html) return;
+  const had = $("clTop").contains(document.activeElement);
+  $("clTop").innerHTML = clTop.html = html;
+  if (had) $("clTop").querySelector(".backb").focus({ preventScroll: true });
 }
 
 function sync() {
@@ -1326,6 +1352,7 @@ function sync() {
   const full = n >= MAX;
   for (const li of $("rows").children) {
     const id = li.dataset.id;
+    if (li.classList.contains("clmoved")) continue;
     // The row joined or left the queue, or was removed: change it where it is. Nothing moves.
     if (li.dataset.st !== rowSt(id)) {
       const had = li.contains(document.activeElement);
@@ -1344,7 +1371,7 @@ function sync() {
     li.className = "tw" + (on ? " on" : "") + (inQ(id) ? " inq" : "") + (isHere(id) ? " fin" : "");
     c.className = "circle" + (on ? " on" : off ? " no" : "");
     c.firstElementChild.toggleAttribute("hidden", !on);
-    const k = `${S.mode !== "all"}|${sugg.items[id] ?? ""}|${rowSt(id)}`;
+    const k = `${S.mode}|${S.mode === "clean" ? clean.why(id) : (sugg.items[id] ?? "")}|${rowSt(id)}`;
     const b = li.querySelector(".tick").nextElementSibling;
     if (b.dataset.key !== k) {
       const t = document.createElement("div");
@@ -1357,7 +1384,7 @@ function sync() {
   const pick = v.filter((d) => canPick(d.key)); // queued and removed rows cannot be ticked
   const allOn = pick.length > 0 && (pick.every((d) => marks[d.key]) || (full && pick.slice(0, MAX).every((d) => marks[d.key])));
   const c = counts();
-  $("pickAll").hidden = !(S.mode === "sugg" || S.mode === "hits") || !pick.length;
+  $("pickAll").hidden = !["sugg", "hits", "clean"].includes(S.mode) || !pick.length;
   $("pickAll").textContent = allOn ? "Unselect all" : pick.length > MAX ? `Select first ${MAX}` : `Select all ${pick.length}`;
   $("mAll").textContent = S.mode === "hits" ? "Results" : KIND[S.tab];
   $("nAll").textContent = S.mode === "hits" ? fmt(S.hits.keys.filter((k) => byKey[k] && !isGone(k) && !inQ(k)).length) : fmt(c[S.tab]);
@@ -1369,7 +1396,8 @@ function sync() {
     b.className = "seg" + (on ? " on" : "");
     b.setAttribute("aria-pressed", on);
   });
-  $("time").hidden = S.mode === "sel";
+  $("time").hidden = S.mode === "sel" || S.mode === "clean";
+  if (S.mode === "clean") clTop(pick);
   $("limit").hidden = !full;
   $("limit").textContent = `${MAX} per batch. Remove these, then pick the next`;
   $("nsel").textContent = `${n} selected`;
@@ -1475,7 +1503,7 @@ function newsLoad(state) {
 }
 /** In the middle of something: a draft, an ask, setup or a dialog. */
 const inHand = () => S.ai === "busy" || $("q").value.trim() !== (S.mode === "hits" && S.hits ? asked(S.hits) : "") || !$("veil").hidden || document.querySelector(".shell").inert;
-const VIEW_NAME = { posts: "your posts", suggested: "Suggested", selected: "Selected", recent: "your recent lists", queue: "the queue", removed: "Removed" };
+const VIEW_NAME = { posts: "your posts", suggested: "Suggested", selected: "Selected", recent: "your recent lists", queue: "the queue", removed: "Removed", cleanup: "the cleanup" };
 /** The agent's open_view. It only navigates, and focus goes to the view's heading, never to a button. */
 function viewNow(v) {
   if (inHand()) {
@@ -1521,6 +1549,10 @@ function openHits(h) {
   say($("hList").textContent + ". " + told);
 }
 
+function closeSearch() {
+  if (S.mode === "hits" || S.hits) $("q").value = "";
+  S.hits = null;
+}
 function setMode(m, keep) {
   if (S.mode === "hits" && m !== "hits" && m !== "sel" && m !== "sugg") {
     S.hits = null;
@@ -1664,7 +1696,7 @@ function one(key) {
 
 // ---- views ----
 
-const H = { queue: "hQueue", removed: "hRemoved", list: "hList", people: "hPeople", empty: "hEmpty" };
+const H = { cleanup: "hClean", queue: "hQueue", removed: "hRemoved", list: "hList", people: "hPeople", empty: "hEmpty" };
 function show(view, focus = true) {
   if (view !== "queue") qLeave();
   S.view = view;
@@ -1672,6 +1704,7 @@ function show(view, focus = true) {
   side();
   closeRecent();
   if (view === "list") drawList(), newsKeep();
+  if (view === "cleanup") clean.draw(true);
   if (view === "people") drawPeople();
   if (view === "removed") (removed.size === logSeen ? drawRemoved() : (drawRemoved(), loadRemoved()));
   if (view === "queue") drawQueue(), void balCheck(false);
@@ -1681,7 +1714,7 @@ function show(view, focus = true) {
     scrollTo(0, 0);
     $(H[view]).focus({ preventScroll: true });
     // On a phone the menu sits above: these views start at their own heading.
-    if ((view === "queue" || view === "removed") && innerWidth <= 820) $(H[view]).closest(".view").scrollIntoView();
+    if ((view === "queue" || view === "removed" || view === "cleanup") && innerWidth <= 820) $(H[view]).closest(".view").scrollIntoView();
   }
 }
 
@@ -1738,8 +1771,9 @@ function filters(open) {
 function side() {
   const list = S.view === "list";
   $("sidein").hidden = !(list || S.view === "people");
-  $("panel").hidden = !list || S.mode === "sel";
-  $("ppl").hidden = S.mode === "sel" || S.view === "people";
+  $("clSide").hidden = !(S.view === "cleanup" && clean.screen() === "overview");
+  $("panel").hidden = !list || S.mode === "sel" || S.mode === "clean";
+  $("ppl").hidden = S.mode === "sel" || S.mode === "clean" || S.view === "people";
   drawTop();
 }
 
@@ -1946,6 +1980,32 @@ const acts = {
     $("xconn")?.focus();
     say("Cancelled");
   },
+  cleanup() {
+    filters(false);
+    clOpen("overview");
+  },
+  clreason(b) {
+    closeSearch();
+    S.clean = b.dataset.r;
+    S.f = { a: 0, b: MON, media: "all", sort: "new" };
+    pills();
+    setMode("clean");
+    if (innerWidth <= 820) $("clTop").scrollIntoView();
+  },
+  async clkeep(b) {
+    const k = b.dataset.k;
+    S.kept.add(k); // first, so the row is not dropped when the list redraws
+    if (!(await clean.pick(k, "keep", false))) return S.kept.delete(k);
+    say("Moved to Keep");
+    clRow(k, "clunkeep");
+  },
+  async clunkeep(b) {
+    const k = b.dataset.k;
+    if (!(await clean.unkeep(k))) return;
+    S.kept.delete(k);
+    say("Taken back");
+    clRow(k, "clkeep");
+  },
   home() {
     setMode("all");
   },
@@ -1960,6 +2020,7 @@ const acts = {
     filters(false);
     if (v === "queue") return acts.queue();
     if (v === "removed") return acts.seeremoved();
+    if (v === "cleanup") return acts.cleanup();
     if (v === "posts") S.tab = "tweets";
     setMode({ selected: "sel", suggested: "sugg" }[v] ?? "all");
     if (v !== "recent") return say(`${$("hList").textContent}. ${told}`);
@@ -2146,6 +2207,55 @@ const acts = {
   },
 };
 
+// ---- cleanup: the agent's sorted posts (cleanup.js). One reason is this list, in mode "clean". ----
+const clOpen = (screen) => {
+  closeSearch();
+  clean.go(screen);
+  show("cleanup");
+};
+/** After Keep this or Undo: redraws, and puts the focus on the other button of the same row. */
+function clRow(k, act) {
+  drawList(true);
+  [...$("rows").querySelectorAll(`[data-act=${act}]`)].find((b) => b.dataset.k === k)?.focus({ preventScroll: true });
+}
+const clean = createCleanup({
+  $,
+  svg,
+  esc,
+  fmt,
+  many,
+  cost,
+  say,
+  post,
+  by: (k) => byKey[k],
+  gone: isGone,
+  queued: (k) => inQ(k),
+  sections: KIND,
+  one: ONE,
+  bin: ICO.bin,
+  agent: Agent,
+  // A liked post is someone else's; a repost keeps its "RT @name", so neither reads as the user's own words.
+  card: (d) => `<div class="pcols">${d.section === "likes" ? `<span class="avatar" aria-hidden="true">${svg(ICO.heart, 20)}</span>` : me()}<div class="body"><span class="meta">${d.section === "likes" ? '<span class="name">Someone else</span>' : myName()}${d.shown ? `${dot}<span>${d.shown}</span>` : ""}</span><span class="text">${rich(d.text, d.section === "likes" ? likeCut(d) : d)}</span>${mediaOf(d)}${quoteOf(d)}</div></div>`,
+  onPick(b) {
+    if (!pending) marks = b.marks;
+    if (S.view === "cleanup") clean.draw();
+    drawNav();
+  },
+  open: clOpen,
+  ask() {
+    setMode("all");
+    $("q").value = "Go through all my posts and sort them for a professional profile";
+    $("q").focus();
+    drawFind();
+  },
+});
+Object.assign(acts, clean.acts);
+document.addEventListener("keydown", (e) => {
+  if (S.view !== "cleanup" || clean.screen() !== "call" || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  if (e.target.closest?.("input, select, textarea") || document.querySelector(".shell").inert || crBlocked()) return;
+  if (/^[krz]$/i.test(e.key)) clean.key(e);
+});
+
 // ---- events ----
 
 $("look").addEventListener("click", () => {
@@ -2167,7 +2277,7 @@ $("rows").addEventListener("click", (e) => {
     return;
   }
   if (e.target.closest(".inqs")) return e.preventDefault(), acts.queue(); // never ticks or takes out
-  if (e.target.closest("a, video")) return;
+  if (e.target.closest("a, video, [data-act]") || li.classList.contains("clmoved")) return;
   if (li.classList.contains("inq")) return e.target.closest(".unq") ? takeOut(li.dataset.id) : undefined;
   if (e.target.closest(".bin, .undo")) return one(li.dataset.id);
   if (e.target.closest("label") && e.target.tagName !== "INPUT") return;
@@ -2189,6 +2299,7 @@ document.addEventListener("click", (e) => {
     if (t === "people") return show("people");
     if (t === "removed") return acts.seeremoved();
     if (t === "queue") return acts.queue();
+    if (t === "cleanup") return acts.cleanup();
     S.tab = t;
     return setMode("all");
   }
@@ -2527,6 +2638,7 @@ async function load() {
   const state = await (await send("/api/state")).json();
   LIVE = state;
   prepare(state);
+  if (state.cleanup) await clean.load();
   drawShell();
   // First run, or setup not finished: one step at a time. A day later the page opens at the same step.
   if (setupUI.active()) return setupUI.live();
@@ -2598,20 +2710,22 @@ async function tick() {
     if (state.auth.error === "denied") toast("You cancelled on X. Nothing changed.", true);
     else setupUI.authFailed(state.auth.error);
   }
-  const seen = JSON.stringify([state.marks, state.searches, state.suggestions, state.removed, state.x, state.queue, state.balance, state.max, state.view]);
+  const seen = JSON.stringify([state.marks, state.searches, state.suggestions, state.removed, state.x, state.queue, state.balance, state.max, state.view, state.cleanup]);
   if (seen === lastLive) return popups(), answered();
   lastLive = seen;
   if (S.hits) S.hits = state.searches.find((s) => s.at === S.hits.at) ?? S.hits;
   // Ticked tweets the server found already deleted on X (checked through X's public embed link).
   const already = state.removed.filter((k) => !removed.has(k) && marks[k]);
+  const sorted = (state.cleanup ?? null) !== clean.stamp() && (await clean.load());
   apply(state);
+  if (S.view === "cleanup") clean.draw();
   qDraw();
   if (already.length) toast(already.length === 1 ? "1 ticked post was already deleted on X. Hidden." : `${already.length} ticked posts were already deleted on X. Hidden.`);
   drawNav();
   if (S.view === "list") {
     const focus = document.activeElement;
     const list = JSON.stringify([state.searches, state.suggestions]);
-    S.mode === "all" || S.mode === "sel" || list === tick.list ? sync() : drawList(true);
+    S.mode === "all" || S.mode === "sel" || (list === tick.list && !(sorted && S.mode === "clean")) ? sync() : drawList(true);
     tick.list = list;
     if (focus?.isConnected) focus.focus({ preventScroll: true });
     drawFind();

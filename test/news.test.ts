@@ -333,6 +333,35 @@ describe("news from the terminal", { concurrency: true }, () => {
     }
   });
 
+  test("cleanup: opens by itself, Remove in Your call ticks nothing, a wrong key does nothing", opts, async () => {
+    const app = await osoji();
+    try {
+      const page = await open(app.url);
+      app.put("in", { title: "Tidy up", your_call: { "tweets:10": { why: "Not sure", urgent: true, reason: "Old news" } } });
+      app.cli("cleanup", path.join(app.vars.DATA_DIR, "in.json"));
+      await page.until((s) => s.view === "cleanup", "the page opens the cleanup by itself");
+      assert.match(await page.run("document.getElementById('clV').innerText"), /Check 1 post first[^]*1 is urgent/);
+      const press = (k: string) => page.run(`document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "${k}", bubbles: true }))`);
+      await press("r");
+      await wait(300);
+      const saved = async () => (await (await fetch(`${app.url}/api/cleanup`)).json()) as any;
+      assert.deepEqual((await saved()).picks, {}, "the keys work only in Your call");
+      await page.run("document.querySelector('[data-act=clcall]').click()");
+      await press("r");
+      await wait(500);
+      assert.deepEqual((await saved()).picks, { "tweets:10": "remove" });
+      await page.run("document.querySelector('.clmore [data-act=clback]').click()");
+      await page.run("document.querySelector('.clreasons [data-act=clreason]').click()");
+      await page.until((s) => s.view === "list" && s.list === "Old news", "one reason is the normal list");
+      assert.equal(await page.run("document.querySelectorAll('#rows input:checked').length + '|' + document.querySelectorAll('#rows .clkeep').length"), "0|1");
+      const live = (await (await fetch(`${app.url}/api/live`)).json()) as any;
+      assert.deepEqual([live.marks, live.queue, live.removed], [{}, null, []]);
+      await page.close();
+    } finally {
+      await app.end();
+    }
+  });
+
   test("the server keeps the newest shown, takes only times, and starting over forgets it", async () => {
     const app = await osoji();
     try {

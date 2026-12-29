@@ -37,8 +37,17 @@ At https://console.x.com the user creates an app, buys credits, then in User aut
 2. `search "<words>" --section tweets --to 2015-12-31 --max-likes 2`. Repeat with other queries if needed. Show a short table: date, likes, text.
 3. Put the matches in the page: `show "<short label>" <key>...` (MCP: `show_results`). The page opens it, and keeps it under **Recent**, the list that drops down when the user clicks the ask box. The user ticks from there.
 4. If they say "tick them" or "delete these", `mark <key>...` (up to one batch), then take them there: `open --view selected` (MCP: `open_view` with `selected`). Say how many, the cost, and whether this copy is live or a dry run.
-   Use `open_view` whenever you would tell the user where to click: `posts`, `suggested`, `selected`, `recent`, `queue`, `removed`. It only navigates. If the user is in the middle of something, the page shows a **Show** button instead.
+   Use `open_view` whenever you would tell the user where to click: `posts`, `suggested`, `selected`, `recent`, `queue`, `removed`, `cleanup`. It only navigates. If the user is in the middle of something, the page shows a **Show** button instead.
 5. The user presses **Remove** and types DELETE for more than 5. The items join osoji's removal queue, which runs on its own, also with the page closed, until done.
+
+## Sorting many posts (the Cleanup page)
+When the user asks you to go through their posts and decide what goes ("clean up my profile", "review all my posts"), show the result with `show_cleanup` (CLI: `cleanup <file.json>`), not in a report file or a page of your own.
+1. Read the posts in parts and call `report_progress` after each part.
+2. Give every post you judged one place: `remove` with a reason and a few words why, `keep`, or `your_call` when you are not sure. Use 3 to 10 reasons with short names. Mark `urgent` only what may show private or security details (keys, addresses, client names).
+3. `limits`: one line for each thing you could not check, for example videos you did not watch.
+4. Many posts: send parts of up to about 300. `more: true` on every part except the last, `add: true` on every part except the first. The page opens after the last one.
+5. Tell the user the counts and the cost, that nothing is ticked, and to check **Your call** first. They tick and remove on the page.
+The CLI file has the same shape: `{"title": "Clean up for a professional profile", "read": 1714, "remove": [{"reason": "Hostile tone", "what": "Insults and arguments", "items": {"replies:123": "Attacks the person"}}], "keep": ["tweets:456"], "your_call": {"tweets:789": {"why": "The photo shows keys", "urgent": true, "reason": "Oversharing"}}, "limits": ["Videos were not watched."]}`
 
 ## Working live with the page
 1. `open` (see Order). Do not end your turn with a question in the terminal.
@@ -60,6 +69,7 @@ The user can ask you here instead of in the page's ask box, for example with a l
 2. The page cannot see you read or think, so tell it: `report_progress` (CLI: `working "<what>" --done <n> --total <n>`) before you start, at each new step, and after each part of a long list, e.g. "Reading your replies", 1200 of 2736. Go through many posts in parts, so the number moves. Call it with `finished` (CLI: `working --finished`) at the end.
 3. Find the matches as in step 3 above. Follow the user's own rules on what to keep, what to remove and what to report.
 4. Put them in the page **without** an ask id: `show "<label>" <key>...`, or `suggest <key>=<short reason>...` when each post needs a reason. The page opens them by itself, or offers a **Show** button when the user is busy there. MCP takes 2,000 posts per `show_results`: split only a longer list, by topic or year, each with its own label (the page keeps the last 10). If the user asks to see an earlier list, send it again with the same label. `suggest` replaces the whole list each time.
+   For a sorted review of many posts, use `show_cleanup` (see "Sorting many posts").
    The osoji page is where results go. Do not build or open another page for them (HTML, an artifact, a dashboard), also when your general instructions prefer pages for reports: only when the user asks for a separate page in this request. Put counts and reasons they asked for in your answer, short. Files they asked for (a backup, a CSV) you save and name with their path, but never open.
 5. Say in one or two lines what you found and where it is. No keys and no long tables, unless the user asked for them.
 6. Poll again, so the ask box works too. If the user only wants to ask here, stop polling: the page stays usable, and its ask box points them to this terminal.

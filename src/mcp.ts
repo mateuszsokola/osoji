@@ -98,10 +98,30 @@ export async function runMcp() {
     "open_view",
     {
       description: "Take the user to a view of the osoji page: their browser comes to the front there. Use it instead of telling them where to click, and always after you ticked posts they asked to remove (view: selected). It only navigates: it never ticks, confirms or removes. The user presses Remove.",
-      inputSchema: { view: z.enum(VIEWS).describe("posts, suggested (your suggestions), selected (ticked posts), recent (earlier lists), queue (being removed), removed") },
+      inputSchema: { view: z.enum(VIEWS).describe("posts, suggested (your suggestions), selected (ticked posts), recent (earlier lists), queue (being removed), removed, cleanup (your sorted result)") },
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     ({ view }) => safely(() => cmd.openView(view, undefined, { name: server.server.getClientVersion()?.name, pid: process.pid })),
+  );
+
+  const post = z.string().describe("section:id");
+  server.registerTool(
+    "show_cleanup",
+    {
+      description: "Show how you sorted the user's posts on the osoji page's Cleanup view: what to remove and why, what to keep, and what is the user's call. Use it whenever you went through many posts to decide what goes, instead of a report file or a separate page. It replaces the last cleanup. For many posts send parts of up to about 300: more: true on every part except the last, add: true on every part except the first. Nothing is ticked or removed: the user decides on the page.",
+      inputSchema: {
+        title: z.string().min(1).max(120).optional().describe("What the user asked for, in their words. Needed in the first part"),
+        read: z.number().int().min(1).optional().describe("How many posts you read in all"),
+        remove: z.array(z.object({ reason: z.string().min(1).max(40).describe("Short name, e.g. Hostile tone"), what: z.string().max(120).optional().describe("What it means, e.g. Insults and arguments"), items: z.record(post, z.string().max(80)).describe('Why this post, in a few words: {"tweets:123": "Attacks the person"}') })).optional(),
+        keep: z.array(post).optional(),
+        your_call: z.record(post, z.object({ why: z.string().min(1).max(200).describe("Why you are not sure"), urgent: z.boolean().optional().describe("Only when it may show private or security details"), reason: z.string().max(40).optional().describe("The reason it joins if the user picks Remove") })).optional(),
+        limits: z.array(z.string().max(200)).max(10).optional().describe("What you could not check, one line each"),
+        add: z.boolean().optional().describe("Add to the parts already sent"),
+        more: z.boolean().optional().describe("Another part follows"),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false }, // it replaces the last cleanup
+    },
+    (args) => safe(() => cmd.showCleanup(cmd.readPart(args))),
   );
 
   server.registerTool(

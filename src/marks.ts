@@ -9,7 +9,7 @@ export type Marks = Record<string, By>;
 export const marks = (): Marks => readData<Marks>("marked.json") ?? {};
 
 /** Keys already in the removal queue (read directly: queue.ts imports this file). */
-const queued = () => new Set((readData<{ items: { key: string }[] }>("queue.json")?.items ?? []).map((i) => i.key));
+export const queued = () => new Set((readData<{ items: { key: string }[] }>("queue.json")?.items ?? []).map((i) => i.key));
 
 /** Adds past the batch limit are skipped and returned. Keys already in the queue are left out: they are on their way. */
 export function changeMarks(add: string[], remove: string[], by: By): { marks: Marks; skipped: string[] } {

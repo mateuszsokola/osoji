@@ -571,3 +571,83 @@ html.demo #ppl{display:none!important}
 .kbd{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:22px;box-sizing:border-box;margin-right:2px;padding:0 6px;border:1px solid var(--edge);border-bottom-width:2px;border-radius:6px;color:var(--muted);font-size:12px;line-height:1;font-weight:700}
 @media (hover:none),(pointer:coarse){.stip{display:none}}
 @media (max-width:820px){.info{height:auto;min-height:56px;flex-wrap:wrap;gap:6px 8px;padding:6px 8px 6px 16px}.sctl{order:3;flex:1 1 100%;flex-wrap:wrap;padding-bottom:4px}.sctl:not(:has(>:not([hidden]))){display:none}#filtB{order:2}.qtog,.sbtn{height:44px;border-radius:22px}.qtog{padding:0 16px 0 12px}.info.one .sctl{order:1;flex:1 1 0;padding:0}.info.one .sctx{display:none}.stip{display:none}}
+
+/* Cleanup: the overview, one reason (the normal list with .clean) and Your call. */
+.clhead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:18px 24px;border-bottom:1px solid var(--line)}
+.clhead .stack{gap:4px;overflow-wrap:anywhere}
+.clhead h1{margin:0;font-size:24px;line-height:30px}
+.clhead .btn,.clchoice .btn{gap:8px}
+.clwrap{display:flex;flex-direction:column;gap:28px;padding:24px 24px 40px}
+.clwrap h2{margin:0;font-size:20px;line-height:24px}
+.clwrap p{margin:0}
+.cltiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cltiles dt{display:flex;align-items:center;gap:6px;font-weight:700}
+.clsum{font-size:16px;line-height:22px}
+.clnext{gap:10px;padding:18px 20px}
+.clnext .btns{margin-top:4px}
+.clurg{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.clurg li{display:flex;gap:8px;align-items:flex-start;overflow-wrap:anywhere}
+.clurg .icon{flex:none;margin-top:1px}
+.clsec{display:flex;flex-direction:column;gap:12px}
+.clfind{display:flex;flex-wrap:wrap;gap:8px}
+.clfind>.input{flex:1 1 220px;width:auto}
+.clselw{position:relative;flex:0 1 auto;display:flex;min-width:0}
+.clselw .icon{position:absolute;right:14px;top:13px;pointer-events:none;color:var(--muted)}
+.clsel{width:auto;max-width:200px;padding-right:40px;appearance:none;-webkit-appearance:none;cursor:pointer;text-overflow:ellipsis}
+#clHits:empty{display:none}
+.clfn{padding-bottom:8px}.clfm{margin-top:10px}
+.clhrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px}
+.clhrow .link{min-height:32px;font-size:14px}
+.clsideinl{display:none!important}
+.clreasons{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.clr{display:flex;flex-direction:column;gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}
+.clrtop{display:flex;align-items:flex-start;gap:12px}
+.clrtop .stack{flex:1;overflow-wrap:anywhere}
+.clrn{flex:none;font-size:18px;line-height:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.clbar{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.clbar>span{display:block;height:100%;min-width:6px;border-radius:4px;background:var(--edge)}
+.clrrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.clrrow .grow{flex:1}
+.clex{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.clex .quote{display:flex;flex-direction:column;gap:4px;white-space:normal}
+.clex .qt2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.clwhy{display:flex;flex-wrap:wrap;gap:0 6px;color:var(--muted);font-size:14px;line-height:20px}
+.cllim h2{font-size:16px;line-height:22px}
+.cllim ul{margin:4px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:2px}
+.clside h2{margin:0;font-size:20px;line-height:24px}
+.clside .panel{gap:8px}.clside .panel p{margin:0}
+.clyears{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.clyears li{display:grid;grid-template-columns:76px 1fr 44px;align-items:center;gap:10px;font-size:14px;line-height:20px;font-variant-numeric:tabular-nums}
+.clyears li>span:last-child{text-align:right;font-weight:700}
+.clyears .clbar{height:6px}
+.clsub{padding:4px 24px 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}
+.clsub p{margin:0}
+.view.clean .info .iconb#filtB{display:none!important}
+.clean .metric.ai{flex:1 1 0!important;min-width:0!important;overflow:hidden;padding-right:8px!important}
+.clean .metric.ai>span:last-child{overflow:hidden;text-overflow:ellipsis}
+.clacts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:0 0 10px 52px}
+.clwhym{display:none;align-items:flex-start;gap:6px;flex:1 1 100%;color:var(--link);font-size:13px;line-height:18px;font-weight:700}
+.clwhym svg{flex:none;width:18px;height:18px}
+.clkeep{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 14px;border:1px solid var(--box);border-radius:16px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.clkeep:hover{background:var(--soft)}
+.clkeep:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.clmoved,.cldone{display:flex;align-items:center;gap:10px;min-height:56px;box-sizing:border-box;padding:6px 16px 6px 24px;border-bottom:1px solid var(--line);color:var(--muted)}
+.cldone strong{color:var(--ink)}
+.clmoved .icon,.cldone .icon{flex:none}
+.clmoved .grow,.cldone .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clmore{margin:0;padding:16px 24px;color:var(--muted);font-size:14px}
+.clprog{display:flex;flex-direction:column;gap:6px}
+.clprog .track,.clprog .fill{height:6px}
+.clprog .track{display:block}
+.clfirst{display:flex;align-items:center;gap:6px}.clfirst .icon{flex:none}
+.clcalls{list-style:none;margin:0;padding:0}
+.clcall{display:flex;flex-direction:column;gap:10px;padding:16px 24px;border-bottom:1px solid var(--line)}
+.clcall.cur{background:var(--tint)}
+.cllikes{padding-left:52px}
+.clurgtag{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:0 10px;border:1px solid var(--edge);border-radius:12px;font-size:13px;line-height:22px;font-weight:700}
+.clunsure{display:flex;gap:10px;margin:0;padding:12px 14px;border-radius:12px;background:var(--soft);overflow-wrap:anywhere}
+.clunsure .icon{flex:none}
+.clchoice{display:flex;gap:12px}
+.clchoice .btn{flex:1 1 0;min-width:0;padding:0 14px}
+@media (max-width:1290px){.clsideinl{display:flex!important;flex-direction:column;gap:16px}}
+@media (max-width:820px){.clchoice .kbd,.clsub .stip{display:none}.clhead{padding:14px 16px;flex-wrap:wrap}.clwrap{padding:20px 16px 32px;gap:24px}.cltiles{gap:8px}.cltiles .tile{padding:12px}.cltiles dd{font-size:22px;line-height:28px}.clsub,.clcall{padding-left:16px;padding-right:16px}.clmoved,.cldone{padding-left:16px}.clkeep{min-height:44px;border-radius:22px}.clrrow .btn,.clhead .btn,.clhrow .link{min-height:44px}.clwhym{display:flex}.clean .metric.ai>span:last-child{display:none}}

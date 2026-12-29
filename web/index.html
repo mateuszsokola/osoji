@@ -47,6 +47,7 @@
   </div>
   <div class="view" data-view="list" hidden>
     <h1 class="sr" tabindex="-1" id="hList">Posts</h1>
+    <div id="clTop" hidden></div>
     <div class="tabs" id="tabs" role="group" aria-label="View"><button class="seg" type="button" data-mode="all"><span id="mAll"></span><span class="num" id="nAll"></span></button><button class="seg" type="button" data-mode="sugg"><span>Suggested</span><span class="num" id="nSugg"></span></button><button class="seg" type="button" data-mode="sel"><span>Selected</span><span class="num" id="nSel"></span></button></div>
     <form class="ask" id="form">
       <button class="backb" type="button" data-act="closefind" id="backB" aria-label="Close search" hidden><svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5l-7 7 7 7M4 12h16"></path></svg></button>
@@ -84,6 +85,7 @@
     </div>
   </div>
 
+  <div class="view" data-view="cleanup" id="clV" hidden></div>
   <div class="view" data-view="queue" hidden>
     <div class="phead"><button class="backb" type="button" data-act="home" id="qback" aria-label="Back to posts"><svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5l-7 7 7 7M4 12h16"></path></svg></button><h1 class="ptitle" id="hQueue" tabindex="-1">Queue</h1></div>
     <div id="qV"></div>
@@ -99,6 +101,7 @@
 </main>
 
 <aside class="side" aria-label="Tools" id="side">
+  <div class="sidein clside" id="clSide" hidden></div>
   <div class="sidein" id="sidein" hidden>
   <section class="panel" id="panel" aria-labelledby="ft">
     <h2 id="ft">Search filters</h2>
