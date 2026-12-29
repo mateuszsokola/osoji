@@ -6,7 +6,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statS
 import { createServer } from "node:http";
 import path from "node:path";
 import { renderAll } from "../tools/covers/render.mjs";
-import { callout, codeBlock, esc, frontMatter, inline, markdown, slug, stroke } from "./markdown.mjs";
+import { callout, codeBlock, esc, frontMatter, fromHtml, inline, markdown, plainMarkdown, slug, stroke } from "./markdown.mjs";
 
 const ROOT = path.join(import.meta.dirname, "..");
 const OUT = path.join(ROOT, "_site");
@@ -202,7 +202,7 @@ ${shareTags(url, og?.title ?? title)}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
-${jsonLd(data)}<script>document.documentElement.classList.add("js")</script>
+${MD_PAGES.has(url) ? `<link rel="alternate" type="text/markdown" href="${mdPath(url)}">\n` : ""}${jsonLd(data)}<script>document.documentElement.classList.add("js")</script>
 <script type="module" src="/site.js"></script>
 </head>
 <body class="os">
@@ -588,15 +588,7 @@ ${callout("note", "Found a bug?", `Bugs go to <a class="u" href="${REPO}/issues"
   };
 }
 
-const privacy = () => ({
-  url: "/privacy",
-  title: "Privacy",
-  og: { symbol: "shield", color: "green" },
-  description: "No ads, no sign-in. What this website collects and who handles it.",
-  hoodie: "purple",
-  main: `<div class="wrap" style="padding-top:72px;padding-bottom:104px"><article class="read prose">
-<h1 class="h1">Privacy</h1><p class="lede">No ads, no sign-in. Here is what this website collects and who handles it.</p>
-${markdown(`## What I collect
+const PRIVACY = `## What I collect
 
 - Visit stats through Cloudflare Web Analytics: pages viewed, device and rough location. It sets no cookies.
 - Your IP address, logged by GitHub to keep the site secure.
@@ -624,7 +616,17 @@ Want to start fresh? Log out of osoji and choose **Also start over**. It disconn
 
 ## Questions
 
-Want to know what I hold, or have it deleted? Write to [${EMAIL}](mailto:${EMAIL}).`).html}
+Want to know what I hold, or have it deleted? Write to [${EMAIL}](mailto:${EMAIL}).`;
+
+const privacy = () => ({
+  url: "/privacy",
+  title: "Privacy",
+  og: { symbol: "shield", color: "green" },
+  description: "No ads, no sign-in. What this website collects and who handles it.",
+  hoodie: "purple",
+  main: `<div class="wrap" style="padding-top:72px;padding-bottom:104px"><article class="read prose">
+<h1 class="h1">Privacy</h1><p class="lede">No ads, no sign-in. Here is what this website collects and who handles it.</p>
+${markdown(PRIVACY).html}
 <p class="small dim">Last reviewed <time datetime="2026-12-28">2026-12-28</time></p>
 </article></div>`,
 });
@@ -666,6 +668,24 @@ function videoEntry(url) {
   return `\n    <video:video>${Object.entries(tags).map(([tag, value]) => `\n      <video:${tag}>${esc(String(value))}</video:${tag}>`).join("")}\n    </video:video>`;
 }
 
+/** The pages that also come as Markdown, for AI agents: the same address with .md. llms.txt links to these. */
+const MD_PAGES = new Map([
+  ...docs.map((d) => [d.url, d]),
+  ...GUIDES.map((g) => {
+    const p = GUIDE_PAGES[g.slug];
+    return [`/guides/${g.slug}`, { title: g.title, lede: p.lede, body: `${g.time}. [Watch the video](/media/${g.video}.mp4) (${g.duration}, no sound).\n\n${fromHtml(p.steps)}` }];
+  }),
+  ...posts.map((p) => [`/posts/${p.slug}`, { title: p.title, lede: p.excerpt, body: `${p.date}\n\n${p.body}` }]),
+  ["/changelog", { title: "Changelog", body: CHANGES.map((c) => `## [${c.version}](${c.post}) (${c.date})\n\n${c.changes.map((change) => `- ${change}`).join("\n")}`).join("\n\n") }],
+  ["/privacy", { title: "Privacy", lede: "No ads, no sign-in. Here is what this website collects and who handles it.", body: PRIVACY }],
+]);
+const mdPath = (url) => `${url}.md`;
+/** The full address of a link on this site: the Markdown version when there is one. */
+const mdLink = (to) => {
+  const [url, hash] = to.split("#");
+  return `${URL_}${MD_PAGES.has(url) ? mdPath(url) : url}${hash ? `#${hash}` : ""}`;
+};
+
 function build() {
   rmSync(OUT, { recursive: true, force: true });
   cpSync(path.join(ROOT, "site"), OUT, { recursive: true, filter: (f) => !f.endsWith(".DS_Store") });
@@ -686,6 +706,7 @@ function build() {
     mkdirSync(path.dirname(file), { recursive: true });
     writeFileSync(file, nofollow(page(p)));
   }
+  for (const [url, source] of MD_PAGES) writeFileSync(path.join(OUT, mdPath(url)), plainMarkdown(source, mdLink));
   for (const [from, to, title] of MOVED)
     writeFileSync(path.join(OUT, `${from}.html`), `<!DOCTYPE html>\n<meta charset="utf-8">\n<title>${title} · osoji</title>\n<link rel="canonical" href="${URL_}${to}">\n<meta property="og:title" content="${title} · osoji">\n${shareTags(to, title)}\n<meta http-equiv="refresh" content="0; url=${to}">\n<a href="${to}">${title}</a>\n`);
   const urls = [...pages.filter((p) => p.url !== "/404").map((p) => p.url), "/llms.txt"];

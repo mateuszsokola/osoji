@@ -55,6 +55,20 @@ test("osoji.sh builds with no unfilled slots, no broken links and one third part
   }
 });
 
+test("docs, guides, posts, changelog and privacy also come as Markdown, and llms.txt links to it", () => {
+  const files = readdirSync("_site", { recursive: true, encoding: "utf8" });
+  const want = files.filter((f) => /^(docs|guides|posts)\/(?!index).+\.html$|^(changelog|privacy)\.html$/.test(f) && !readFileSync(`_site/${f}`, "utf8").includes('http-equiv="refresh"'));
+  assert.deepEqual(files.filter((f) => f.endsWith(".md")).sort(), want.map((f) => f.replace(/html$/, "md")).sort());
+  for (const name of [...want.map((f) => f.replace(/html$/, "md")), "llms.txt"]) {
+    const text = readFileSync(`_site/${name}`, "utf8");
+    if (name !== "llms.txt") assert.ok(readFileSync(`_site/${name.replace(/md$/, "html")}`, "utf8").includes(`type="text/markdown" href="/${name}"`), `the page names ${name}`);
+    const words = text.replace(/```[\s\S]*?```|`[^`]*`/g, "");
+    assert.match(text, /^# \S/, `${name} starts with its title`);
+    assert.doesNotMatch(words, /<\/?[a-z][^>]*>|&[a-z]+;|\[!\w+\]|\]\(\/|undefined/, `${name} has marks only this site knows`);
+    for (const [, url] of words.matchAll(/\]\(https:\/\/osoji\.sh(\/[^)#]*)/g)) assert.ok(existsSync(`_site${url.endsWith("/") ? `${url}index.html` : url}`), `${name} links to ${url}`);
+  }
+});
+
 test("a picture in Markdown has its words and size", () => {
   assert.equal(markdown("![A list](/media/a.webp 1280x800)").html, '<figure><img src="/media/a.webp" alt="A list" width="1280" height="800" loading="lazy" decoding="async"></figure>');
 });
