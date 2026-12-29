@@ -28,13 +28,20 @@ Mateusz Sokola made osoji. Mateusz is a developer living in Dubai.
 
 ## Links
 
+Links that end in `.md` are Markdown. Leave out `.md` for the web page.
+
 - [Home](https://osoji.sh/): what osoji is and how to install it
-- [How it works](https://osoji.sh/docs/how-it-works): ask, pick, remove, and the steps to start
-- [Installation](https://osoji.sh/docs/installation): what you need and the first commands
-- [Use osoji from the terminal](https://osoji.sh/docs/ask-in-the-terminal): ask in Claude Code or Codex, pick on the page
-- [CLI commands](https://osoji.sh/docs/cli-commands) and [MCP tools](https://osoji.sh/docs/mcp-tools)
-- [Limits and cost](https://osoji.sh/docs/limits-and-cost) and [troubleshooting](https://osoji.sh/docs/troubleshooting)
-- [Guides](https://osoji.sh/guides/): X archive, X API Client ID, first cleanup, cleaning up from the terminal
-- [Changelog](https://osoji.sh/changelog) and [privacy](https://osoji.sh/privacy)
+- [How it works](https://osoji.sh/docs/how-it-works.md): ask, pick, remove, and the steps to start
+- [Installation](https://osoji.sh/docs/installation.md): what you need and the first commands
+- [Use osoji from the terminal](https://osoji.sh/docs/ask-in-the-terminal.md): ask in Claude Code or Codex, pick on the page
+- [Open osoji](https://osoji.sh/docs/open-osoji.md): start it, and come back later
+- [Ask AI and select](https://osoji.sh/docs/ask-ai-and-select.md) and [bulk remove old X posts](https://osoji.sh/docs/bulk-remove-old-x-posts.md)
+- [CLI commands](https://osoji.sh/docs/cli-commands.md) and [MCP tools](https://osoji.sh/docs/mcp-tools.md)
+- [Limits and cost](https://osoji.sh/docs/limits-and-cost.md) and [troubleshooting](https://osoji.sh/docs/troubleshooting.md)
+- [How to export X archive](https://osoji.sh/guides/x-archive.md): ask X for your posts, and where to keep the zip
+- [How to get an X API Client ID](https://osoji.sh/guides/x-api.md): so osoji can remove posts from your account
+- [Remove your first batch of X posts](https://osoji.sh/guides/first-cleanup.md): ask, tick, remove
+- [Clean up X from your terminal](https://osoji.sh/guides/from-the-terminal.md): ask in the terminal, pick on the page
+- [Changelog](https://osoji.sh/changelog.md) and [privacy](https://osoji.sh/privacy.md)
 - [npm package](https://www.npmjs.com/package/osoji): `osoji`, includes the agent playbook (`osoji guide`)
 - [Claude Code marketplace](https://osoji.sh/marketplace.json): plugin listing

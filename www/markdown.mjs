@@ -98,3 +98,37 @@ export function frontMatter(source) {
   const [, head, body] = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(source);
   return { ...Object.fromEntries(head.split("\n").map((l) => [l.slice(0, l.indexOf(":")), l.slice(l.indexOf(":") + 1).trim()])), body };
 }
+
+/** A page's Markdown for AI agents: this site's own marks become plain ones, and links work from anywhere.
+ *  link: gives the full address of a link on this site. */
+export const plainMarkdown = ({ title, lede, body }, link) => {
+  let code = false;
+  const lines = body.trim().split("\n").map((line) => {
+    if (line.startsWith("```")) code = !code;
+    if (code) return line;
+    const start = START.exec(line);
+    return (start ? `${start[1]}. [${start[2]}](${start[3]}): ${start[4]}` : line)
+      .replace(PICTURE, "![$1]($2)")
+      .replace(/^> \[!\w+\] (.+)$/, "> **$1**\n>")
+      .replace(/\]\((\/[^)\s]*)\)/g, (_, to) => `](${link(to)})`);
+  });
+  return `# ${title}\n\n${lede ? `${lede}\n\n` : ""}${lines.join("\n")}\n`;
+};
+
+/** The guides are written in HTML (GUIDE_PAGES in build.mjs). This turns the tags they use into Markdown; a test finds any that are left. */
+export const fromHtml = (html) => {
+  let n = 0;
+  const text = html
+    .replace(/<svg[\s\S]*?<\/svg>|<wbr>|<img[^>]*>/g, "")
+    .replace(/<p style[^>]*><a class="url"[\s\S]*?<\/a><\/p>/g, "") // repeats the link before it
+    .replace(/<div class="block">[\s\S]*?<span>([\s\S]*?)<\/span>[\s\S]*?<pre><code>([\s\S]*?)<\/code><\/pre><\/div>/g, "\n   - $1: `$2`")
+    .replace(/<div class="call \w+"><div><b>([\s\S]*?)<\/b>([\s\S]*?)<\/div><\/div>/g, "\n\n> **$1**\n>\n> $2")
+    .replace(/<dt>([\s\S]*?)<\/dt><dd>([\s\S]*?)<\/dd>/g, "\n   - $1: $2")
+    .replace(/<li class="wait">([\s\S]*?)<\/li>/g, "\n   $1")
+    .replace(/<li>/g, () => `\n${++n}. `)
+    .replace(/<a [^>]*?href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g, "[$2]($1)")
+    .replace(/<\/?b>/g, "**")
+    .replace(/<\/?code[^>]*>/g, "`")
+    .replace(/<\/?(?:ol|li|div|dl|span|p)\b[^>]*>/g, "");
+  return text.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/[ \t]+$/gm, "").replace(/(\d+\. .*)\n\n+(?=\d+\. )/g, "$1\n").replace(/\n{3,}/g, "\n\n").trim();
+};
