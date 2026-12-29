@@ -49,3 +49,13 @@ export const timeLeft = (t, total) => {
   const s = Math.max(0, Math.ceil(total - t));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} left`;
 };
+
+/** X's prices: a removal, and the read that undoing a repost needs first (it looks up the original post). */
+export const PRICE = 0.01;
+export const READ = 0.005;
+
+/** What removing these keys costs, in dollars. */
+export const price = (keys) => keys.reduce((sum, k) => sum + PRICE + (k.startsWith("retweets:") ? READ : 0), 0);
+
+/** Rounded up, so a shown cost is never too low: 0.015 is $0.02. The small step back absorbs float noise. */
+export const money = (n) => `$${(Math.ceil(n * 100 - 1e-6) / 100).toFixed(2)}`;

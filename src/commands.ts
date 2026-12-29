@@ -9,6 +9,7 @@ import { addSearch, hello, logStep, otherAgent, pageAway, receive, setSuggestion
 import { APP_URL, BUILD, HOME, PORT, buildNow } from "./config.ts";
 import { ensureIndex } from "./index.ts";
 import { MAX, changeMarks, marks } from "./marks.ts";
+import { money, price } from "../web/rules.js";
 import { SECTIONS, type Item, type Section } from "./types.ts";
 import { checkUpdate } from "./version.ts";
 
@@ -34,6 +35,9 @@ const NO_DATA = "No archive loaded. Open the page (open_app; CLI: osoji open) an
 function needData() {
   if (!archive().items.length) throw new Error(NO_DATA);
 }
+
+/** What removing these would cost: every answer that lists or ticks posts has it. */
+const costOf = (keys: string[]) => `about ${money(price(keys))}`;
 
 const row = (i: Item, marked: Record<string, string>) => ({ key: key(i), date: i.date.slice(0, 10), likes: i.likes, media: i.media.length || undefined, marked: marked[key(i)], url: i.url, text: i.text });
 
@@ -63,7 +67,7 @@ export function search({ query, section, from, to, max_likes, sort = "newest", l
   // The page shows each search while the agent works. Paging through the same search is not a new one.
   if (offset === 0) logStep({ query: stepName({ query, section, from, to, max_likes }), found: found.length });
   const marked = marks();
-  return { total: found.length, items: found.slice(offset, offset + limit).map((i) => row(i, marked)) };
+  return { total: found.length, cost_to_remove: costOf(found.map(key)), items: found.slice(offset, offset + limit).map((i) => row(i, marked)) };
 }
 
 const UI_SECTION: Record<string, string> = { tweets: "posts", retweets: "reposts" };
@@ -79,7 +83,7 @@ export function mark(keys: string[]) {
   needData();
   const have = known();
   const { marks: next, skipped } = changeMarks(keys.filter((k) => have.has(k)), [], "ai");
-  return { ticked: Object.keys(next).length, limit: MAX, ...(skipped.length && { skipped_over_limit: skipped.length }), unknown: keys.filter((k) => !have.has(k)), review: `${APP_URL} > Selected` };
+  return { ticked: Object.keys(next).length, cost_to_remove: costOf(Object.keys(next)), limit: MAX, ...(skipped.length && { skipped_over_limit: skipped.length }), unknown: keys.filter((k) => !have.has(k)), review: `${APP_URL} > Selected` };
 }
 
 export const unmark = (keys: string[]) => ({ ticked: Object.keys(changeMarks([], keys, "ai").marks).length });
@@ -87,7 +91,7 @@ export const unmark = (keys: string[]) => ({ ticked: Object.keys(changeMarks([],
 export function listMarked(limit = 30, offset = 0) {
   const marked = marks();
   const found = live().filter((i) => marked[key(i)]);
-  return { total: found.length, items: found.slice(offset, offset + limit).map((i) => row(i, marked)) };
+  return { total: found.length, cost_to_remove: costOf(found.map(key)), items: found.slice(offset, offset + limit).map((i) => row(i, marked)) };
 }
 
 /** Shows search results in the page and keeps them under Recent, the list under its ask box. `ask` is the id from poll, when answering the ask box; without it (asked in the terminal) the page opens the result by itself. */
@@ -96,7 +100,7 @@ export function showResults(query: string, keys: string[], ask?: number) {
   const have = known();
   const good = [...new Set(keys)].filter((k) => have.has(k));
   addSearch({ ask, query: query.trim().slice(0, 120) || "Search", keys: good, at: new Date().toISOString() });
-  return { shown: good.length, unknown: keys.filter((k) => !have.has(k)), where: `${APP_URL} (also under Recent: click the ask box)` };
+  return { shown: good.length, cost_to_remove: costOf(good), unknown: keys.filter((k) => !have.has(k)), where: `${APP_URL} (also under Recent: click the ask box)` };
 }
 
 /** Replaces the page's "Suggested" list. Each reason is a short label, e.g. "Near-duplicate". */
@@ -105,7 +109,7 @@ export function suggest(items: Record<string, string>, ask?: number) {
   const have = known();
   const good = Object.fromEntries(Object.entries(items).filter(([k, why]) => have.has(k) && why.trim()).map(([k, why]) => [k, why.trim().slice(0, 40)]));
   setSuggestions({ ask, items: good, at: new Date().toISOString() });
-  return { suggested: Object.keys(good).length, unknown: Object.keys(items).filter((k) => !have.has(k)), where: `${APP_URL} > Suggested` };
+  return { suggested: Object.keys(good).length, cost_to_remove: costOf(Object.keys(good)), unknown: Object.keys(items).filter((k) => !have.has(k)), where: `${APP_URL} > Suggested` };
 }
 
 export async function appUp() {
