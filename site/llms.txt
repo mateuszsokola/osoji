@@ -34,6 +34,7 @@ Links that end in `.md` are Markdown. Leave out `.md` for the web page.
 - [How it works](https://osoji.sh/docs/how-it-works.md): ask, pick, remove, and the steps to start
 - [Installation](https://osoji.sh/docs/installation.md): what you need and the first commands
 - [Use osoji from the terminal](https://osoji.sh/docs/ask-in-the-terminal.md): ask in Claude Code or Codex, pick on the page
+- [Sort all your posts](https://osoji.sh/docs/sort-all-your-posts.md): the agent sorts the archive into keep, remove and your call
 - [Open osoji](https://osoji.sh/docs/open-osoji.md): start it, and come back later
 - [Ask AI and select](https://osoji.sh/docs/ask-ai-and-select.md) and [bulk remove old X posts](https://osoji.sh/docs/bulk-remove-old-x-posts.md)
 - [CLI commands](https://osoji.sh/docs/cli-commands.md) and [MCP tools](https://osoji.sh/docs/mcp-tools.md)
