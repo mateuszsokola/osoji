@@ -58,15 +58,15 @@ export const stopListening = () => writeData("agent.json", { ...agent(), stopped
 /** The agent searched or answered: it is working on an ask, not gone quiet. */
 export const working = () => writeData("agent.json", { ...agent(), active: Date.now() });
 
-/** The agent that opened the page: its name, whether it is gone (never seen, MCP process ended, or no poll for 3 minutes),
- *  and whether it is idle (process runs, but it stopped listening). */
+/** The agent that opened the page: its name, whether it is gone (never seen, MCP process ended, or no poll, search or answer for 3 minutes),
+ *  whether it is idle (process runs, but it stopped listening: the user can still ask in its terminal), and the last ask it received. */
 export function agentState() {
   const a = agent();
   // Never seen counts as gone: the page can't do anything without an agent.
   const dead = !!a.pid && !alive(a.pid);
-  const gone = a.pid ? dead : Date.now() - a.heard > 180_000;
+  const gone = a.pid ? dead : Date.now() - Math.max(a.heard, a.active ?? 0) > IDLE_MS;
   const idle = !!a.pid && !dead && (!!a.stopped || Date.now() - Math.max(a.heard, a.active ?? 0) > IDLE_MS);
-  return { name: a.name ?? null, gone, dead, idle };
+  return { name: a.name ?? null, gone, dead, idle, seen: a.seen };
 }
 
 /** Another live agent session that is using osoji now (its process runs and it polled in the last 5 minutes), or null. */

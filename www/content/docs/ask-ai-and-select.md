@@ -16,6 +16,14 @@ Describe the topic or the tone, like “posts where I sound angry” or “my ta
 - “Everything that mentions my old employer”
 - “Replies from 2019”
 
+## Ask in the terminal instead
+
+You don’t have to use the ask box. Type your request in Claude Code or Codex, and what it finds opens on the page. Then use the page only to pick and remove.
+
+## Long prompts
+
+Have detailed rules about what to keep and what to remove? Paste them all, up to 20,000 characters on the page. The box shows the length, and says so when the text is too long.
+
 ## No idea where to start?
 
 Ask “What should I remove?” and look at the Suggested list. Each post comes with a short reason, such as Near-duplicate or Out of date.

@@ -52,9 +52,10 @@
       <button class="backb" type="button" data-act="closefind" id="backB" aria-label="Close search" hidden><svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5l-7 7 7 7M4 12h16"></path></svg></button>
       <span class="askicon" id="askIcon"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round" aria-hidden="true"><path d="M11 4l1.800 5.200L18 11l-5.200 1.800L11 18l-1.800-5.200L4 11l5.200-1.800zM19 15.500l.8 2.200 2.200.8-2.200.8-.8 2.200-.8-2.200-2.200-.8 2.200-.8z"></path></svg></span>
       <div class="askmain">
-        <textarea class="askin" id="q" rows="1" maxlength="500" aria-label="Ask your AI agent to find posts" placeholder="What posts should I find?" autocomplete="off" aria-controls="recent"></textarea>
+        <textarea class="askin" id="q" rows="1" aria-describedby="askN" aria-label="Ask your AI agent to find posts" placeholder="What posts should I find?" autocomplete="off" aria-controls="recent"></textarea>
+        <p class="askn" id="askN" hidden></p>
         <div class="aw" id="aw" hidden></div>
-        <p class="warn small" data-ai="offline"><span class="strong">Your agent isn’t listening.</span><span>Ask it to open osoji, then try again.</span></p>
+        <p class="warn small" data-ai="offline"><span class="strong">Your agent isn’t listening to this page.</span><span>Ask in its terminal instead: what it finds opens here. Or say “keep listening” there, then press Ask.</span></p>
         <p class="warn small" data-ai="failed"><span class="strong" id="askErr"></span></p>
         <div class="askrow" id="askRow"><div class="asktips grow"><button class="tip" type="button" data-ask="What should I remove?">What should I remove?</button><button class="tip" type="button" data-ask="Near-duplicate posts">Near-duplicates</button></div><button class="btn outline" type="button" data-act="stopfind" id="stopfind">Cancel</button><button class="btn primary" type="submit" id="findB">Ask</button></div>
       </div>

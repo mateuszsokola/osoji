@@ -22,7 +22,8 @@ const safe = (run: () => unknown) => {
 };
 
 const paging = { limit: z.number().int().min(1).max(100).default(30), offset: z.number().int().min(0).default(0) };
-const keys = { items: z.array(z.string().describe("section:id, e.g. tweets:123")).min(1).max(500).describe("Keys exactly as search_tweets returns them, e.g. [\"tweets:123\"]") };
+const keyList = z.array(z.string().describe("section:id, e.g. tweets:123")).max(500).describe("Keys exactly as search_tweets returns them, e.g. [\"tweets:123\"]");
+const keys = { items: keyList.min(1) };
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 // Every tool sets all four hints, so the agent's app can decide when to ask the user first:
@@ -95,14 +96,14 @@ export async function runMcp() {
 
   server.registerTool(
     "show_results",
-    { description: "Show search results in the web app as a saved search the user can open and tick from.", inputSchema: { query: z.string().min(1).max(120).describe("Short label, e.g. 'football 2014'"), items: keys.items, ask: askId }, annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false } },
+    { description: "Show posts in the web app, where the user ticks what to remove. Use it for asks from the page (with ask) and for what the user asks in the terminal (without ask: the page opens the result by itself). An empty list says nothing matched. At most 500 per call: split a longer list into several, each with its own label.", inputSchema: { query: z.string().min(1).max(120).describe("Short label, e.g. 'football 2014'"), items: keyList, ask: askId }, annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false } },
     ({ query, items, ask }) => safe(() => cmd.showResults(query, items.map(cmd.parseKey), ask)),
   );
 
   server.registerTool(
     "suggest",
     {
-      description: "Replace the web app's Suggested list. Each item gets a short reason the user sees, e.g. 'Near-duplicate', 'Low engagement'.",
+      description: "Replace the web app's Suggested list, for an ask from the page or from the terminal (without ask). Each item gets a short reason the user sees, e.g. 'Near-duplicate', 'Low engagement'.",
       inputSchema: { items: z.record(z.string(), z.string().min(1).max(40)).describe('{"tweets:123": "Near-duplicate"}'), ask: askId },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },

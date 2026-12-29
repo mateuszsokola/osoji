@@ -36,7 +36,9 @@ test("links, media, repost authors and quotes come from the archive's entities",
 });
 
 test("removing: more than 5 always needs DELETE; 5 or fewer can skip the popup for 60 minutes", async () => {
-  const { needsConfirm, canRemove, verb, MUTE } = await import("../web/rules.js");
+  const { needsConfirm, canRemove, verb, MUTE, ASK_MAX, askCount } = await import("../web/rules.js");
+  assert.deepEqual([askCount(40).text, askCount(9_500).text], ["", "9,500 / 20,000"], "a long prompt shows its length");
+  assert.deepEqual([askCount(ASK_MAX).over, askCount(ASK_MAX + 5)], [false, { text: "5 characters too long. The limit is 20,000.", over: true }]);
   const now = 1_000_000;
   assert.equal(needsConfirm(5, 0, now), true, "asks the first time");
   assert.equal(needsConfirm(5, now + MUTE, now), false, "don't ask again for 60 minutes");

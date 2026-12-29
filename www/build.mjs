@@ -70,6 +70,12 @@ const GUIDES = [
 
 const CHANGES = [
   {
+    version: "0.5.0",
+    date: "2026-12-29",
+    post: "/posts/v0-5-0",
+    changes: ["Paste long prompts: the ask box takes up to 20,000 characters and shows the length", "Ask in Claude Code or Codex: what it finds opens on the page", "The page stays usable when your agent stops listening", "Long searches no longer end with “No answer” after 5 minutes"],
+  },
+  {
     version: "0.4.0",
     date: "2026-12-28",
     post: "/posts/v0-4-0",
@@ -252,7 +258,7 @@ const pager = (label, previous, next) =>
 const read = (file) => frontMatter(readFileSync(path.join(import.meta.dirname, "content", file), "utf8"));
 const docs = DOCS.flatMap(([group, titles]) => titles.map((name) => ({ group, ...read(`docs/${slug(name)}.md`), name, url: `/docs/${slug(name)}` })));
 /** Newest first, as the list shows them. Previous and next go from the oldest. */
-const posts = ["v0-4-0", "v0-3-0", "v0-2-1", "v0-2-0"].map((s) => {
+const posts = ["v0-5-0", "v0-4-0", "v0-3-0", "v0-2-1", "v0-2-0"].map((s) => {
   const p = read(`posts/${s}.md`);
   return { slug: s, ...p, date: p.date.slice(0, 10), published: p.date }; // pages show the day, search engines get the time
 });

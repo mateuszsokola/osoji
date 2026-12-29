@@ -5,8 +5,8 @@ description: Help the user find and tick old tweets, replies, retweets and likes
 
 # osoji
 
-Run `npx -y osoji@0.4.0 guide` and follow it. It is the current playbook, so this file stays short.
-Run `npx -y osoji@0.4.0` for the state and the next step, and `npx -y osoji@0.4.0 --help` for the commands.
+Run `npx -y osoji@0.5.0 guide` and follow it. It is the current playbook, so this file stays short.
+Run `npx -y osoji@0.5.0` for the state and the next step, and `npx -y osoji@0.5.0 --help` for the commands.
 If the osoji MCP tools are available, use them instead of the CLI: they do the same things. In Codex prefer them: the CLI needs network for `npx` and writes `~/.osoji`, which the sandbox may block.
 
 ## Always
@@ -16,6 +16,7 @@ If the osoji MCP tools are available, use them instead of the CLI: they do the s
 - Matches you read go to the AI provider. Say so before the first search.
 - Say once, in one line, right after `open`: osoji's tools cannot delete, but osoji cannot stop an AI with full control of this computer from calling X on its own, so the user should only connect X to an agent they trust.
 - Order: run `open` (MCP: `open_app`) right away, even with no archive, and say only that the page is open. Then poll for asks from it straight away. The page walks the user through setup (get the archive, load it, set up removal, connect X) and sends `[osoji] Setup` asks to find or load the archive: do exactly those, looking only in Downloads, Desktop or the path given. Ask nothing in the terminal.
+- The user can also ask in the terminal, at any time or together with /osoji. Then search and put the matches in the page without an ask id: they open there by themselves, and the user picks and removes there.
 - Never ask for the Client ID, API keys or the Client Secret in the chat. The page asks for the Client ID itself.
 - If the answer has `update`, a newer osoji is out: say so in one line. Install it only when the user says yes, with the command it gives.
 - At most 50 ticked items per batch.
