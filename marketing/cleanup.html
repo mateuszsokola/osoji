@@ -1,0 +1,131 @@
+<!doctype html>
+<!-- The README GIF: the agent sorts all posts, the user decides on the Cleanup page. The real page (app.js runs web/ with a made-up server), driven by real clicks. Sample data only.
+     Render: marketing/render.sh. Frames must be asked for in order, because clicks change the page. -->
+<html lang="en" data-look="dark">
+<head>
+<meta charset="utf-8">
+<title>osoji cleanup</title>
+<link rel="stylesheet" href="scene.css">
+<style>
+.stage{position:absolute;inset:0;background:#000}
+#term{display:flex;align-items:center;justify-content:center;background:#05070a}
+.tbox{width:1120px;border:1px solid #2f3336;border-radius:18px;background:#0b0d11;box-shadow:0 30px 90px rgba(0,0,0,.5);overflow:hidden;font:24px/38px ui-monospace,SFMono-Regular,Menlo,monospace}
+.tbody{padding:26px 32px;min-height:330px}
+.tbody p{white-space:pre-wrap;margin:0 0 14px}
+#outro{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
+#outro h1{font:400 84px/88px "Instrument Serif",serif;margin:0;display:flex;align-items:center;gap:20px}
+#outro p{font-size:28px;color:#8f9ba5;margin:0}
+#outro code{font:26px ui-monospace,Menlo,monospace;padding:16px 28px;border:1px solid #3a4045;border-radius:14px;color:#6bc1f8}
+@font-face{font-family:"Instrument Serif";src:url(../web/fonts/instrument-serif.woff2) format("woff2")}
+</style>
+</head>
+<body>
+<div class="stage" id="app"></div>
+<div class="stage" id="term"><div class="tbox"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="tdim" style="margin-left:12px;font-size:17px">claude</span></div><div class="tbody" id="tlines"></div></div></div>
+<div class="stage" id="outro">
+  <h1><img src="../web/logo.svg" width="96" height="96" alt="">osoji</h1>
+  <p>Your AI sorts years of posts. You decide what goes.</p>
+  <code>npx osoji install</code>
+</div>
+<div class="cap" id="cap"><span class="capn" id="capn"></span><span id="capt"></span></div>
+<div class="ring" id="ring"></div>
+<svg class="cursor" id="cursor" viewBox="0 0 24 24"><path d="M4 2l15 11-6.5 1 4 7.5-3 1.5-4-7.5L4 20z" fill="#fff" stroke="#000" stroke-width="1.3" stroke-linejoin="round"/></svg>
+<script src="scene.js"></script>
+<script src="app.js"></script>
+<script>
+// The prompt from the guide "Sort all your posts", word for word.
+const PROMPT = `Open osoji and go through my posts from 2023.
+  Sort them for a professional profile.
+
+  Keep posts about my work and things I built.
+  Remove insults, arguments and politics.
+  If you are not sure, leave it to me.`;
+const TERM = [[0.4, "you", "> " + PROMPT, 44], [6.6, "ok", "osoji is open. Reading your posts from 2023."]];
+const PAGE = 3.8; // seconds the terminal needs more than the times below, which start with the page
+const OUTRO = 29.4 + PAGE;
+const GROUP = "Insults";
+const RUDE = ["Worst take I have read all year.", "Do you even think before you post?", "Clown company. Avoid.", "Nobody asked for your opinion.", "This app was made by interns. Bad ones.", "Your startup is a slide deck.", "Go back to school.", "Imagine being proud of this."];
+const found = RUDE.map((_, i) => `tweets:${91000 + i}`);
+const CALL = [
+  ["80001", "New office, new keys.", "2023-11-14", 9, { why: "The photo shows real keys up close.", urgent: true, reason: "Private details" }],
+  ["80002", "We moved a client off the old system last night. Zero downtime.", "2023-06-30", 3, { why: "Good work, but it may reveal a client.", urgent: true }],
+  ["80003", "First neural net that works on my own data. Took all weekend.", "2023-03-09", 21, { why: "Shows early AI work, but the tone is casual." }],
+];
+const called = (i) => `tweets:${CALL[i][0]}`;
+let app;
+let TOTAL = 0;
+const queue = (left, done) => ({ keys: found.slice(done), now: left ? found[done] : null, left, done, gone: 0, failed: [], unexplained: 0, credits: null, kinds: left ? [{ kind: "posts", left, until: null, cap: false }] : [], paused: false, at: BASE + 27000, end: left ? null : app.win.Date.now() });
+
+/** The agent is done: the page fetches this and opens it by itself. */
+function sorted() {
+  const year = app.state.items.filter((i) => i.section !== "likes" && i.date.startsWith("2023")).map((i) => `${i.section}:${i.id}`);
+  const replies = year.filter((k) => k.startsWith("replies:"));
+  const some = (from, n, reason, why) => Object.fromEntries(replies.slice(from, from + n).map((k) => [k, { reason, why }]));
+  const remove = { ...some(0, 46, "Arguments", "Heated reply"), ...some(60, 21, "Politics", "Party politics"), ...Object.fromEntries(found.map((k) => [k, { reason: GROUP, why: "Attacks someone" }])) };
+  const call = Object.fromEntries(CALL.map(([id, , , , c]) => [`tweets:${id}`, c]));
+  const keep = year.filter((k) => !remove[k] && !call[k]);
+  const at = new Date(app.win.Date.now()).toISOString();
+  app.cleanup = { id: at, at, stamp: at, title: "Sort my posts from 2023 for a professional profile", agent: "Claude Code", read: year.length, limits: [], reasons: { Arguments: "Long fights in replies", Politics: "Party politics and elections", [GROUP]: "Rude words about people and companies" }, keep, remove, call, picks: {}, own: "Your decision" };
+  app.state.work = null;
+  app.state.view = { view: "cleanup", at };
+  app.state.cleanup = at;
+}
+const goTo = (sel, k) => {
+  const w = app.win;
+  const y = app.$(sel).getBoundingClientRect().top + w.scrollY - 330;
+  w.scrollTo(0, goTo.from + (y - goTo.from) * ease(k));
+};
+const card = (i, act) => `.clcall[data-k="${called(i)}"] [data-act=${act}]`;
+const OPEN = `.clr [data-act=clreason][data-r="${GROUP}"]`;
+
+// What happens when: each runs once, in order.
+const DO = [
+  [4.4, () => (app.state.work = { doing: "Reading your posts from 2023", done: 180, total: TOTAL, start: BASE + 4000 })],
+  [5.6, () => (app.state.work = { doing: "Reading your posts from 2023", done: TOTAL - 40, total: TOTAL, start: BASE + 4000 })],
+  [6.6, sorted],
+  [9.4, () => app.$("#clGo").click()],
+  [11.3, () => app.$(card(0, "clgo")).click()],
+  [12.7, () => app.$(card(1, "clkeepit")).click()],
+  [14.0, () => app.$(card(2, "clkeepit")).click()],
+  [15.4, () => app.$(".phead [data-act=clback]").click()],
+  [16.6, () => (goTo.from = app.win.scrollY)],
+  [18.4, () => app.$(OPEN).click()],
+  [20.0, () => app.$("#pickAll").click()],
+  [21.4, () => app.$("#toRemove").click()],
+  [23.8, () => app.$("#remove").click()],
+  [25.2, () => app.$(".qnav").click()],
+  ...found.map((k, i) => [25.6 + i * 0.42, () => { app.state.queue = queue(found.length - i - 1, i + 1); app.state.removed = found.slice(0, i + 1); app.state.balance = { ...app.state.balance, total: +(9.42 - (i + 1) * 0.01).toFixed(2) }; }]),
+].map(([t, run]) => [t + PAGE, run]);
+const typing = [[22.4 + PAGE, 23.6 + PAGE, "#word", "DELETE", 8]];
+
+async function render(t) {
+  $("term").style.opacity = 1 - clamp((t - PAGE - 4.2) / 0.4);
+  $("outro").style.opacity = clamp((t - OUTRO) / 0.4);
+  show($("term"), t < PAGE + 4.6);
+  show($("outro"), t >= OUTRO);
+  $("tlines").innerHTML = TERM.filter(([at]) => t >= at).map(([at, cls, text, cps]) => `<p class="${cls}">${cps ? typed(text, t, at, cps) : text}</p>`).join("");
+  await play(app, t, DO, typing);
+  if (t >= PAGE + 16.6 && t < PAGE + 18.4) goTo(OPEN, (t - PAGE - 16.6) / 0.9);
+}
+const PATH = [[4.6, [1010, 560]], [8.0, [1010, 560]], [9.1, "app #clGo"], [9.6, "app #clGo"], [11.0, `app ${card(0, "clgo")}`], [11.4, `app ${card(0, "clgo")}`], [12.4, `app ${card(1, "clkeepit")}`], [12.8, `app ${card(1, "clkeepit")}`], [13.7, `app ${card(2, "clkeepit")}`], [14.1, `app ${card(2, "clkeepit")}`], [15.1, "app .phead [data-act=clback]"], [15.6, "app .phead [data-act=clback]"], [17.5, [900, 560]], [18.2, `app ${OPEN}`], [18.6, `app ${OPEN}`], [19.8, "app #pickAll"], [20.2, "app #pickAll"], [21.2, "app #toRemove"], [21.6, "app #toRemove"], [22.2, "app #word"], [23.0, "app #word"], [23.6, "app #remove"], [24.0, "app #remove"], [25.0, "app .qnav"], [25.4, "app .qnav"], [26.6, [1010, 700]]].map(([t, to]) => [t + PAGE, to]);
+const CLICKS = [9.4, 11.3, 12.7, 14.0, 15.4, 18.4, 20.0, 21.4, 22.3, 23.8, 25.2].map((t) => t + PAGE);
+const HIDE_CURSOR = (t) => t > OUTRO;
+const CAPTIONS = [];
+(async () => {
+  const mine = CALL.map(([id, text, date, likes]) => ({ id, section: "tweets", text, date: `${date}T09:00:00.000Z`, url: `https://x.com/i/status/${id}`, likes, retweets: 0, media: [] }));
+  const rude = RUDE.map((text, i) => ({ id: String(91000 + i), section: "tweets", text, date: `2023-${String(10 - i).padStart(2, "0")}-12T09:00:00.000Z`, url: `https://x.com/i/status/${91000 + i}`, likes: (i * 3) % 5, retweets: 0, media: [] }));
+  const items = [...sampleItems(), ...mine, ...rude];
+  TOTAL = items.filter((i) => i.section !== "likes" && i.date.startsWith("2023")).length;
+  app = await App.mount($("app"), { items, profile: SAMPLE, balance: { at: BASE, total: 9.42, prepaid: 9.42, free: 0, expires: null } });
+  App.size(app, 1310, 819, 1440 / 1310);
+  app.on["/api/cleanup/pick"] = ({ key, to }) => {
+    app.cleanup = { ...app.cleanup, picks: { ...app.cleanup.picks, [key]: to }, stamp: `${app.cleanup.at}|${key}` };
+    app.state.cleanup = app.cleanup.stamp;
+    return { cleanup: app.cleanup, marks: app.state.marks };
+  };
+  app.on["/api/queue/add"] = () => ((app.state.queue = queue(found.length, 0)), (app.state.marks = {}), { added: found.length, queue: app.state.queue, marks: {} });
+  Scene.start(36);
+})();
+</script>
+</body>
+</html>
