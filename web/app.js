@@ -1448,18 +1448,37 @@ function answered() {
 }
 
 /** Results nobody asked for on this page: the user asked in the terminal. They open by themselves on the plain list;
- *  over a draft, open results or another view a message offers them instead. newsAt: the newest ones already seen. */
+ *  over a draft, open results or another view a message offers them instead. newsAt: the newest ones already handled.
+ *  The server keeps it (shown.json), so a list that came before this page loaded is still news, and one shown before is not. */
 let newsAt = { hit: "", sugg: "" };
 const newest = () => ({ hit: searches[0]?.at ?? "", sugg: sugg.at ?? "" });
-const newsSeen = () => (newsAt = newest());
-function news() {
+let newsKept = JSON.stringify(newsAt); // what the server has
+/** Saved once the user can see it: on the list view, where a message waits too, and in a tab that is not behind another. */
+function newsKeep() {
+  const now = JSON.stringify(newsAt);
+  if (DEMO || now === newsKept || S.view !== "list" || document.visibilityState !== "visible") return;
+  newsKept = now;
+  post("/api/shown", newsAt).catch(() => {});
+}
+document.addEventListener("visibilitychange", newsKeep);
+/** After a load: only what came from the terminal is news, the newest first. Answers to asks from the page stay in Recent. */
+function newsLoad(state) {
+  const { hit, sugg: picks } = state.shown ?? newest(); // an older server does not say: nothing pops up
+  newsAt = { hit: hit > newsAt.hit ? hit : newsAt.hit, sugg: picks > newsAt.sugg ? picks : newsAt.sugg };
+  newsKept = JSON.stringify(newsAt);
+  news(true);
+}
+function news(loaded) {
   const was = newsAt;
   const now = newest();
   newsAt = { hit: now.hit > was.hit ? now.hit : was.hit, sugg: now.sugg > was.sugg ? now.sugg : was.sugg };
   // Answers to this page's own ask are opened by answered(); cancelled ones stay in Recent.
-  const mine = (ask) => ask && (ask === S.askId || S.dropped.has(ask));
-  const hit = now.hit > was.hit && !mine(searches[0].ask) && searches[0].keys.length ? searches[0] : null;
+  const mine = (ask) => ask && (loaded || ask === S.askId || S.dropped.has(ask));
+  let hit = now.hit > was.hit && !mine(searches[0].ask) && searches[0].keys.length ? searches[0] : null;
   const picks = now.sugg > was.sugg && !mine(sugg.ask) && Object.keys(sugg.items).length;
+  if (loaded && !hit) hit = searches.find((s) => s.at > was.hit && !s.ask && s.keys.length) ?? null;
+  if (loaded && hit && picks && now.sugg > hit.at) hit = null;
+  newsKeep();
   if (!hit && !picks) return;
   const free = S.view === "list" && S.mode === "all" && S.ai !== "busy" && !$("q").value.trim() && $("veil").hidden && !document.querySelector(".shell").inert;
   if (free) return hit ? openHits(hit) : acts.seesugg();
@@ -1634,7 +1653,7 @@ function show(view, focus = true) {
   document.querySelectorAll("main [data-view]").forEach((e) => (e.hidden = e.dataset.view !== view));
   side();
   closeRecent();
-  if (view === "list") drawList();
+  if (view === "list") drawList(), newsKeep();
   if (view === "people") drawPeople();
   if (view === "removed") (removed.size === logSeen ? drawRemoved() : (drawRemoved(), loadRemoved()));
   if (view === "queue") drawQueue(), void balCheck(false);
@@ -2486,7 +2505,6 @@ async function load() {
 
 /** The main page, after setup. */
 function begin(state, fresh) {
-  newsSeen();
   S.tab = sections().find((k) => counts()[k]) ?? "tweets";
   S.f = { a: 0, b: MON, media: "all", sort: "new" };
   pills();
@@ -2496,6 +2514,7 @@ function begin(state, fresh) {
   if (Q) {
     show("queue", !!fresh); // running, waiting or finished while the page was closed
     if (!state.agent?.gone && !state.agent?.idle) popups();
+    newsLoad(state);
     return;
   }
   show("list", false);
@@ -2505,6 +2524,7 @@ function begin(state, fresh) {
     toast(n ? `Welcome back. Your ${n} selected ${n === 1 ? "post is" : "posts are"} still here.` : searches.length ? "Welcome back. Your recent prompts are still here." : "Welcome back.");
   }
   popups();
+  newsLoad(state);
 }
 
 let lastLive = "";

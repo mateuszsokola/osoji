@@ -162,5 +162,15 @@ export const endWork = () => {
   if (readData("work.json")) writeData("work.json", null);
 };
 
+// shown.json: when the newest list and suggestions the page has opened or offered were sent. A page that loads later compares with it.
+export type Shown = { hit: string; sugg: string };
+export const shown = (): Shown => readData<Shown>("shown.json") ?? { hit: "", sugg: "" };
+/** Only moves forward: another tab can be behind. */
+export function markShown(now: Partial<Shown>) {
+  const was = shown();
+  const later = (a = "", b: string) => (a > b ? a : b);
+  writeData("shown.json", { hit: later(now.hit, was.hit), sugg: later(now.sugg, was.sugg) });
+}
+
 export const suggestions = () => readData<Suggestions>("suggestions.json") ?? { items: {} };
 export const setSuggestions = (value: Suggestions) => (working(), workShown(), writeData("suggestions.json", value));

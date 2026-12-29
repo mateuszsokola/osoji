@@ -2,6 +2,7 @@
 // version.json: { format, checked, latest }. format: how many of the MIGRATIONS below these files have had.
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { searches, shown, suggestions, markShown } from "./chat.ts";
 import { CONFIG, HOME } from "./config.ts";
 
 export const VERSION = (JSON.parse(readFileSync(path.join(import.meta.dirname, "..", "package.json"), "utf8")) as { version: string }).version;
@@ -39,6 +40,11 @@ const MIGRATIONS: (() => void)[] = [
     const text = readFileSync(CONFIG, "utf8");
     const kept = text.split("\n").filter((line) => !/^\s*(export\s+)?X_CLIENT_SECRET\s*=/.test(line)).join("\n");
     if (kept !== text) replace(CONFIG, kept);
+  },
+  // 2 (after 0.5.0): osoji did not save which lists the page had shown. The ones here now count as shown, so they do not pop up.
+  () => {
+    const old = { hit: searches()[0]?.at ?? "", sugg: suggestions().at ?? "" };
+    if ((old.hit || old.sugg) && !shown().hit && !shown().sugg) markShown(old);
   },
 ];
 
