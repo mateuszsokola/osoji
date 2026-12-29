@@ -72,7 +72,7 @@ async function render(t) {
   $("tlines").innerHTML = TERM.filter(([at]) => t >= at).map(([at, cls, text, cps]) => `<p class="${cls}">${cps ? typed(text, t, at, cps) : text}</p>`).join("") + busy;
   await play(app, t, DO, typing);
 }
-const PATH = [[11.2, [1180, 560]], [12.2, [1180, 560]], [13.0, [560, 480]], [14.5, "app #pickAll"], [15.2, "app #pickAll"], [16.4, "app #toRemove"], [16.8, "app #toRemove"], [17.4, "app #word"], [18.4, "app #word"], [19.0, "app #remove"], [19.5, "app #remove"], [20.4, [1010, 640]]];
+const PATH = [[11.2, [1180, 560]], [12.2, [1180, 560]], [13.0, [560, 480]], [14.5, "app #pickAll"], [15.2, "app #pickAll"], [16.4, "app #toRemove"], [16.8, "app #toRemove"], [17.4, "app #word"], [18.4, "app #word"], [19.0, "app #remove"], [19.5, "app #remove"], [20.4, [800, 520]]];
 const CLICKS = [13.2, 14.8, 16.6, 17.5, 19.2];
 const HIDE_CURSOR = (t) => t < 11 || t > OUTRO;
 const CAPTIONS = [];

@@ -651,6 +651,22 @@ function lastmod(url) {
   return execFileSync("git", ["log", "-1", "--format=%cI", "--", file], { cwd: ROOT, encoding: "utf8" }).trim() || new Date().toISOString().replace(/\.\d+/, "");
 }
 
+/** The guide's video for sitemap.xml, with the same facts as the page's JSON-LD. */
+function videoEntry(url) {
+  const g = GUIDES.find((guide) => url === `/guides/${guide.slug}`);
+  if (!g) return "";
+  const [minutes, seconds] = g.duration.split(":").map(Number);
+  const tags = {
+    thumbnail_loc: `${URL_}/media/cover-${g.cover}.webp`,
+    title: g.title,
+    description: GUIDE_PAGES[g.slug].lede,
+    content_loc: `${URL_}/media/${g.video}.mp4`,
+    duration: minutes * 60 + seconds,
+    publication_date: g.published,
+  };
+  return `\n    <video:video>${Object.entries(tags).map(([tag, value]) => `\n      <video:${tag}>${esc(String(value))}</video:${tag}>`).join("")}\n    </video:video>`;
+}
+
 function build() {
   rmSync(OUT, { recursive: true, force: true });
   cpSync(path.join(ROOT, "site"), OUT, { recursive: true, filter: (f) => !f.endsWith(".DS_Store") });
@@ -674,7 +690,7 @@ function build() {
   for (const [from, to, title] of MOVED)
     writeFileSync(path.join(OUT, `${from}.html`), `<!DOCTYPE html>\n<meta charset="utf-8">\n<title>${title} · osoji</title>\n<link rel="canonical" href="${URL_}${to}">\n<meta property="og:title" content="${title} · osoji">\n${shareTags(to, title)}\n<meta http-equiv="refresh" content="0; url=${to}">\n<a href="${to}">${title}</a>\n`);
   const urls = [...pages.filter((p) => p.url !== "/404").map((p) => p.url), "/llms.txt"];
-  writeFileSync(path.join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url>\n    <loc>${URL_}${u}</loc>\n    <lastmod>${lastmod(u).slice(0, 10)}</lastmod>\n  </url>`).join("\n")}\n</urlset>\n`);
+  writeFileSync(path.join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n${urls.map((u) => `  <url>\n    <loc>${URL_}${u}</loc>\n    <lastmod>${lastmod(u).slice(0, 10)}</lastmod>${videoEntry(u)}\n  </url>`).join("\n")}\n</urlset>\n`);
   const images = pages
     .filter((p) => p.url !== "/404")
     .map((p) => ({ file: path.join(ROOT, "site", ogPath(p.url)), title: p.title, symbol: "raccoon", color: "blue", ...p.og }));

@@ -14,6 +14,14 @@ test("osoji.sh builds with no unfilled slots, no broken links and one third part
   for (const [from, to] of [["remove", "bulk-remove-old-x-posts"], ["search-and-tick", "ask-ai-and-select"]]) assert.match(readFileSync(`_site/docs/${from}.html`, "utf8"), new RegExp(`url=/docs/${to}"`), `/docs/${from} still works`);
   const map = readFileSync("_site/sitemap.xml", "utf8");
   assert.equal(map.match(/<loc>/g)!.length, map.match(/<\/loc>\n {4}<lastmod>20\d\d-\d\d-\d\d<\/lastmod>/g)?.length, "a page in the sitemap has no date");
+  const guides = pages.filter((f) => /^guides\/(?!index)/.test(f)).map((f) => f.replace(".html", ""));
+  for (const guide of guides) {
+    const entry = map.split("<url>").find((e) => e.includes(`<loc>https://osoji.sh/${guide}</loc>`))!;
+    for (const tag of ["thumbnail_loc", "content_loc"]) {
+      const file = new RegExp(`<video:${tag}>https://osoji\\.sh(/[^<]+)<`).exec(entry)?.[1];
+      assert.ok(file && existsSync(`_site${file}`), `${guide} has no ${tag} in the sitemap`);
+    }
+  }
   for (const name of pages) {
     const html = readFileSync(path.join("_site", name), "utf8");
     for (const [link] of html.matchAll(/<a\b[^>]*href="https?:\/\/(?!osoji\.sh[/"])[^>]*>/g))
