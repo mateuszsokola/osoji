@@ -41,7 +41,7 @@ usage: osoji <command> [options]
   unmark <key>...         untick items
   marked [--limit --offset]  items ticked now, and who ticked each
   poll [--seconds <n>]    wait for a request from the page's ask box (default 100, max 540)
-  show <query> <key>...   show search results in the page as a saved search [--ask <id>]
+  show <query> <key>...   open search results in the page; kept under Recent [--ask <id>]
   suggest <key>=<why>...  set the page's Suggested list, e.g. tweets:1=Near-duplicate [--ask <id>]
   mcp                     run as an MCP server over stdio
   --version, -v           print the installed version
