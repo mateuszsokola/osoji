@@ -1,6 +1,6 @@
 # osoji design guide
 
-Read this before any visual work in this repo. It replaces `docs/design.md`.
+Read this before any visual work in this repo.
 
 - **Website** (osoji.sh, `www/` and `site/`): the rules are below.
 - **App** (`web/`): has its own look and its own section at the end. Do not mix the two.
