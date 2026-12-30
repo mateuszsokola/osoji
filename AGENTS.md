@@ -1,3 +1,8 @@
+## Design
+
+Before any visual work in `www/`, `site/` or `web/`, read `DESIGN.md`.
+Do not fix its "Known gaps" as a side effect of another task.
+
 ## Layout
 
 - `src/cli.ts`: the `osoji` CLI (TOON output). `src/commands.ts` holds what the CLI and `src/mcp.ts` share.
