@@ -33,7 +33,7 @@ Do not fix its "Known gaps" as a side effect of another task.
 - `npm run dev`: serve from source (Node runs `.ts` directly).
 - `npm test`, `npm run typecheck`, `npm run build` (esbuild bundles `dist/cli.mjs` for `npx`).
 - Releases: a pushed tag `v<version>` publishes to npm. Steps and setup: `RELEASING.md`. Order: merge the website changes, then the version bump, then push the tag right away: `site/marketplace.json` points to the tag, so installing the plugin from that marketplace fails until it exists.
-- Pull requests: GitHub allows only "Rebase and merge" here, so a branch has no merge commits. Rebase it on `main`, and check `rebaseable`, not only `mergeable` (`gh api repos/mateuszsokola/osoji/pulls/<n>`).
+- Pull requests: GitHub allows only "Squash and merge" here, and `main` takes only signed commits. Sign every commit on the branch too, and check `mergeable` and `mergeable_state` (`gh api repos/mateuszsokola/osoji/pulls/<n>`).
 
 ## Checklist: new page, guide or post on osoji.sh
 
